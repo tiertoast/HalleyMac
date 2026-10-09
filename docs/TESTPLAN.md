@@ -1,4 +1,4 @@
-# Piano di test manuale — Mac mini e MacBook
+# Piano di test manuale — Mac mini, MacBook e ambienti multi-ente
 
 **Italiano** · [English](TESTPLAN.en.md)
 
@@ -19,4 +19,4 @@
 
 Per ogni test annotare **versione macOS, versione Word, commit SHA di HalleyMac, browser, eventi diagnostici anonimizzati ed esito**. Verificare il contenuto dei documenti nel gestionale sia con modifiche sia senza. Testare il recupero solo con documenti fittizi.
 
-**Limite noto:** la gestione di modifiche simultanee richiede ulteriori sviluppi. Non presumere che la 0.4.5 Beta supporti più documenti in sospeso.
+**Limite noto:** la gestione di modifiche simultanee richiede ulteriori sviluppi. Non presumere che la 0.4.6 Beta supporti più documenti in sospeso.

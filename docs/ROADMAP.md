@@ -2,7 +2,7 @@
 
 **Italiano** · [English](ROADMAP.en.md)
 
-La **0.4.5 Beta** è il riferimento funzionale congelato: ogni modifica all'interfaccia deve preservare il protocollo e superare i test di regressione.
+La **0.4.6 Beta** è il riferimento funzionale congelato: ogni modifica all'interfaccia deve preservare il protocollo e superare i test di regressione.
 
 ## 0.5.0 — Identità grafica e interfaccia macOS
 - [ ] Icona originale dell'app e icona monocromatica per la barra dei menu.

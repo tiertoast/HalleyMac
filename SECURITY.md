@@ -12,7 +12,7 @@ Per segnalare un difetto indicare soltanto la versione di HalleyMac, le versioni
 
 ## Limiti di sicurezza
 
-- Gli host e i percorsi ammessi sono specifici dell'ambiente di test originale: non ampliare le liste di autorizzazione senza una revisione della sicurezza.
+- Gli host e i percorsi ammessi sono specifici dell'ambiente cloud Halley supportato: non ampliare le liste di autorizzazione senza una revisione della sicurezza.
 - I documenti vengono conservati localmente durante la modifica: rispettare le regole dell'ente sulla gestione dei dati.
 - L'app non acquisisce intenzionalmente cookie del browser e non salva credenziali.
 - L'invio automatico richiede che lo specifico documento Word sia stato aperto e successivamente chiuso; prima dell'invio verifica inoltre la stabilità dell'RTF.

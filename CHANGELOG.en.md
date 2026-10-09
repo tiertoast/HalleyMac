@@ -1,3 +1,11 @@
+## [0.4.6-beta] — 2026-10-09
+
+- Support direct `*.halleyas.com` tenants without maintaining a municipality list.
+- Keep requests and uploads bound to the same originating host and document environment.
+- Microsoft Word AppleScript compilation no longer requires Word on CI runners.
+- Verified manual edit/save/close/upload on two distinct authorized tenants using one Mac and browser sequentially.
+- The independent client remains unofficial and in Beta; parallel document operations still need testing.
+
 # Changelog
 
 ## [0.4.5-beta] — 2026-10-09

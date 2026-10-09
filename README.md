@@ -4,7 +4,7 @@
 
 Client sperimentale e **non ufficiale** per l'integrazione di applicazioni web Halley con macOS. Il repository è privato.
 
-> **Versione di riferimento: 0.4.5 Beta.** Il flusso è stato verificato su un atto di prova autorizzato nell'ambiente di un Comune. Non è un prodotto ufficiale Halley né un'applicazione pronta per la distribuzione generale.
+> **Versione di riferimento: 0.4.6 Beta.** Il flusso è stato verificato su documenti di prova autorizzati in due enti distinti. Non è un prodotto ufficiale Halley né un'applicazione pronta per la distribuzione generale.
 
 ## Funzionalità
 
@@ -14,7 +14,7 @@ Client sperimentale e **non ufficiale** per l'integrazione di applicazioni web H
 - Riconosce la chiusura dello **specifico documento**, anche senza modifiche, e invia automaticamente l'RTF al server.
 - Mantiene il comando di invio manuale se il monitoraggio di Word non può completare l'operazione.
 
-**Ambito:** la Beta consente soltanto host e percorsi specifici dell'ambiente autorizzato. Questa restrizione di sicurezza non equivale a una configurazione multi-ente. L'eventuale supporto ad altri enti richiederà uno sviluppo dedicato.
+**Ambito:** HalleyMac riconosce automaticamente i sottodomini diretti `nomeente.halleyas.com`, senza elenchi fissi di Comuni. Per sicurezza, istruzioni, download e upload devono riferirsi allo stesso host e alla struttura prevista dei documenti. La compatibilità con ogni installazione Halley non è garantita.
 
 ## Requisiti
 

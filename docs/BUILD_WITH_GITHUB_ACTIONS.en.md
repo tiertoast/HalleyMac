@@ -5,10 +5,10 @@
 You do **not** need Xcode on the destination Mac when you download a GitHub Actions build.
 
 1. Open **Actions → Build HalleyMac macOS** in the private repository.
-2. Select **Run workflow**, keep branch **main**, and set `version` to `v0.4.5-beta`.
+2. Select **Run workflow**, keep branch **main**, and set `version` to `v0.4.6-beta`.
 3. Start the workflow and wait for a successful run.
-4. Open the completed run and download `HalleyMac-v0.4.5-beta-macOS-arm64` under **Artifacts**.
-5. Extract the GitHub artifact archive, then extract `HalleyMac-v0.4.5-beta-macOS-arm64.zip`.
+4. Open the completed run and download `HalleyMac-v0.4.6-beta-macOS-arm64` under **Artifacts**.
+5. Extract the GitHub artifact archive, then extract `HalleyMac-v0.4.6-beta-macOS-arm64.zip`.
 6. Quit any running HalleyMac instances and copy `HalleyMac.app` to `/Applications`.
 7. Launch it from Applications and allow Microsoft Word automation if macOS asks.
 

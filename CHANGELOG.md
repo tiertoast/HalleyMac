@@ -1,3 +1,11 @@
+## [0.4.6-beta] — 9 ottobre 2026
+
+- Supporto ai sottodomini diretti `*.halleyas.com` senza elenco fisso di Comuni.
+- Download, conferma e upload vincolati allo stesso ambiente e al percorso del documento.
+- Compilazione AppleScript indipendente dalla presenza di Word sul runner GitHub.
+- Verificato su due enti distinti, utilizzando lo stesso Mac e browser, uno alla volta: modifica, salvataggio, chiusura e registrazione sul gestionale riusciti.
+- Client indipendente e non ufficiale, ancora Beta; operazioni contemporanee non verificate.
+
 # Cronologia delle versioni
 
 **Italiano** · [English](CHANGELOG.en.md)

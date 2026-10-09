@@ -1,6 +1,6 @@
 # Roadmap
 
-The **0.4.5 Beta** workflow is the frozen functional reference. UI work must not change protocol behavior without dedicated regression tests.
+The **0.4.6 Beta** workflow is the frozen functional reference. UI work must not change protocol behavior without dedicated regression tests.
 
 ## 0.5.0 — Identity and native macOS UX
 - [ ] Original neutral app icon and template menu bar icon.

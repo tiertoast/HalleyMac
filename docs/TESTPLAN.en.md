@@ -1,4 +1,4 @@
-# Beta manual test plan — Mac mini and MacBook
+# Beta manual test plan — Mac mini, MacBook and multi-tenant environments
 
 **Use only dummy/test acts and an account authorized by the administration.** Do not attach document contents or network captures to public issues.
 
@@ -17,4 +17,4 @@
 
 For each run, record **macOS version, Word version, HalleyMac commit SHA, browser, anonymized event log, pass/fail**. Confirm document contents through the web application for both modified and unmodified cases. Test recovery only with dummy documents.
 
-**Known current limitation:** simultaneous edit requests require additional design. Do not assume that the 0.4.5 Beta supports multiple pending documents.
+**Known current limitation:** simultaneous edit requests require additional design. Do not assume that the 0.4.6 Beta supports multiple pending documents.

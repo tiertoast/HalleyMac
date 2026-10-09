@@ -8,7 +8,7 @@ When reporting a bug, include the HalleyMac version, macOS/Word versions, and sa
 
 ## Boundaries
 
-- Current allowed host and destination paths are specific to the original test deployment; do not relax them without reviewing the threat model.
+- Current allowed host and destination paths are specific to the supported Halley cloud environment; do not relax them without reviewing the threat model.
 - Documents are stored locally while being edited; they must be handled according to organizational policies.
 - The app intentionally does not ingest browser cookies or save credentials.
 - Automatic upload requires proof that the specific Word document was opened and then closed and checks the local RTF for stability.

@@ -5,10 +5,10 @@
 Per testare l'app su un altro Mac **non serve Xcode** sul computer di destinazione.
 
 1. Aprire **Actions → Build HalleyMac macOS** nel repository privato.
-2. Scegliere **Run workflow**, lasciare il branch **main** e impostare `version` su `v0.4.5-beta`.
+2. Scegliere **Run workflow**, lasciare il branch **main** e impostare `version` su `v0.4.6-beta`.
 3. Avviare la build e attendere il completamento con esito positivo.
-4. Aprire l'esecuzione terminata e, nella sezione **Artifacts**, scaricare `HalleyMac-v0.4.5-beta-macOS-arm64`.
-5. Estrarre l'archivio scaricato da GitHub, quindi `HalleyMac-v0.4.5-beta-macOS-arm64.zip`.
+4. Aprire l'esecuzione terminata e, nella sezione **Artifacts**, scaricare `HalleyMac-v0.4.6-beta-macOS-arm64`.
+5. Estrarre l'archivio scaricato da GitHub, quindi `HalleyMac-v0.4.6-beta-macOS-arm64.zip`.
 6. Chiudere eventuali copie di HalleyMac e copiare `HalleyMac.app` nella cartella `/Applications`.
 7. Avviare l'app da Applicazioni e autorizzare l'automazione di Microsoft Word, se richiesta.
 

@@ -2,7 +2,7 @@
 
 **Unofficial macOS companion for Halley web applications** — experimental, private-source Beta.
 
-> **Current baseline: 0.4.5 Beta.** The application was tested with a draft document in a municipality's environment. This is an independent project and is not an official Halley product. It is not ready for general distribution.
+> **Current baseline: 0.4.6 Beta.** The application was successfully tested with authorized draft documents in two different Halley environments. This is an independent project and is not an official Halley product. It is not ready for general distribution.
 
 ## What it does
 
@@ -12,7 +12,7 @@
 - Detects the closure of that **specific document**, even with no changes, then uploads the local RTF.
 - Keeps a manual upload option if the Word monitor cannot finish the workflow.
 
-**Scope:** the baseline contains a deliberately hard-coded allowed host and specific paths for the authorized test environment. This is a security restriction, *not* a portable multi-tenant configuration. Support for other organizations is future work.
+**Scope:** HalleyMac recognizes direct subdomains matching `tenant.halleyas.com` without a fixed list of municipalities. Instruction downloads and uploads remain bound to the same host and validated document paths. Compatibility with every Halley deployment is not guaranteed.
 
 ## Requirements
 
