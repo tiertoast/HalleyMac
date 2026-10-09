@@ -157,7 +157,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
 
     private func registerStart(_ instruction: HalleyInstruction, host: String,
                                completion: @escaping (Result<Void, Error>) -> Void) {
-        guard host == "comuneprova.halleyas.com",
+        guard HalleyHostPolicy.accepts(host),
               let endpoint = URL(string: "https://" + host + HalleyStartMessage.endpointPath) else {
             completion(.failure(localError("Destinazione della registrazione non autorizzata.")))
             return
@@ -206,7 +206,8 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             return
         }
         guard let url = request.url, url.scheme == "https",
-              url.host == "comuneprova.halleyas.com", url.port == nil else {
+              HalleyHostPolicy.accepts(url.host ?? ""),
+              url.host == task.originalRequest?.url?.host, url.port == nil else {
             completionHandler(nil)
             return
         }
@@ -228,7 +229,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                     completion(.failure(self.localError("Il documento supera il limite previsto.")))
                     return
                 }
-                guard response?.url?.scheme == "https", response?.url?.host == "comuneprova.halleyas.com" else {
+                guard response?.url?.scheme == "https", response?.url?.host == url.host else {
                     completion(.failure(self.localError("Reindirizzamento verso host non autorizzato.")))
                     return
                 }
@@ -477,7 +478,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             let uploadName = String(format: "hbfA%06d.RTF", Int.random(in: 0...999_999))
             let body = try HalleyUploadMessage(recordID: pending.instruction.recordID)
                 .body(boundary: boundary, filename: uploadName, contents: bytes)
-            guard let endpoint = URL(string: "https://comuneprova.halleyas.com" + HalleyStartMessage.endpointPath) else {
+            guard let endpoint = URL(string: "https://" + pending.instruction.host + HalleyStartMessage.endpointPath) else {
                 throw localError("Endpoint non valido.")
             }
             var request = URLRequest(url: endpoint)
@@ -496,7 +497,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                         return
                     }
                     guard let r = response as? HTTPURLResponse,
-                          r.url?.scheme == "https", r.url?.host == "comuneprova.halleyas.com",
+                          r.url?.scheme == "https", r.url?.host == pending.instruction.host,
                           r.url?.path == HalleyStartMessage.endpointPath,
                           r.statusCode == 200,
                           let data = data, data.count <= 1024,
