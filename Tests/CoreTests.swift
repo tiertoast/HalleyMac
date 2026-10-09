@@ -2,22 +2,22 @@ import Foundation
 
 @main struct CoreTests {
     static func main() throws {
-        let valid = "halley://comuneprova.halleyas.com/HPlugin_2?tipofunz=esegui&fileistr=https://comuneprova.halleyas.com/halley//ht1/comune1/HP2B123456.tmp"
+        let valid = "halley://comunealpha.halleyas.com/HPlugin_2?tipofunz=esegui&fileistr=https://comunealpha.halleyas.com/halley//ht1/ambiente1/HP2B123456.tmp"
         let inv = try HalleyInvocation.parse(valid)
-        assert(inv.host == "comuneprova.halleyas.com")
-        let raw = "nrec=697&funz=blobu&arg1=https://comuneprova.halleyas.com/halley//ht1/comune1/HP2B654321.RTF&arg2=/ht1/comune1/DOCB123456.RTF&arg3=0&arg4=0&arg5="
+        assert(inv.host == "comunealpha.halleyas.com")
+        let raw = "nrec=697&funz=blobu&arg1=https://comunealpha.halleyas.com/halley//ht1/ambiente1/HP2B654321.RTF&arg2=/ht1/ambiente1/DOCB123456.RTF&arg3=0&arg4=0&arg5="
         let cmd = try HalleyInstruction.parse(raw, host: inv.host)
         assert(cmd.recordID == "697")
         assert(cmd.documentURL.pathExtension.lowercased() == "rtf")
-        assert(cmd.destinationPath == "/ht1/comune1/DOCB123456.RTF")
+        assert(cmd.destinationPath == "/ht1/ambiente1/DOCB123456.RTF")
 
         // Variante multi-ente: nessuna lista fissa di Comuni.
         let anotherHost = "comuneprova.halleyas.com"
-        let otherLink = valid.replacingOccurrences(of: "comuneprova.halleyas.com", with: anotherHost)
+        let otherLink = valid.replacingOccurrences(of: "comunealpha.halleyas.com", with: anotherHost)
         let otherInstruction = raw
-            .replacingOccurrences(of: "comuneprova.halleyas.com", with: anotherHost)
-            .replacingOccurrences(of: "/comune1/", with: "/prova23/")
-        let otherInv = try HalleyInvocation.parse(otherLink.replacingOccurrences(of: "/comune1/", with: "/prova23/"))
+            .replacingOccurrences(of: "comunealpha.halleyas.com", with: anotherHost)
+            .replacingOccurrences(of: "/ambiente1/", with: "/prova23/")
+        let otherInv = try HalleyInvocation.parse(otherLink.replacingOccurrences(of: "/ambiente1/", with: "/prova23/"))
         assert(otherInv.host == anotherHost)
         let otherDoc = try HalleyInstruction.parse(otherInstruction, host: otherInv.host)
         assert(otherDoc.host == anotherHost)
@@ -40,7 +40,7 @@ import Foundation
         }
 
         for bad in [
-            valid.replacingOccurrences(of: "comuneprova.halleyas.com/HPlugin_2", with: "evil.example/HPlugin_2"),
+            valid.replacingOccurrences(of: "comunealpha.halleyas.com/HPlugin_2", with: "evil.example/HPlugin_2"),
             valid.replacingOccurrences(of: "tipofunz=esegui", with: "tipofunz=lanciaexe"),
             valid + "&fileistr=https://evil.example/x.tmp"
         ] {
@@ -49,7 +49,7 @@ import Foundation
         }
         for bad in [
             raw.replacingOccurrences(of: "funz=blobu", with: "funz=lanciaexe"),
-            raw.replacingOccurrences(of: "/ht1/comune1/DOCB123456.RTF", with: "/ht1/comune1/../../X.RTF")
+            raw.replacingOccurrences(of: "/ht1/ambiente1/DOCB123456.RTF", with: "/ht1/ambiente1/../../X.RTF")
         ] {
             do { _ = try HalleyInstruction.parse(bad, host: inv.host); fatalError("Accettata istruzione non consentita") }
             catch { }
