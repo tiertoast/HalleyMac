@@ -1,20 +1,22 @@
-# Beta manual test plan — Mac mini and MacBook
+# Piano di test manuale — Mac mini e MacBook
 
-**Use only dummy/test acts and an account authorized by the administration.** Do not attach document contents or network captures to public issues.
+**Italiano** · [English](TESTPLAN.en.md)
+
+**Utilizzare esclusivamente atti fittizi o di prova con un account autorizzato dall'ente.** Non allegare documenti o catture di rete alle Issues.
 
 | Scenario | Mac mini | MacBook |
 | --- | --- | --- |
-| Build/install with `bash ./install.sh` | Not retested from Git | Pending |
-| Browser `halley://` launches installed app | Previously passed | Pending |
-| Edit, save, close; content persists in Halley | Previously passed | Pending |
-| Open and close without edits; web app resumes | Previously passed | Pending |
-| Word already open with unrelated documents | Pending | Pending |
-| Manual upload after Word monitor failure | Previously passed | Pending |
-| Temporary Internet outage at upload | Pending | Pending |
-| Word closed without saving edited text | Pending | Pending |
-| Repeated requests / concurrent documents | Pending | Pending |
-| Restart app while pending operation | Pending | Pending |
+| Compilazione/installazione con `bash ./install.sh` | Non ripetuta dal repository Git | Da provare |
+| Il browser apre l'app mediante `halley://` | Già superato | Da provare |
+| Modifica, salvataggio, chiusura; testo persistente in Halley | Già superato | Da provare |
+| Apertura e chiusura senza modifiche; ripresa del gestionale | Già superato | Da provare |
+| Word già aperto con documenti non correlati | Da provare | Da provare |
+| Invio manuale dopo errore del monitor | Già superato | Da provare |
+| Interruzione temporanea di Internet durante l'invio | Da provare | Da provare |
+| Chiusura di Word senza salvare le modifiche | Da provare | Da provare |
+| Richieste ripetute o documenti simultanei | Da provare | Da provare |
+| Riavvio dell'app con operazione in sospeso | Da provare | Da provare |
 
-For each run, record **macOS version, Word version, HalleyMac commit SHA, browser, anonymized event log, pass/fail**. Confirm document contents through the web application for both modified and unmodified cases. Test recovery only with dummy documents.
+Per ogni test annotare **versione macOS, versione Word, commit SHA di HalleyMac, browser, eventi diagnostici anonimizzati ed esito**. Verificare il contenuto dei documenti nel gestionale sia con modifiche sia senza. Testare il recupero solo con documenti fittizi.
 
-**Known current limitation:** simultaneous edit requests require additional design. Do not assume that the 0.4.5 Beta supports multiple pending documents.
+**Limite noto:** la gestione di modifiche simultanee richiede ulteriori sviluppi. Non presumere che la 0.4.5 Beta supporti più documenti in sospeso.
