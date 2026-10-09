@@ -28,19 +28,20 @@ struct HalleyInvocation {
             throw HalleyParseError.malformedURI
         }
         guard scheme.lowercased() == "halley" else { throw HalleyParseError.invalidScheme }
-        guard c.host?.lowercased() == "comuneprova.halleyas.com", c.port == nil,
+        guard let host = c.host?.lowercased(), HalleyHostPolicy.accepts(host), c.port == nil,
               c.path == "/HPlugin_2", c.user == nil, c.password == nil else {
             throw HalleyParseError.untrustedHost
         }
         let params = try uniqueQueryItems(c.queryItems ?? [])
         guard params["tipofunz"] == "esegui" else { throw HalleyParseError.unsupportedCommand }
         guard let textURL = params["fileistr"] else { throw HalleyParseError.missingParameter("fileistr") }
-        let u = try validatedRemoteURL(textURL, host: "comuneprova.halleyas.com", suffix: ".tmp")
-        return HalleyInvocation(host: "comuneprova.halleyas.com", instructionsURL: u)
+        let u = try validatedRemoteURL(textURL, host: host, suffix: ".tmp")
+        return HalleyInvocation(host: host, instructionsURL: u)
     }
 }
 
 struct HalleyInstruction {
+    let host: String
     let recordID: String
     let documentURL: URL
     let destinationPath: String
@@ -61,11 +62,19 @@ struct HalleyInstruction {
         guard let source = params["arg1"] else { throw HalleyParseError.missingParameter("arg1") }
         guard let dest = params["arg2"] else { throw HalleyParseError.missingParameter("arg2") }
         let url = try validatedRemoteURL(source, host: host, suffix: ".rtf")
-        guard dest.hasPrefix("/ht1/comune1/"), dest.lowercased().hasSuffix(".rtf"),
+        // Il tenant di archiviazione si ricava dal percorso del documento,
+        // non dal nome del Comune e non da una configurazione hardcoded.
+        let segments = url.path.split(separator: "/").map(String.init)
+        guard segments.count >= 4, segments[0] == "halley",
+              segments[1] == "ht1",
+              segments[2].range(of: "^[A-Za-z0-9_-]{1,32}$",
+                                options: .regularExpression) != nil,
+              dest.hasPrefix("/ht1/\(segments[2])/"),
+              dest.lowercased().hasSuffix(".rtf"),
               !dest.contains(".."), !dest.contains("\\"), !dest.contains("?"), !dest.contains("#") else {
             throw HalleyParseError.invalidInstruction("destinazione non ammessa")
         }
-        return HalleyInstruction(recordID: nrec, documentURL: url, destinationPath: dest)
+        return HalleyInstruction(host: host, recordID: nrec, documentURL: url, destinationPath: dest)
     }
 }
 
@@ -78,9 +87,21 @@ private func uniqueQueryItems(_ items: [URLQueryItem]) throws -> [String: String
     return d
 }
 
+enum HalleyHostPolicy {
+    static func accepts(_ host: String) -> Bool {
+        let parts = host.lowercased().split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count == 3, parts[1] == "halleyas", parts[2] == "com" else { return false }
+        return String(parts[0]).range(
+            of: "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+            options: .regularExpression
+        ) != nil
+    }
+}
+
 private func validatedRemoteURL(_ raw: String, host: String, suffix: String) throws -> URL {
     guard let c = URLComponents(string: raw), c.scheme?.lowercased() == "https",
-          c.host?.lowercased() == host, c.port == nil, c.user == nil,
+          HalleyHostPolicy.accepts(host), c.host?.lowercased() == host,
+          c.port == nil, c.user == nil,
           c.password == nil, c.query == nil, c.fragment == nil,
           c.path.lowercased().hasSuffix(suffix), c.path.hasPrefix("/halley/") || c.path.hasPrefix("/halley//"),
           !c.path.contains(".."), !c.path.contains("\\"),
