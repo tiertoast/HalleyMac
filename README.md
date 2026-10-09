@@ -14,7 +14,7 @@ Client sperimentale e **non ufficiale** per l'integrazione di applicazioni web H
 - Riconosce la chiusura dello **specifico documento**, anche senza modifiche, e invia automaticamente l'RTF al server.
 - Mantiene il comando di invio manuale se il monitoraggio di Word non può completare l'operazione.
 
-**Ambito:** la Beta consente soltanto host e percorsi specifici dell'ambiente autorizzato. Questa restrizione di sicurezza non equivale a una configurazione multi-ente. L'eventuale supporto ad altri enti richiederà uno sviluppo dedicato.
+**Ambito:** HalleyMac riconosce automaticamente i sottodomini diretti `nomeente.halleyas.com`, senza elenchi fissi di Comuni. Per sicurezza, istruzioni, download e upload devono riferirsi allo stesso host e alla struttura prevista dei documenti. La compatibilità con ogni installazione Halley non è garantita.
 
 ## Requisiti
 
