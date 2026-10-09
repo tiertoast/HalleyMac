@@ -1,19 +1,21 @@
 # Compilare HalleyMac con GitHub Actions
 
-Per testare l'app su un altro Mac non serve installare Xcode sulla macchina di destinazione.
+**Italiano** · [English](BUILD_WITH_GITHUB_ACTIONS.en.md)
 
-1. Apri **Actions → Build HalleyMac macOS** nel repository privato.
-2. Scegli **Run workflow**, lascia come branch **main** e imposta `version` su `v0.4.5-beta`.
-3. Avvia la build e attendi il risultato verde.
-4. Apri la run completata e, nella sezione **Artifacts**, scarica `HalleyMac-v0.4.5-beta-macOS-arm64`.
-5. Estrai prima l'archivio di GitHub, poi `HalleyMac-v0.4.5-beta-macOS-arm64.zip`.
-6. Chiudi eventuali copie di HalleyMac. Copia `HalleyMac.app` nella cartella `/Applications` del Mac di destinazione.
-7. Avvia l'applicazione dalla cartella Applicazioni e consenti l'automazione di Microsoft Word se richiesto.
+Per testare l'app su un altro Mac **non serve Xcode** sul computer di destinazione.
 
-La build usa un runner macOS Apple Silicon ed e' firmata in modalita' ad-hoc, **non** notarizzata da Apple. Gatekeeper puo' richiedere autorizzazione specifica in Impostazioni → Privacy e sicurezza; non disattivare le protezioni globali.
+1. Aprire **Actions → Build HalleyMac macOS** nel repository privato.
+2. Scegliere **Run workflow**, lasciare il branch **main** e impostare `version` su `v0.4.5-beta`.
+3. Avviare la build e attendere il completamento con esito positivo.
+4. Aprire l'esecuzione terminata e, nella sezione **Artifacts**, scaricare `HalleyMac-v0.4.5-beta-macOS-arm64`.
+5. Estrarre l'archivio scaricato da GitHub, quindi `HalleyMac-v0.4.5-beta-macOS-arm64.zip`.
+6. Chiudere eventuali copie di HalleyMac e copiare `HalleyMac.app` nella cartella `/Applications`.
+7. Avviare l'app da Applicazioni e autorizzare l'automazione di Microsoft Word, se richiesta.
 
-Il codice compilato e' quello del tag scelto, mentre il workflow risiede su `main`. Conserva un tag per ogni versione stabile verificata.
+La build utilizza un runner macOS Apple Silicon; l'app è firmata in modalità ad-hoc e **non** notarizzata da Apple. Gatekeeper può chiedere un'autorizzazione specifica in **Impostazioni di Sistema → Privacy e sicurezza**. Non disattivare le protezioni globalmente.
 
-Non caricare documenti, credenziali o archivi di traffico sul repository. Il workflow pubblica come artifact soltanto l'app compilata e il suo checksum SHA-256. Gli artifacts scadono dopo 30 giorni.
+Il codice compilato proviene dal tag selezionato, mentre il workflow è ospitato nel branch `main`. Conservare un tag per ogni versione verificata.
 
-Nota: la build su GitHub non testa automaticamente l'interazione reale con Word e Halley. Esegui i test manuali indicati in `docs/TESTPLAN.md` prima di considerare affidabile un aggiornamento.
+Non caricare sul repository documenti, credenziali o catture del traffico. Il workflow distribuisce soltanto l'app compilata e il relativo checksum SHA-256. Gli artifact scadono dopo 30 giorni.
+
+**Nota:** la compilazione automatica non verifica l'interazione reale con Word e Halley. Prima di considerare affidabile un aggiornamento, eseguire i test manuali riportati in [TESTPLAN.md](TESTPLAN.md).
