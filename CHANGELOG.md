@@ -1,15 +1,17 @@
-# Changelog
+# Cronologia delle versioni
 
-## [0.4.5-beta] — 2026-10-09
+**Italiano** · [English](CHANGELOG.en.md)
 
-First verified functional Beta baseline for a single authorized Halley deployment.
+## [0.4.5-beta] — 9 ottobre 2026
 
-- Added native handler for `halley://` on macOS.
-- Added validation and retrieval of the temporary instruction file and RTF document.
-- Recreated the initial server acknowledgment protocol.
-- Added Word integration, document-close monitoring and automatic RTF upload.
-- Automatic completion works when the document is saved with changes or closed unchanged.
-- Kept manual upload fallback and sanitized event-based diagnostics.
-- Removed the debug “Open in Word” confirmation; Word opens directly.
+Prima Beta funzionante verificata su un unico ambiente Halley autorizzato.
 
-**Validation:** the user confirmed the edited and unchanged-document workflows on a Mac mini. Compatibility across machines/Word versions and error recovery remain Beta testing work.
+- Aggiunta la gestione nativa del protocollo `halley://` su macOS.
+- Implementate la convalida e la lettura del file di istruzioni temporaneo e del documento RTF.
+- Ricostruita la richiesta iniziale di conferma al server.
+- Integrato Microsoft Word: rilevamento della chiusura del documento e invio automatico dell'RTF.
+- Confermato l'invio automatico sia dopo modifiche salvate sia senza modifiche.
+- Mantenuto l'invio manuale di recupero con diagnostica a eventi.
+- Eliminata la finestra di conferma di debug: Word si apre direttamente.
+
+**Verifica:** il flusso con modifiche e quello senza modifiche sono stati confermati su Mac mini. Rimangono da verificare la compatibilità con altri Mac e versioni di Word e i percorsi di recupero dagli errori.
