@@ -1,15 +1,25 @@
-# Changelog
+## [0.4.6-beta] — 9 ottobre 2026
 
-## [0.4.5-beta] — 2026-10-09
+- Supporto ai sottodomini diretti `*.halleyas.com` senza elenco fisso di Comuni.
+- Download, conferma e upload vincolati allo stesso ambiente e al percorso del documento.
+- Compilazione AppleScript indipendente dalla presenza di Word sul runner GitHub.
+- Verificato su due enti distinti, utilizzando lo stesso Mac e browser, uno alla volta: modifica, salvataggio, chiusura e registrazione sul gestionale riusciti.
+- Client indipendente e non ufficiale, ancora Beta; operazioni contemporanee non verificate.
 
-First verified functional Beta baseline for a single authorized Halley deployment.
+# Cronologia delle versioni
 
-- Added native handler for `halley://` on macOS.
-- Added validation and retrieval of the temporary instruction file and RTF document.
-- Recreated the initial server acknowledgment protocol.
-- Added Word integration, document-close monitoring and automatic RTF upload.
-- Automatic completion works when the document is saved with changes or closed unchanged.
-- Kept manual upload fallback and sanitized event-based diagnostics.
-- Removed the debug “Open in Word” confirmation; Word opens directly.
+**Italiano** · [English](CHANGELOG.en.md)
 
-**Validation:** the user confirmed the edited and unchanged-document workflows on a Mac mini. Compatibility across machines/Word versions and error recovery remain Beta testing work.
+## [0.4.5-beta] — 9 ottobre 2026
+
+Prima Beta funzionante verificata su un unico ambiente Halley autorizzato.
+
+- Aggiunta la gestione nativa del protocollo `halley://` su macOS.
+- Implementate la convalida e la lettura del file di istruzioni temporaneo e del documento RTF.
+- Ricostruita la richiesta iniziale di conferma al server.
+- Integrato Microsoft Word: rilevamento della chiusura del documento e invio automatico dell'RTF.
+- Confermato l'invio automatico sia dopo modifiche salvate sia senza modifiche.
+- Mantenuto l'invio manuale di recupero con diagnostica a eventi.
+- Eliminata la finestra di conferma di debug: Word si apre direttamente.
+
+**Verifica:** il flusso con modifiche e quello senza modifiche sono stati confermati su Mac mini. Rimangono da verificare la compatibilità con altri Mac e versioni di Word e i percorsi di recupero dagli errori.
