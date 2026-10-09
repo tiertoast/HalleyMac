@@ -1,35 +1,37 @@
-# Roadmap
+# Roadmap di HalleyMac
 
-The **0.4.5 Beta** workflow is the frozen functional reference. UI work must not change protocol behavior without dedicated regression tests.
+**Italiano** · [English](ROADMAP.en.md)
 
-## 0.5.0 — Identity and native macOS UX
-- [ ] Original neutral app icon and template menu bar icon.
-- [ ] Cleaner menu with Ready / Editing / Uploading / Needs attention statuses.
-- [ ] About panel (version, build, unofficial app disclaimer).
-- [ ] Consistent naming and accessible UI text.
+La **0.4.5 Beta** è il riferimento funzionale congelato: ogni modifica all'interfaccia deve preservare il protocollo e superare i test di regressione.
 
-## 0.5.1 — Notifications
-- [ ] Optional upload-success notification using macOS notifications.
-- [ ] Actionable error notifications, without confidential names or document content.
-- [ ] Keep the manual upload option.
+## 0.5.0 — Identità grafica e interfaccia macOS
+- [ ] Icona originale dell'app e icona monocromatica per la barra dei menu.
+- [ ] Menu più chiaro con gli stati Pronto / Modifica / Invio / Intervento necessario.
+- [ ] Finestra Informazioni (versione, build, avvertenza sull'app non ufficiale).
+- [ ] Terminologia uniforme e accessibilità.
 
-## 0.6.0 — Reliability / multi-device tests
-- [ ] Mac mini and MacBook test matrix and supported environments.
-- [ ] Handle concurrent/overlapping edit requests safely (currently Beta has one pending upload).
-- [ ] Recover from Word crash, network loss, reboot and uncertain response without duplicate uploads.
-- [ ] Temporary document lifecycle and configurable retention.
-- [ ] Safe configuration for multiple authorized Halley environments; never widen allowlists silently.
-- [ ] CI testing, developer onboarding, package/signing/notarization strategy.
+## 0.5.1 — Notifiche
+- [ ] Notifica facoltativa di invio riuscito tramite il sistema macOS.
+- [ ] Segnalazioni degli errori utili senza mostrare nomi o contenuti riservati.
+- [ ] Mantenere l'invio manuale.
 
-## 0.7.x — Digital signature feasibility (research, separate module)
-- [ ] Observe original Windows signature workflow with authorized dummy documents.
-- [ ] Confirm smart-card/Bit4id middleware compatibility on the target macOS versions.
-- [ ] Determine PDF/CAdES/PAdES contracts and secure round-trip to Halley.
-- [ ] Never store PINs or private keys; isolate signing from document editing.
+## 0.6.0 — Affidabilità e test su più macchine
+- [ ] Test su Mac mini e MacBook con documentazione degli ambienti supportati.
+- [ ] Gestire in sicurezza richieste simultanee o sovrapposte (la Beta gestisce un solo invio in sospeso).
+- [ ] Recuperare da blocchi di Word, interruzioni di rete, riavvii e risposte incerte, senza invii duplicati.
+- [ ] Gestire il ciclo di vita dei documenti temporanei e la conservazione configurabile.
+- [ ] Prevedere una configurazione sicura per più ambienti Halley autorizzati, senza ampliare automaticamente le liste consentite.
+- [ ] Test CI, istruzioni per sviluppatori, packaging, firma e notarizzazione.
 
-## 1.0 — Internal stable release
-- [ ] Regression tests and recovery procedures complete.
-- [ ] Accessibility, privacy review and documented installation/update/rollback.
-- [ ] Release quality assurance approved for the intended internal use.
+## 0.7.x — Studio di fattibilità della firma digitale
+- [ ] Studiare il flusso Windows originale su documenti fittizi autorizzati.
+- [ ] Verificare il middleware smart card / Bit4id sulle versioni macOS previste.
+- [ ] Definire i formati PDF/CAdES/PAdES e la restituzione sicura a Halley.
+- [ ] Non conservare PIN o chiavi private; separare la firma dalla modifica dei documenti.
 
-Digital signature integration is **not** a condition for 1.0; schedule it independently if it requires vendor support.
+## 1.0 — Versione stabile interna
+- [ ] Completare i test di regressione e le procedure di recupero.
+- [ ] Documentare accessibilità, riservatezza, installazione, aggiornamento e ripristino di una versione precedente.
+- [ ] Completare la verifica qualitativa per l'impiego interno previsto.
+
+La firma digitale **non è un requisito** per la 1.0: potrà seguire un percorso indipendente se richiederà supporto del fornitore.
