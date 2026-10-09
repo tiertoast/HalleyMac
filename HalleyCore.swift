@@ -1,0 +1,190 @@
+import Foundation
+
+// Core logic for the controlled HalleyMac test. Network activity is in main.swift.
+enum HalleyParseError: LocalizedError {
+    case malformedURI, invalidScheme, untrustedHost, unsupportedCommand
+    case missingParameter(String), duplicateParameter(String), invalidInstruction(String), invalidRecordID
+
+    var errorDescription: String? {
+        switch self {
+        case .malformedURI: return "URL Halley non valido."
+        case .invalidScheme: return "L'indirizzo non usa il protocollo halley://."
+        case .untrustedHost: return "Host non autorizzato."
+        case .unsupportedCommand: return "Comando Halley non supportato da questo prototipo."
+        case .missingParameter(let key): return "Parametro mancante: \(key)."
+        case .duplicateParameter(let key): return "Parametro ripetuto: \(key)."
+        case .invalidInstruction(let reason): return "Istruzioni non valide: \(reason)."
+        case .invalidRecordID: return "Numero di operazione nrec non valido."
+        }
+    }
+}
+
+struct HalleyInvocation {
+    let host: String
+    let instructionsURL: URL
+
+    static func parse(_ raw: String) throws -> HalleyInvocation {
+        guard let c = URLComponents(string: raw), let scheme = c.scheme else {
+            throw HalleyParseError.malformedURI
+        }
+        guard scheme.lowercased() == "halley" else { throw HalleyParseError.invalidScheme }
+        guard c.host?.lowercased() == "comuneprova.halleyas.com", c.port == nil,
+              c.path == "/HPlugin_2", c.user == nil, c.password == nil else {
+            throw HalleyParseError.untrustedHost
+        }
+        let params = try uniqueQueryItems(c.queryItems ?? [])
+        guard params["tipofunz"] == "esegui" else { throw HalleyParseError.unsupportedCommand }
+        guard let textURL = params["fileistr"] else { throw HalleyParseError.missingParameter("fileistr") }
+        let u = try validatedRemoteURL(textURL, host: "comuneprova.halleyas.com", suffix: ".tmp")
+        return HalleyInvocation(host: "comuneprova.halleyas.com", instructionsURL: u)
+    }
+}
+
+struct HalleyInstruction {
+    let recordID: String
+    let documentURL: URL
+    let destinationPath: String
+
+    static func parse(_ text: String, host: String) throws -> HalleyInstruction {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed.count < 8192,
+              let c = URLComponents(string: "https://placeholder.invalid/?" + trimmed) else {
+            throw HalleyParseError.invalidInstruction("formato sconosciuto")
+        }
+        let params = try uniqueQueryItems(c.queryItems ?? [])
+        guard params["funz"] == "blobu" else { throw HalleyParseError.unsupportedCommand }
+        guard let nrec = params["nrec"] else { throw HalleyParseError.missingParameter("nrec") }
+        guard !nrec.isEmpty, nrec.utf8.count <= 16,
+              nrec.utf8.allSatisfy({ $0 >= 48 && $0 <= 57 }) else {
+            throw HalleyParseError.invalidRecordID
+        }
+        guard let source = params["arg1"] else { throw HalleyParseError.missingParameter("arg1") }
+        guard let dest = params["arg2"] else { throw HalleyParseError.missingParameter("arg2") }
+        let url = try validatedRemoteURL(source, host: host, suffix: ".rtf")
+        guard dest.hasPrefix("/ht1/comune1/"), dest.lowercased().hasSuffix(".rtf"),
+              !dest.contains(".."), !dest.contains("\\"), !dest.contains("?"), !dest.contains("#") else {
+            throw HalleyParseError.invalidInstruction("destinazione non ammessa")
+        }
+        return HalleyInstruction(recordID: nrec, documentURL: url, destinationPath: dest)
+    }
+}
+
+private func uniqueQueryItems(_ items: [URLQueryItem]) throws -> [String: String] {
+    var d: [String: String] = [:]
+    for item in items {
+        if d[item.name] != nil { throw HalleyParseError.duplicateParameter(item.name) }
+        d[item.name] = item.value ?? ""
+    }
+    return d
+}
+
+private func validatedRemoteURL(_ raw: String, host: String, suffix: String) throws -> URL {
+    guard let c = URLComponents(string: raw), c.scheme?.lowercased() == "https",
+          c.host?.lowercased() == host, c.port == nil, c.user == nil,
+          c.password == nil, c.query == nil, c.fragment == nil,
+          c.path.lowercased().hasSuffix(suffix), c.path.hasPrefix("/halley/") || c.path.hasPrefix("/halley//"),
+          !c.path.contains(".."), !c.path.contains("\\"),
+          let url = c.url else { throw HalleyParseError.untrustedHost }
+    return url
+}
+
+// Prima comunicazione osservata nel plugin Windows (Fase A).
+// Non contiene cookie né credenziali; la form e' generata solo da nrec validato.
+struct HalleyStartMessage {
+    let recordID: String
+    static let versionMarker = "versione corretta"
+    static let endpointPath = "/HH0:HHSHBROW.HBL"
+
+    // Il confine multipart e' volutamente generato dall'app a ogni richiesta.
+    func body(boundary: String) -> Data {
+        let parts = [
+            ("nrec", recordID),
+            ("ver_plugin", Self.versionMarker)
+        ]
+        var buffer = ""
+        for (name, value) in parts {
+            buffer += "--\(boundary)\r\n"
+            buffer += "Content-Disposition: form-data; name=\"\(name)\"\r\n\r\n"
+            buffer += "\(value)\r\n"
+        }
+        buffer += "--\(boundary)--\r\n"
+        return Data(buffer.utf8)
+    }
+
+    static func acknowledges(_ response: Data) -> Bool {
+        guard let text = String(data: response, encoding: .utf8) else { return false }
+        return text.trimmingCharacters(in: .whitespacesAndNewlines) == "OK"
+    }
+}
+
+
+// Fase B: upload osservato nel plugin Windows originale.
+// Stesso endpoint dell'avvio, con multipart: nrec + file (application/rtf).
+// Il nome nel campo filename è un nome locale tecnico; non è arg2.
+struct HalleyUploadMessage {
+    let recordID: String
+    static let maximumDocumentSize = 25 * 1024 * 1024
+    static let fieldName = "file"
+    static let contentType = "application/rtf"
+
+    func body(boundary: String, filename: String, contents: Data) throws -> Data {
+        guard !recordID.isEmpty, recordID.utf8.count <= 16,
+              recordID.utf8.allSatisfy({ $0 >= 48 && $0 <= 57 }) else {
+            throw HalleyParseError.invalidRecordID
+        }
+        guard filename.range(of: "^[A-Za-z0-9_-]{1,60}\\.[Rr][Tt][Ff]$", options: .regularExpression) != nil else {
+            throw HalleyParseError.invalidInstruction("nome del file non valido")
+        }
+        guard !contents.isEmpty, contents.count <= Self.maximumDocumentSize,
+              contents.prefix(64).range(of: Data("{\\rtf".utf8)) != nil else {
+            throw HalleyParseError.invalidInstruction("file RTF non valido o troppo grande")
+        }
+        // Costruisce l'intestazione multipart a segmenti. La lunga concatenazione
+        // precedente portava il compilatore Swift macOS a superare il timeout
+        // durante il type-check, pur essendo sintatticamente corretta.
+        let headerParts: [String] = [
+            "--\(boundary)\r\n",
+            "Content-Disposition: form-data; name=\"nrec\"\r\n\r\n",
+            "\(recordID)\r\n",
+            "--\(boundary)\r\n",
+            "Content-Disposition: form-data; name=\"file\"; filename=\"\(filename)\"\r\n",
+            "Content-Type: application/rtf\r\n\r\n"
+        ]
+        var body = Data()
+        for part in headerParts {
+            body.append(contentsOf: part.utf8)
+        }
+        body.append(contents) // Allegato binario: nessuna conversione UTF-8 dell'RTF.
+        body.append(contentsOf: "\r\n--\(boundary)--\r\n".utf8)
+        return body
+    }
+}
+
+// Stato puro del rilevamento di chiusura, testabile senza Word/macOS.
+enum WordDocumentState { case open, closed }
+
+struct DocumentCloseTracker {
+    private(set) var observedOpen = false
+    private var lastClosedSnapshot: Data?
+    private var stableClosedPolls = 0
+
+    mutating func observeOpen() {
+        observedOpen = true
+        stableClosedPolls = 0
+        lastClosedSnapshot = nil
+    }
+
+    // Ritorna true dopo due osservazioni successive della chiusura con byte identici.
+    // Valido anche se i byte sono uguali al documento originale scaricato.
+    // Non può diventare true se l'apertura del documento specifico non è mai stata vista.
+    mutating func observeClosedFile(contents: Data) -> Bool {
+        guard observedOpen else { return false }
+        if let last = lastClosedSnapshot, last == contents {
+            stableClosedPolls += 1
+        } else {
+            lastClosedSnapshot = contents
+            stableClosedPolls = 1
+        }
+        return stableClosedPolls >= 2
+    }
+}

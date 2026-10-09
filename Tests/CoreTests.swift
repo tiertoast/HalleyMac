@@ -1,0 +1,95 @@
+import Foundation
+
+@main struct CoreTests {
+    static func main() throws {
+        let valid = "halley://comuneprova.halleyas.com/HPlugin_2?tipofunz=esegui&fileistr=https://comuneprova.halleyas.com/halley//ht1/comune1/HP2B123456.tmp"
+        let inv = try HalleyInvocation.parse(valid)
+        assert(inv.host == "comuneprova.halleyas.com")
+        let raw = "nrec=697&funz=blobu&arg1=https://comuneprova.halleyas.com/halley//ht1/comune1/HP2B654321.RTF&arg2=/ht1/comune1/DOCB123456.RTF&arg3=0&arg4=0&arg5="
+        let cmd = try HalleyInstruction.parse(raw, host: inv.host)
+        assert(cmd.recordID == "697")
+        assert(cmd.documentURL.pathExtension.lowercased() == "rtf")
+        assert(cmd.destinationPath == "/ht1/comune1/DOCB123456.RTF")
+        for bad in [
+            valid.replacingOccurrences(of: "comuneprova.halleyas.com/HPlugin_2", with: "evil.example/HPlugin_2"),
+            valid.replacingOccurrences(of: "tipofunz=esegui", with: "tipofunz=lanciaexe"),
+            valid + "&fileistr=https://evil.example/x.tmp"
+        ] {
+            do { _ = try HalleyInvocation.parse(bad); fatalError("Accettato URL non consentito") }
+            catch { }
+        }
+        for bad in [
+            raw.replacingOccurrences(of: "funz=blobu", with: "funz=lanciaexe"),
+            raw.replacingOccurrences(of: "/ht1/comune1/DOCB123456.RTF", with: "/ht1/comune1/../../X.RTF")
+        ] {
+            do { _ = try HalleyInstruction.parse(bad, host: inv.host); fatalError("Accettata istruzione non consentita") }
+            catch { }
+        }
+        for bad in [
+            raw.replacingOccurrences(of: "nrec=697", with: "nrec=abc"),
+            raw.replacingOccurrences(of: "nrec=697", with: "nrec=697%0D%0A"),
+            raw.replacingOccurrences(of: "nrec=697&", with: ""),
+            raw.replacingOccurrences(of: "nrec=697", with: "nrec=12345678901234567")
+        ] {
+            do { _ = try HalleyInstruction.parse(bad, host: inv.host); fatalError("Accettato nrec non valido") }
+            catch { }
+        }
+        let body = HalleyStartMessage(recordID: cmd.recordID).body(boundary: "TestBoundary42")
+        let bodyText = String(data: body, encoding: .utf8)!
+        assert(bodyText == "--TestBoundary42\r\n" +
+               "Content-Disposition: form-data; name=\"nrec\"\r\n\r\n697\r\n" +
+               "--TestBoundary42\r\n" +
+               "Content-Disposition: form-data; name=\"ver_plugin\"\r\n\r\nversione corretta\r\n" +
+               "--TestBoundary42--\r\n")
+        assert(HalleyStartMessage.acknowledges(Data("OK\r\n".utf8)))
+        assert(!HalleyStartMessage.acknowledges(Data("KO\r\n".utf8)))
+        assert(!HalleyStartMessage.acknowledges(Data("<html>OK</html>".utf8)))
+
+        let editedRTF = Data("{\\rtf1\\ansi Documento di test!}\r\n".utf8)
+        let upload = try HalleyUploadMessage(recordID: cmd.recordID).body(
+            boundary: "TestUploadBoundary", filename: "hbfA001155.RTF", contents: editedRTF)
+        let prefix = "--TestUploadBoundary\r\n" +
+                     "Content-Disposition: form-data; name=\"nrec\"\r\n\r\n697\r\n" +
+                     "--TestUploadBoundary\r\n" +
+                     "Content-Disposition: form-data; name=\"file\"; filename=\"hbfA001155.RTF\"\r\n" +
+                     "Content-Type: application/rtf\r\n\r\n"
+        assert(upload.starts(with: Data(prefix.utf8)))
+        assert(upload.suffix(Data("\r\n--TestUploadBoundary--\r\n".utf8).count) ==
+               Data("\r\n--TestUploadBoundary--\r\n".utf8))
+        assert(upload.range(of: editedRTF) != nil)
+        for (filename, rtf) in [("../file.RTF", editedRTF), ("evil\".RTF", editedRTF),
+                                ("file.docx", editedRTF), ("file.RTF", Data("<html></html>".utf8))] {
+            do {
+                _ = try HalleyUploadMessage(recordID: cmd.recordID)
+                    .body(boundary: "TestUploadBoundary", filename: filename, contents: rtf)
+                fatalError("Upload non valido accettato")
+            } catch { }
+        }
+        // Chiusura non confermata prima di aver osservato l'apertura del file giusto.
+        var tracker = DocumentCloseTracker()
+        let first = Data("{\\rtf1 first}".utf8)
+        let saved = Data("{\\rtf1 saved}".utf8)
+        assert(!tracker.observeClosedFile(contents: first))
+        tracker.observeOpen()
+        assert(!tracker.observeClosedFile(contents: first))
+        tracker.observeOpen() // Documento riaperto: deve annullare la chiusura provvisoria.
+        assert(!tracker.observeClosedFile(contents: first))
+        assert(!tracker.observeClosedFile(contents: saved)) // File ancora in modifica.
+        assert(tracker.observeClosedFile(contents: saved)) // Seconda osservazione stabile.
+        tracker.observeOpen() // Dopo riapertura la stabilità va riconfermata.
+        assert(!tracker.observeClosedFile(contents: saved))
+        assert(tracker.observeClosedFile(contents: saved))
+        // Regressione: Word aperto e richiuso senza alcuna modifica. Il monitor
+        // deve segnalare la chiusura stabile anche quando l'RTF è identico.
+        var noChanges = DocumentCloseTracker()
+        assert(!noChanges.observeClosedFile(contents: first)) // non visto aperto
+        noChanges.observeOpen()
+        assert(!noChanges.observeClosedFile(contents: first)) // prima lettura
+        assert(noChanges.observeClosedFile(contents: first))  // seconda lettura identica
+        // Dopo la riapertura deve nuovamente attendere due letture.
+        noChanges.observeOpen()
+        assert(!noChanges.observeClosedFile(contents: first))
+        assert(noChanges.observeClosedFile(contents: first))
+        print("OK: parsing, multipart, risposta server, monitor, chiusura senza modifiche; test offline superati.")
+    }
+}

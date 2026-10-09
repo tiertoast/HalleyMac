@@ -1,28 +1,44 @@
+# Xcode/macOS compilation output
 dist/
 .build/
 DerivedData/
 *.app/
 *.dSYM/
 *.xcarchive/
+*.ipa
+*.swiftdoc
+*.swiftmodule
+*.swiftsourceinfo
 .DS_Store
+*.xcuserstate
 *.xcuserdata/
-*.rtf
+
+# Local documents and diagnostics (never commit real administrative data)
 *.RTF
+*.rtf
 *.doc
 *.docx
+*.pdf
+*.p7m
 *.har
 *.saz
 *.pml
+*Logfile*.CSV
+*halley*.log
 *.tmp
-*.log
 *.pfx
 *.p12
 *.pem
 *.key
+*.cer
+*.crt
+*.mobileprovision
 *.zip
 *.msi
 *.exe
 *.dll
+
+# Local configuration/secrets
 .env
 .env.*
 secrets/

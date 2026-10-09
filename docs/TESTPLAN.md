@@ -1,13 +1,20 @@
-# Beta tests
+# Beta manual test plan — Mac mini and MacBook
 
-Test on Mac mini and MacBook:
+**Use only dummy/test acts and an account authorized by the administration.** Do not attach document contents or network captures to public issues.
 
-- Install and launch.
-- Open document from browser.
-- Edit, save and close.
-- Close without changes.
-- Manual recovery.
-- Word already open.
-- Network interruption.
+| Scenario | Mac mini | MacBook |
+| --- | --- | --- |
+| Build/install with `bash ./install.sh` | Not retested from Git | Pending |
+| Browser `halley://` launches installed app | Previously passed | Pending |
+| Edit, save, close; content persists in Halley | Previously passed | Pending |
+| Open and close without edits; web app resumes | Previously passed | Pending |
+| Word already open with unrelated documents | Pending | Pending |
+| Manual upload after Word monitor failure | Previously passed | Pending |
+| Temporary Internet outage at upload | Pending | Pending |
+| Word closed without saving edited text | Pending | Pending |
+| Repeated requests / concurrent documents | Pending | Pending |
+| Restart app while pending operation | Pending | Pending |
 
-Record OS, Word and app version. Use test documents only.
+For each run, record **macOS version, Word version, HalleyMac commit SHA, browser, anonymized event log, pass/fail**. Confirm document contents through the web application for both modified and unmodified cases. Test recovery only with dummy documents.
+
+**Known current limitation:** simultaneous edit requests require additional design. Do not assume that the 0.4.5 Beta supports multiple pending documents.
