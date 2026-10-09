@@ -1,0 +1,28 @@
+name: Verify experimental macOS build
+
+on:
+  pull_request:
+    branches:
+      - develop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test parser and protocol (offline)
+        run: |
+          set -euo pipefail
+          xcrun swiftc HalleyCore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests
+          /tmp/halley-core-tests
+      - name: Compile app
+        run: |
+          set -euo pipefail
+          bash ./build.sh
+          test -x dist/HalleyMac.app/Contents/MacOS/HalleyMac
+          codesign --verify --deep dist/HalleyMac.app
