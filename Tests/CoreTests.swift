@@ -10,6 +10,35 @@ import Foundation
         assert(cmd.recordID == "697")
         assert(cmd.documentURL.pathExtension.lowercased() == "rtf")
         assert(cmd.destinationPath == "/ht1/comune1/DOCB123456.RTF")
+
+        // Variante multi-ente: nessuna lista fissa di Comuni.
+        let anotherHost = "comuneprova.halleyas.com"
+        let otherLink = valid.replacingOccurrences(of: "comuneprova.halleyas.com", with: anotherHost)
+        let otherInstruction = raw
+            .replacingOccurrences(of: "comuneprova.halleyas.com", with: anotherHost)
+            .replacingOccurrences(of: "/comune1/", with: "/prova23/")
+        let otherInv = try HalleyInvocation.parse(otherLink.replacingOccurrences(of: "/comune1/", with: "/prova23/"))
+        assert(otherInv.host == anotherHost)
+        let otherDoc = try HalleyInstruction.parse(otherInstruction, host: otherInv.host)
+        assert(otherDoc.host == anotherHost)
+        assert(otherDoc.destinationPath == "/ht1/prova23/DOCB123456.RTF")
+        for hostileHost in ["halleyas.com", "halleyas.com.evil.example",
+                            "comune.halleyas.com.evil.example",
+                            "x.comune.halleyas.com", "-bad.halleyas.com"] {
+            assert(!HalleyHostPolicy.accepts(hostileHost))
+        }
+        assert(HalleyHostPolicy.accepts(anotherHost))
+        for tampered in [
+            otherInstruction.replacingOccurrences(of: "arg2=/ht1/prova23/", with: "arg2=/ht1/diverso/"),
+            otherInstruction.replacingOccurrences(of: "arg1=https://comuneprova.halleyas.com",
+                                                  with: "arg1=https://altro.halleyas.com")
+        ] {
+            var rejected = false
+            do { _ = try HalleyInstruction.parse(tampered, host: otherInv.host) }
+            catch { rejected = true }
+            assert(rejected)
+        }
+
         for bad in [
             valid.replacingOccurrences(of: "comuneprova.halleyas.com/HPlugin_2", with: "evil.example/HPlugin_2"),
             valid.replacingOccurrences(of: "tipofunz=esegui", with: "tipofunz=lanciaexe"),
