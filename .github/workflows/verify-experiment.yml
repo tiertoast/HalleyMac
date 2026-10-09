@@ -26,3 +26,15 @@ jobs:
           bash ./build.sh
           test -x dist/HalleyMac.app/Contents/MacOS/HalleyMac
           codesign --verify --deep dist/HalleyMac.app
+      - name: Create test-only ZIP
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          ditto -c -k --sequesterRsrc --keepParent dist/HalleyMac.app artifacts/HalleyMac-0.4.6-multi-ente-test-arm64.zip
+      - name: Upload experimental build
+        uses: actions/upload-artifact@v4
+        with:
+          name: HalleyMac-0.4.6-multi-ente-test-arm64
+          path: artifacts/*.zip
+          if-no-files-found: error
+          retention-days: 14
