@@ -1,68 +1,73 @@
 # HalleyMac
 
-**Unofficial macOS companion for Halley web applications** — experimental, private-source Beta.
+**Italiano (predefinito)** · [English](README.en.md)
 
-> **Current baseline: 0.4.5 Beta.** The application was tested with a draft document in a municipality's environment. This is an independent project and is not an official Halley product. It is not ready for general distribution.
+Client sperimentale e **non ufficiale** per l'integrazione di applicazioni web Halley con macOS. Il repository è privato.
 
-## What it does
+> **Versione di riferimento: 0.4.6 Beta.** Il flusso è stato verificato su documenti di prova autorizzati in due enti distinti. Non è un prodotto ufficiale Halley né un'applicazione pronta per la distribuzione generale.
 
-- Receives the `halley://` custom URL used by the Halley web application.
-- Validates the instruction file and retrieves the RTF document over HTTPS.
-- Opens the document in Microsoft Word for macOS.
-- Detects the closure of that **specific document**, even with no changes, then uploads the local RTF.
-- Keeps a manual upload option if the Word monitor cannot finish the workflow.
+## Funzionalità
 
-**Scope:** the baseline contains a deliberately hard-coded allowed host and specific paths for the authorized test environment. This is a security restriction, *not* a portable multi-tenant configuration. Support for other organizations is future work.
+- Riceve gli indirizzi personalizzati `halley://` utilizzati dal gestionale.
+- Convalida il file di istruzioni e scarica il documento RTF via HTTPS.
+- Apre il documento in Microsoft Word per macOS.
+- Riconosce la chiusura dello **specifico documento**, anche senza modifiche, e invia automaticamente l'RTF al server.
+- Mantiene il comando di invio manuale se il monitoraggio di Word non può completare l'operazione.
 
-## Requirements
+**Ambito:** la Beta consente soltanto host e percorsi specifici dell'ambiente autorizzato. Questa restrizione di sicurezza non equivale a una configurazione multi-ente. L'eventuale supporto ad altri enti richiederà uno sviluppo dedicato.
 
-- macOS and Microsoft Word for Mac; the exact compatible macOS/Word matrix is still being tested.
-- Xcode with a matching Swift toolchain and macOS SDK.
-- Access to the authorized Halley environment.
-- macOS permission to automate Word when prompted.
+## Requisiti
 
-## Build and install
+- macOS e Microsoft Word per Mac. La matrice delle versioni compatibili è ancora in fase di verifica.
+- Per la compilazione locale: Xcode con SDK macOS e toolchain Swift compatibili.
+- Accesso autorizzato all'ambiente Halley.
+- Autorizzazione di macOS per controllare Word, quando richiesta.
 
-Clone or download this repository, close any running HalleyMac instance, and run in the project directory:
+## Compilazione e installazione
+
+Per compilare sul Mac con Xcode, chiudere HalleyMac e lanciare dalla cartella del progetto:
 
 ```bash
 bash ./install.sh
 ```
 
-This builds from source and installs `/Applications/HalleyMac.app`, registering the `halley://` URL handler. It may request administrator credentials. Do not disable Gatekeeper globally. The build uses an ad-hoc signature and is **not notarized** by Apple.
+Lo script compila, installa `/Applications/HalleyMac.app` e registra il protocollo `halley://`. Può richiedere la password di amministratore. Non disattivare globalmente Gatekeeper: la firma è ad-hoc e l'app **non è notarizzata** da Apple.
 
-To build only:
+Per compilare senza installare:
 
 ```bash
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer bash ./build.sh
 ```
 
-## Development tests (offline)
+**Senza Xcode sul Mac di destinazione:** utilizzare [la build tramite GitHub Actions](docs/BUILD_WITH_GITHUB_ACTIONS.md).
+
+## Test di sviluppo (offline)
 
 ```bash
 swiftc HalleyCore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests
 /tmp/halley-core-tests
 ```
 
-To check the Word monitor on a Mac, without contacting Halley:
+Per controllare il monitoraggio Word, senza contattare Halley:
 
 ```bash
 ./test-word-monitor.sh
 ```
 
-## Operational notes
+## Note operative
 
-- Save changes **to the original RTF**, not via “Save As”, before closing the document. Closing without modifications also uploads the original RTF.
-- An HTTP `OK` is a server receipt; verify persisted document contents in the web interface if an operation is important.
-- If an upload has an uncertain result, check Halley before retrying to avoid duplicate submissions.
-- Local temporary RTF documents may contain confidential material. Handle and delete them according to your organization's policies.
-- Diagnostics use a fixed event vocabulary; do not attach HAR/SAZ recordings or source documents to issues.
+- Salvare sul documento RTF originale, evitando «Salva con nome». Anche la chiusura senza modifiche invia il file originale.
+- La risposta HTTP `OK` conferma la ricezione dal server, non necessariamente tutte le operazioni applicative successive: verificare il testo nel gestionale quando necessario.
+- Se l'esito dell'invio è incerto, verificare prima su Halley per evitare duplicazioni.
+- I documenti temporanei locali potrebbero contenere dati riservati: gestirli secondo le regole dell'ente.
+- Non allegare a Issues documenti, registrazioni HAR/SAZ o credenziali.
 
-## Repository / roadmap
+## Documentazione
 
-- [Roadmap](docs/ROADMAP.md)
-- [Mac mini / MacBook test checklist](docs/TESTPLAN.md)
-- [Security and reporting guidance](SECURITY.md)
-- [Changelog](CHANGELOG.md)
+- [Roadmap](docs/ROADMAP.md) · [English](docs/ROADMAP.en.md)
+- [Piano di test Mac mini / MacBook](docs/TESTPLAN.md) · [English](docs/TESTPLAN.en.md)
+- [Sicurezza e segnalazioni](SECURITY.md) · [English](SECURITY.en.md)
+- [Cronologia delle versioni](CHANGELOG.md) · [English](CHANGELOG.en.md)
+- [Build con GitHub Actions](docs/BUILD_WITH_GITHUB_ACTIONS.md) · [English](docs/BUILD_WITH_GITHUB_ACTIONS.en.md)
 
-No license is currently granted for redistribution. Do not copy or publish third-party Halley/Bit4id binaries, installers, logs, certificates, or administrative documents in this repository.
+Non è attualmente concessa una licenza per la ridistribuzione. Non inserire nel repository eseguibili o librerie di Halley/Bit4id, installatori proprietari, certificati, log riservati o documenti amministrativi.
