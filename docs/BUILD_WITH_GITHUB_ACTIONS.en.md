@@ -1,19 +1,21 @@
-# Compilare HalleyMac con GitHub Actions
+# Build HalleyMac using GitHub Actions
 
-Per testare l'app su un altro Mac non serve installare Xcode sulla macchina di destinazione.
+[Italiano](BUILD_WITH_GITHUB_ACTIONS.md) · **English**
 
-1. Apri **Actions → Build HalleyMac macOS** nel repository privato.
-2. Scegli **Run workflow**, lascia come branch **main** e imposta `version` su `v0.4.5-beta`.
-3. Avvia la build e attendi il risultato verde.
-4. Apri la run completata e, nella sezione **Artifacts**, scarica `HalleyMac-v0.4.5-beta-macOS-arm64`.
-5. Estrai prima l'archivio di GitHub, poi `HalleyMac-v0.4.5-beta-macOS-arm64.zip`.
-6. Chiudi eventuali copie di HalleyMac. Copia `HalleyMac.app` nella cartella `/Applications` del Mac di destinazione.
-7. Avvia l'applicazione dalla cartella Applicazioni e consenti l'automazione di Microsoft Word se richiesto.
+You do **not** need Xcode on the destination Mac when you download a GitHub Actions build.
 
-La build usa un runner macOS Apple Silicon ed e' firmata in modalita' ad-hoc, **non** notarizzata da Apple. Gatekeeper puo' richiedere autorizzazione specifica in Impostazioni → Privacy e sicurezza; non disattivare le protezioni globali.
+1. Open **Actions → Build HalleyMac macOS** in the private repository.
+2. Select **Run workflow**, keep branch **main**, and set `version` to `v0.4.5-beta`.
+3. Start the workflow and wait for a successful run.
+4. Open the completed run and download `HalleyMac-v0.4.5-beta-macOS-arm64` under **Artifacts**.
+5. Extract the GitHub artifact archive, then extract `HalleyMac-v0.4.5-beta-macOS-arm64.zip`.
+6. Quit any running HalleyMac instances and copy `HalleyMac.app` to `/Applications`.
+7. Launch it from Applications and allow Microsoft Word automation if macOS asks.
 
-Il codice compilato e' quello del tag scelto, mentre il workflow risiede su `main`. Conserva un tag per ogni versione stabile verificata.
+The workflow compiles on an Apple Silicon macOS runner. The app is ad-hoc signed and **not** notarized by Apple. Gatekeeper may require an explicit approval in **System Settings → Privacy & Security**. Do not disable system-wide security protections.
 
-Non caricare documenti, credenziali o archivi di traffico sul repository. Il workflow pubblica come artifact soltanto l'app compilata e il suo checksum SHA-256. Gli artifacts scadono dopo 30 giorni.
+The selected tag determines the source code used for the build; the workflow itself is stored on `main`. Keep a tag for each verified stable version.
 
-Nota: la build su GitHub non testa automaticamente l'interazione reale con Word e Halley. Esegui i test manuali indicati in `docs/TESTPLAN.md` prima di considerare affidabile un aggiornamento.
+Do not add administrative documents, credentials, or network captures to the repository. The workflow publishes the built app and its SHA-256 checksum only. Artifacts expire after 30 days.
+
+**Note:** CI compilation does not test the actual Microsoft Word and Halley integration. Run the manual checks in [TESTPLAN.en.md](TESTPLAN.en.md) before relying on an update.
