@@ -2,7 +2,7 @@ import AppKit
 import Carbon
 import Foundation
 
-// HalleyMac 0.4.5 Beta — apertura Word senza finestra di conferma.
+// HalleyMac 0.4.6 Beta — apertura Word senza finestra di conferma.
 // Mantiene l'upload automatico anche con documento invariato.
 // Non chiude Word. AppleScript legge soltanto i percorsi dei documenti aperti.
 // Se il controllo non è disponibile, resta possibile l'invio manuale.
@@ -26,7 +26,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         let folder = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Logs/HalleyMac", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        return folder.appendingPathComponent("halley-0.4.5.log")
+        return folder.appendingPathComponent("halley-0.4.6.log")
     }()
 
     private lazy var session: URLSession = {
@@ -52,7 +52,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         item.button?.title = "Halley"
         let menu = NSMenu()
-        let heading = NSMenuItem(title: "HalleyMac 0.4.5 Beta — upload automatico", action: nil, keyEquivalent: "")
+        let heading = NSMenuItem(title: "HalleyMac 0.4.6 Beta — upload automatico", action: nil, keyEquivalent: "")
         heading.isEnabled = false
         menu.addItem(heading)
         menu.addItem(NSMenuItem.separator())
