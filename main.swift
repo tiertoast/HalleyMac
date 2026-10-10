@@ -51,6 +51,8 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Impostazione predefinita: seguire automaticamente macOS.
+        HalleyAppearance.apply()
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let iconPath = Bundle.main.path(forResource: "MenuBarTemplate_256", ofType: "png"),
            let icon = NSImage(contentsOfFile: iconPath) {
@@ -65,15 +67,14 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             item.button?.title = "Halley"
         }
         let menu = NSMenu()
-        // Il menu rimane in modalità chiara anche con macOS in dark mode.
-        // La grafica usa testo di sistema scuro su sfondo chiaro per leggibilità.
-        menu.appearance = NSAppearance(named: .aqua)
+        // Senza preferenza specifica, l'aspetto del menu segue macOS.
+        menu.appearance = HalleySettings.appearanceMode.nativeAppearance
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
         let heading = NSMenuItem(title: "HalleyMac \(version) Beta", action: nil, keyEquivalent: "")
         heading.attributedTitle = NSAttributedString(
             string: "HalleyMac \(version) Beta",
             attributes: [.font: NSFont.systemFont(ofSize: 13, weight: .semibold),
-                         .foregroundColor: NSColor.black]
+                         .foregroundColor: NSColor.labelColor]
         )
         heading.isEnabled = false
         menu.addItem(heading)
@@ -81,7 +82,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         state.attributedTitle = NSAttributedString(
             string: "Stato: Pronto",
             attributes: [.font: NSFont.systemFont(ofSize: 12),
-                         .foregroundColor: NSColor.darkGray]
+                         .foregroundColor: NSColor.secondaryLabelColor]
         )
         state.isEnabled = false
         menu.addItem(state)
@@ -164,6 +165,10 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         )
     }
     @objc private func showPreferencesWindow() {
+        HalleyPreferencesWindow.shared.onAppearanceChanged = { [weak self] in
+            guard let self = self else { return }
+            self.statusItem?.menu?.appearance = HalleySettings.appearanceMode.nativeAppearance
+        }
         HalleyPreferencesWindow.shared.mayRemoveAllDocuments = { [weak self] in
             guard let self = self else { return false }
             return !self.working && self.pendingUpload == nil
