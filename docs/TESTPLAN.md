@@ -1,5 +1,15 @@
 # Piano di test manuale — Mac mini, MacBook e ambienti multi-ente
 
+
+### Correzioni UI richieste in anteprima
+
+- Verificare che l'icona principale (Finder e «Informazioni») coincida con il concept cometa blu/viola approvato: immagine originale nel file `Assets/AppIconApproved.webp.b64` (sorgente codificata con controllo SHA-256), non il precedente disegno procedurale.
+- Verificare la nitidezza del simbolo monocromatico nella barra menu su display Retina e in modalità chiara/scura.
+- Aprire «Informazioni»: sfondo **bianco**, testo leggibile e crediti invariati.
+- Con Word e gli invii Halley completamente fermi, aprire Impostazioni → «Elimina tutto…»: primo avviso, secondo avviso con digitazione esatta `ELIMINA`; la cartella completa dei documenti è **spostata nel Cestino** e poi ricreata.
+- Verificare che «Elimina tutto…» rimanga impossibile con Word aperto o una richiesta Halley pendente. Una conferma annullata non deve eliminare alcun file.
+- Verificare che la pulizia automatica e «Pulisci documenti già inviati» **continuino a proteggere** le sessioni non verificate.
+
 ## Collaudo 0.5.0 Beta — prima del merge
 
 La build di anteprima è su `feature/0.5-ui`. **Non usare atti reali per il primo test.**
