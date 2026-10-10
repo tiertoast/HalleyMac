@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 
 // Stato locale minimo, senza dominio, nrec, URL o contenuto del documento.
 // Solo le sessioni con ricevuta HTTP OK possono essere candidate alla pulizia.
@@ -14,6 +15,7 @@ struct HalleySessionManifest: Codable {
     let createdAt: Date
     var state: HalleyDocumentState
     var acknowledgedAt: Date?
+    var uploadedSHA256: String?
 }
 
 struct HalleyCacheStatistics {
@@ -89,6 +91,10 @@ final class HalleyDocumentStore {
         return manifest
     }
 
+    private func digest(_ data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
     private func localError(_ message: String) -> NSError {
         NSError(domain: "HalleyDocumentStore", code: 1,
                 userInfo: [NSLocalizedDescriptionKey: message])
@@ -106,18 +112,25 @@ final class HalleyDocumentStore {
         }
         try write(HalleySessionManifest(schemaVersion: 1, sessionID: id,
                                         createdAt: Date(), state: .pending,
-                                        acknowledgedAt: nil), to: folder)
+                                        acknowledgedAt: nil, uploadedSHA256: nil), to: folder)
     }
 
-    func markAcknowledged(documentURL: URL) throws {
-        try transition(documentURL: documentURL, to: .acknowledged)
+    func markAcknowledged(documentURL: URL, uploadedContents: Data) throws {
+        // Registrare l'impronta dei byte realmente spediti, non una lettura
+        // successiva potenzialmente diversa dal file ancora in modifica.
+        guard !uploadedContents.isEmpty, uploadedContents.count <= 25 * 1024 * 1024 else {
+            throw localError("Dimensione del documento non valida")
+        }
+        try transition(documentURL: documentURL, to: .acknowledged,
+                       uploadedSHA256: digest(uploadedContents))
     }
 
     func markUncertain(documentURL: URL) throws {
         try transition(documentURL: documentURL, to: .uncertain)
     }
 
-    private func transition(documentURL: URL, to next: HalleyDocumentState) throws {
+    private func transition(documentURL: URL, to next: HalleyDocumentState,
+                            uploadedSHA256: String? = nil) throws {
         lock.lock()
         defer { lock.unlock() }
         guard documentURL.lastPathComponent == Self.documentFilename else {
@@ -128,7 +141,11 @@ final class HalleyDocumentStore {
         // Mai declassificare un invio già confermato.
         guard manifest.state != .acknowledged else { return }
         manifest.state = next
-        if next == .acknowledged { manifest.acknowledgedAt = Date() }
+        if next == .acknowledged {
+            guard let digest = uploadedSHA256 else { throw localError("Impronta non disponibile") }
+            manifest.acknowledgedAt = Date()
+            manifest.uploadedSHA256 = digest
+        }
         try write(manifest, to: folder)
     }
 
@@ -164,16 +181,19 @@ final class HalleyDocumentStore {
                   manifest.state == .acknowledged,
                   let confirmedAt = manifest.acknowledgedAt,
                   confirmedAt >= manifest.createdAt,
-                  confirmedAt <= cutoff else { skipped += 1; continue }
+                  confirmedAt <= cutoff,
+                  let expectedDigest = manifest.uploadedSHA256,
+                  expectedDigest.count == 64 else { skipped += 1; continue }
 
             let file = folder.appendingPathComponent(Self.documentFilename)
             guard let fileValues = try? file.resourceValues(forKeys: [
-                .isRegularFileKey, .isSymbolicLinkKey, .contentModificationDateKey
+                .isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey
             ]),
                   fileValues.isRegularFile == true, fileValues.isSymbolicLink != true,
-                  let modified = fileValues.contentModificationDate,
-                  // Modifiche locali successive all'invio: mai eliminarle automaticamente.
-                  modified <= confirmedAt.addingTimeInterval(10) else {
+                  let size = fileValues.fileSize, size > 0, size <= 25 * 1024 * 1024,
+                  let content = try? Data(contentsOf: file),
+                  digest(content) == expectedDigest else {
+                // Se la copia è stata modificata dopo l'invio, non eliminarla.
                 skipped += 1
                 continue
             }
