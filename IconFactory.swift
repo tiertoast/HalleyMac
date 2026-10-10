@@ -28,7 +28,7 @@ enum HalleyIconFactory {
                     .write(to: iconset.appendingPathComponent(name), options: .atomic)
             }
         }
-        try render(size: 256, approved: approved, template: false)
+        try render(size: 1024, approved: approved, template: false)
             .write(to: resources.appendingPathComponent("AppIconPreview.png"), options: .atomic)
 
         // Una versione 256 px, ridimensionata da macOS a 18 pt:
