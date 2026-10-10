@@ -90,6 +90,9 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         documents.target = self
         menu.addItem(documents)
         menu.addItem(NSMenuItem.separator())
+        let preferences = NSMenuItem(title: "Impostazioni…", action: #selector(showPreferencesWindow), keyEquivalent: ",")
+        preferences.target = self
+        menu.addItem(preferences)
         let about = NSMenuItem(title: "Informazioni su HalleyMac…", action: #selector(showAboutWindow), keyEquivalent: "")
         about.target = self
         menu.addItem(about)
@@ -121,6 +124,9 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     }
     private func updateStatus(_ label: String) {
         statusMenuItem?.title = "Stato: \(label)"
+    }
+    @objc private func showPreferencesWindow() {
+        HalleyPreferencesWindow.shared.show()
     }
     @objc private func showAboutWindow() {
         HalleyAboutWindow.shared.show()
