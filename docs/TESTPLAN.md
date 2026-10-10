@@ -1,5 +1,11 @@
 # Piano di test manuale — Mac mini, MacBook e ambienti multi-ente
 
+### Verifica finiture Build 16
+
+- DMG (600 × 400 pt): il titolo «HalleyMac» deve essere centrato e usare un font geometrico; freccia senza poligoni visibili; testi «HalleyMac» e «Applications» leggibili sulle aree chiare discrete, senza cambiare l'atmosfera spaziale.
+- About (700 × 420 pt): il soggetto della cometa deve apparire senza riquadro quadrato, su fondale spaziale continuo. Controllare sfumature, scie, centratura e leggibilità in Chiaro/Scuro; la cometa resta statica.
+- Verificare con un documento fittizio autorizzato che apertura Word e invio Halley non siano cambiati.
+
 ### Collaudo estetico 0.5.0 — nuova finestra Informazioni e DMG
 
 - **Informazioni:** pannello testo a sinistra, cometa originale immersa in nebulosa blu/viola con stelle a destra; finestra 700 × 420 pt, niente riflessi o cornici quadrate intorno alla cometa.
