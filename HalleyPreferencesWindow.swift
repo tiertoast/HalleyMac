@@ -1,9 +1,60 @@
 import AppKit
 import Foundation
 
+// Aspetto indipendente dall'impostazione di conservazione dei documenti.
+enum HalleyAppearanceMode: String, CaseIterable {
+    case automatic
+    case light
+    case dark
+
+    var nativeAppearance: NSAppearance? {
+        switch self {
+        case .automatic: return nil
+        case .light: return NSAppearance(named: .aqua)
+        case .dark: return NSAppearance(named: .darkAqua)
+        }
+    }
+}
+
+enum HalleyAppearance {
+    static func apply() {
+        NSApp.appearance = HalleySettings.appearanceMode.nativeAppearance
+    }
+}
+
+// Sfondo bianco in tema chiaro; colore nativo di macOS in tema scuro.
+// La risoluzione viene ricalcolata quando cambia l'aspetto del sistema o dell'app.
+final class HalleyAdaptiveBackgroundView: NSView {
+    override var wantsUpdateLayer: Bool { true }
+
+    override func updateLayer() {
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            let isDark = effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            let color = isDark ? NSColor.windowBackgroundColor : NSColor.white
+            layer?.backgroundColor = color.cgColor
+        }
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        needsDisplay = true
+    }
+}
+
 // Preferenze locali: non vengono registrati URL, account o dati dei documenti.
 enum HalleySettings {
     private static let retentionKey = "HalleyMac.documentRetentionDays"
+    private static let appearanceKey = "HalleyMac.appearanceMode"
+
+    static var appearanceMode: HalleyAppearanceMode {
+        get {
+            guard let value = UserDefaults.standard.string(forKey: appearanceKey),
+                  let mode = HalleyAppearanceMode(rawValue: value) else { return .automatic }
+            return mode
+        }
+        set { UserDefaults.standard.set(newValue.rawValue, forKey: appearanceKey) }
+    }
+
     static let allowedDays = [1, 7, 30, 0]
 
     static var retentionDays: Int {
@@ -29,6 +80,8 @@ final class HalleyPreferencesWindow: NSObject {
     static let shared = HalleyPreferencesWindow()
     private var window: NSWindow?
     private var retentionPopup: NSPopUpButton?
+    private var appearancePopup: NSPopUpButton?
+    var onAppearanceChanged: (() -> Void)?
     private var statisticsLabel: NSTextField?
     // Fornita dal delegate: vieta la pulizia durante una richiesta Halley.
     var mayRemoveAllDocuments: (() -> Bool)?
@@ -38,13 +91,14 @@ final class HalleyPreferencesWindow: NSObject {
     func show() {
         if let existing = window {
             selectCurrentValue()
+            selectAppearanceValue()
             refreshStatistics()
             NSApp.activate(ignoringOtherApps: true)
             existing.makeKeyAndOrderFront(nil)
             return
         }
         let width: CGFloat = 475
-        let height: CGFloat = 405
+        let height: CGFloat = 465
         let created = NSWindow(
             contentRect: CGRect(x: 0, y: 0, width: width, height: height),
             styleMask: [.titled, .closable],
@@ -56,10 +110,12 @@ final class HalleyPreferencesWindow: NSObject {
         created.minSize = NSSize(width: width, height: height)
         created.maxSize = created.minSize
 
-        created.appearance = NSAppearance(named: .aqua)
-        let background = NSView(frame: CGRect(x: 0, y: 0, width: width, height: height))
+        // Segue l'aspetto globale di HalleyMac: automatico / chiaro / scuro.
+        created.appearance = nil
+        let background = HalleyAdaptiveBackgroundView(
+            frame: CGRect(x: 0, y: 0, width: width, height: height)
+        )
         background.wantsLayer = true
-        background.layer?.backgroundColor = NSColor.white.cgColor
         created.contentView = background
 
         let stack = NSStackView()
@@ -78,7 +134,26 @@ final class HalleyPreferencesWindow: NSObject {
         let description = label("HalleyMac conserva copie locali dei documenti aperti in Word.",
                                 size: 12, color: .secondaryLabelColor)
         stack.addArrangedSubview(description)
-        stack.setCustomSpacing(18, after: description)
+        stack.setCustomSpacing(16, after: description)
+
+        let appearanceRow = NSStackView()
+        appearanceRow.orientation = .horizontal
+        appearanceRow.alignment = .centerY
+        appearanceRow.spacing = 25
+        appearanceRow.addArrangedSubview(label("Aspetto:", size: 13, weight: .medium))
+        let appearance = NSPopUpButton(
+            frame: NSRect(x: 0, y: 0, width: 215, height: 28), pullsDown: false
+        )
+        appearance.addItems(withTitles: [
+            "Automatico (come macOS)", "Chiaro", "Scuro"
+        ])
+        appearance.target = self
+        appearance.action = #selector(updateAppearance(_:))
+        appearancePopup = appearance
+        appearanceRow.addArrangedSubview(appearance)
+        stack.addArrangedSubview(appearanceRow)
+        selectAppearanceValue()
+        stack.setCustomSpacing(16, after: appearanceRow)
 
         let row = NSStackView()
         row.orientation = .horizontal
@@ -142,6 +217,26 @@ final class HalleyPreferencesWindow: NSObject {
     private func selectCurrentValue() {
         let idx = HalleySettings.allowedDays.firstIndex(of: HalleySettings.retentionDays) ?? 1
         retentionPopup?.selectItem(at: idx)
+    }
+
+    private func selectAppearanceValue() {
+        switch HalleySettings.appearanceMode {
+        case .automatic: appearancePopup?.selectItem(at: 0)
+        case .light: appearancePopup?.selectItem(at: 1)
+        case .dark: appearancePopup?.selectItem(at: 2)
+        }
+    }
+
+    @objc private func updateAppearance(_ sender: NSPopUpButton) {
+        switch sender.indexOfSelectedItem {
+        case 0: HalleySettings.appearanceMode = .automatic
+        case 1: HalleySettings.appearanceMode = .light
+        case 2: HalleySettings.appearanceMode = .dark
+        default: return
+        }
+        // Applica subito la scelta, anche con finestre già aperte.
+        HalleyAppearance.apply()
+        onAppearanceChanged?()
     }
 
     @objc private func updateRetention(_ sender: NSPopUpButton) {
