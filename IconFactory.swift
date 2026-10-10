@@ -25,8 +25,9 @@ enum HalleyIconFactory {
         }
         try render(size: 256, menu: false)
             .write(to: resources.appendingPathComponent("AppIconPreview.png"), options: .atomic)
-        for side in [22, 44] {
-            let name = side == 22 ? "MenuBarTemplate.png" : "MenuBarTemplate@2x.png"
+        for side in [22, 44, 256] {
+            let name = side == 22 ? "MenuBarTemplate.png" :
+                       (side == 44 ? "MenuBarTemplate@2x.png" : "MenuBarTemplate_256.png")
             try render(size: side, menu: true)
                 .write(to: resources.appendingPathComponent(name), options: .atomic)
         }
