@@ -17,7 +17,7 @@ if not os.path.isfile(background_path):
 
 files = [app]
 symlinks = {"Applications": "/Applications"}
-volume_name = "HalleyMac 0.5 Beta"
+volume_name = "HalleyMac"
 format = "UDZO"
 size = "128M"
 filesystem = "HFS+"
