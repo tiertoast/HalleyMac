@@ -9,12 +9,13 @@ mkdir -p "$OUTPUT_DIR"
 OUTPUT_DIR="$(cd "$OUTPUT_DIR" && pwd)"
 APP="$PWD/dist/HalleyMac.app"
 DMG="$OUTPUT_DIR/HalleyMac-0.5.0-beta-arm64.dmg"
-BG="$OUTPUT_DIR/.HalleyMac-DMG-Background.png"
+BG=""
 
 test -x "$APP/Contents/MacOS/HalleyMac"
 test -s "$APP/Contents/Resources/AppIcon.icns"
 
 TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/halley-dmg.XXXXXX")"
+BG="$TMP_DIR/background.tiff"
 VERIFY_MOUNT="$TMP_DIR/verified"
 MOUNTED=0
 cleanup() {
@@ -22,14 +23,18 @@ cleanup() {
     hdiutil detach "$VERIFY_MOUNT" -quiet || true
   fi
   rm -rf "$TMP_DIR"
-  rm -f "$BG"
+  # Tutte le immagini temporanee sono già rimosse con TMP_DIR.
 }
 trap cleanup EXIT
 
 python3 -m venv "$TMP_DIR/venv"
 "$TMP_DIR/venv/bin/python" -m pip install --quiet "dmgbuild==1.6.7" "Pillow==11.3.0"
-"$TMP_DIR/venv/bin/python" scripts/render_dmg_background.py "$BG"
+"$TMP_DIR/venv/bin/python" scripts/render_dmg_background.py \
+  "$TMP_DIR/background.png" "$TMP_DIR/background@2x.png"
+/usr/bin/tiffutil -cathidpicheck "$TMP_DIR/background.png" \
+  "$TMP_DIR/background@2x.png" -out "$BG"
 test -s "$BG"
+/usr/bin/tiffutil -info "$BG"
 
 echo "[DMG] Preparazione immagine con dmgbuild..."
 "$TMP_DIR/venv/bin/dmgbuild" \
@@ -57,8 +62,8 @@ test "$(readlink "$VERIFY_MOUNT/Applications")" = "/Applications"
 echo "[DMG] Configurazione Finder..."
 test -s "$VERIFY_MOUNT/.DS_Store"
 echo "[DMG] Risorse sfondo..."
-/bin/ls -l "$VERIFY_MOUNT/.background.png"
-test -s "$VERIFY_MOUNT/.background.png"
+/bin/ls -l "$VERIFY_MOUNT/.background.tiff"
+test -s "$VERIFY_MOUNT/.background.tiff"
 hdiutil detach "$VERIFY_MOUNT" -quiet
 MOUNTED=0
 
