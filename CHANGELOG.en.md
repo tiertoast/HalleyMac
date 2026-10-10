@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.5.0-beta] — Development preview (not released)
+## [0.5.0-beta] — 2026-10-10 · Build 16 · Released
 
 - Original blue/purple comet icon and monochrome menu bar symbol.
 - Compact static two-panel About (700 × 420 pt) featuring the approved comet centered within an expanded blue/purple backdrop.
@@ -9,7 +9,8 @@
 - Retention settings (1/7/30 days or never) and confirmed-only manual cleanup.
 - Persistent session metadata and SHA-256 comparison against the uploaded document.
 - Preserve unknown, pending, uncertain, legacy and post-upload modified copies.
-- Automated build and offline tests; manual Word/Halley regression testing still required.
+- Word/Halley workflow and DMG installation manually validated before publication.
+- Published as a [GitHub Release](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta); local builds and packaging supported, with GitHub Actions manual-only.
 
 ## [0.4.6-beta] — 2026-10-09
 
@@ -31,4 +32,4 @@ First verified functional Beta baseline for a single authorized Halley deploymen
 - Kept manual upload fallback and sanitized event-based diagnostics.
 - Removed the debug “Open in Word” confirmation; Word opens directly.
 
-**Validation:** the user confirmed the edited and unchanged-document workflows on a Mac mini. Compatibility across machines/Word versions and error recovery remain Beta testing work.
+**Validation:** edited and unchanged-document workflows were confirmed in an authorized test environment. macOS/Word version compatibility and error recovery remain Beta testing areas.
