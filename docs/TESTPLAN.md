@@ -1,5 +1,14 @@
 # Piano di test manuale — Mac mini, MacBook e ambienti multi-ente
 
+### Collaudo estetico 0.5.0 — nuova finestra Informazioni e DMG
+
+- **Informazioni:** pannello testo a sinistra, cometa originale immersa in nebulosa blu/viola con stelle a destra; finestra 900 × 540 pt, niente riflessi o cornici quadrate intorno alla cometa.
+- **Animazione:** aprire Informazioni e osservare la cometa fluttuare lentamente; verificare che l'animazione non disturbi la lettura. Attivare macOS → Accessibilità → Schermo → «Riduci movimento», riaprire la finestra e verificare che il movimento non venga avviato.
+- **Aspetto:** Automatico/Chiaro/Scuro deve interessare SOLO il pannello testo, senza alterare la scena spaziale e la leggibilità. Verificare il pulsante GitHub e che versione/build provengano da Info.plist.
+- **DMG:** scaricare l'artifact «HalleyMac-0.5.0-beta-installer-arm64», estrarre lo ZIP di GitHub, aprire il file .dmg. La finestra Finder deve mostrare lo sfondo spaziale blu/viola, le icone HalleyMac e Applicazioni ai lati, una freccia centrale e l'invito a trascinare l'app.
+- Trascinare HalleyMac in Applicazioni, smontare il volume, avviare l'app e verificare il protocollo `halley://` con un documento fittizio. L'app è firmata ad-hoc e **non notarizzata**; Gatekeeper può chiedere l'approvazione nelle impostazioni Privacy e sicurezza. Non disattivare Gatekeeper globalmente.
+- I test CI confermano la build e il montaggio del DMG, **non** la resa effettiva della finestra Finder sul Mac dell'utente.
+
 
 ### Correzioni UI richieste in anteprima
 
