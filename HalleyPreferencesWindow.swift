@@ -56,10 +56,10 @@ final class HalleyPreferencesWindow: NSObject {
         created.minSize = NSSize(width: width, height: height)
         created.maxSize = created.minSize
 
-        let background = NSVisualEffectView(frame: CGRect(x: 0, y: 0, width: width, height: height))
-        background.material = .underWindowBackground
-        background.blendingMode = .behindWindow
-        background.state = .active
+        created.appearance = NSAppearance(named: .aqua)
+        let background = NSView(frame: CGRect(x: 0, y: 0, width: width, height: height))
+        background.wantsLayer = true
+        background.layer?.backgroundColor = NSColor.white.cgColor
         created.contentView = background
 
         let stack = NSStackView()
