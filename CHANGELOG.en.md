@@ -3,8 +3,8 @@
 ## [0.5.0-beta] — Development preview (not released)
 
 - Original blue/purple comet icon and monochrome menu bar symbol.
-- Redesigned two-panel About with approved comet artwork, expanded blue/purple space backdrop, subtle animation and Reduce Motion support.
-- Styled drag-to-Applications DMG (Retina cosmic Finder background) alongside the ZIP distribution.
+- Compact static two-panel About (700 × 420 pt) featuring the approved comet centered within an expanded blue/purple backdrop.
+- Styled 600 × 400 pt drag-to-Applications DMG with HiDPI cosmic background and rounded arrow, alongside ZIP distribution.
 - Persistent Automatic / Light / Dark appearance preference for menus, About and Preferences.
 - Retention settings (1/7/30 days or never) and confirmed-only manual cleanup.
 - Persistent session metadata and SHA-256 comparison against the uploaded document.
