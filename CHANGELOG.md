@@ -1,3 +1,17 @@
+# Cronologia delle versioni
+
+**Italiano** · [English](CHANGELOG.en.md)
+
+## [0.5.0-beta] — Anteprima in sviluppo (non rilasciata)
+
+- Identità grafica cometaria originale e simbolo monocromatico per la barra dei menu.
+- Menu macOS con stato di modifica/invio, accesso ai documenti, diagnostica e avviso all'uscita.
+- Finestra Informazioni con versione, build, collegamento GitHub e crediti.
+- Impostazioni di conservazione 1/7/30 giorni o mai, pulizia manuale con conferma.
+- Registro persistente delle sessioni e confronto SHA-256 con i file inviati.
+- Protezione delle copie non confermate, modificate o appartenenti a versioni precedenti.
+- Build automatica e test offline; collaudo manuale con Word/gestionale ancora necessario.
+
 ## [0.4.6-beta] — 9 ottobre 2026
 
 - Supporto ai sottodomini diretti `*.halleyas.com` senza elenco fisso di Comuni.
@@ -5,10 +19,6 @@
 - Compilazione AppleScript indipendente dalla presenza di Word sul runner GitHub.
 - Verificato su due enti distinti, utilizzando lo stesso Mac e browser, uno alla volta: modifica, salvataggio, chiusura e registrazione sul gestionale riusciti.
 - Client indipendente e non ufficiale, ancora Beta; operazioni contemporanee non verificate.
-
-# Cronologia delle versioni
-
-**Italiano** · [English](CHANGELOG.en.md)
 
 ## [0.4.5-beta] — 9 ottobre 2026
 
