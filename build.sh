@@ -13,7 +13,7 @@ ICON_TOOL_DIR="$(mktemp -d)"
 trap 'rm -rf "$ICON_TOOL_DIR"' EXIT
 xcrun swiftc -parse-as-library -O -framework AppKit IconFactory.swift -o "$ICON_TOOL_DIR/halley-icons"
 "$ICON_TOOL_DIR/halley-icons" "$APP/Contents/Resources"
-xcrun swiftc -O -framework AppKit -framework Carbon HalleyCore.swift HalleyAboutWindow.swift HalleyPreferencesWindow.swift main.swift -o "$APP/Contents/MacOS/HalleyMac"
+xcrun swiftc -O -framework AppKit -framework Carbon HalleyCore.swift HalleyDocumentStore.swift HalleyAboutWindow.swift HalleyPreferencesWindow.swift main.swift -o "$APP/Contents/MacOS/HalleyMac"
 # Optional local ad-hoc signature; not for distribution as a notarized application.
 codesign --force --deep --sign - "$APP"
 echo "App creata: $APP"
