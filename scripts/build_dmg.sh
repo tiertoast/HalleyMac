@@ -27,8 +27,24 @@ cleanup() {
 }
 trap cleanup EXIT
 
-python3 -m venv "$TMP_DIR/venv"
-"$TMP_DIR/venv/bin/python" -m pip install --quiet "dmgbuild==1.6.7" "Pillow==11.3.0"
+# Compatibilità macOS: Python 3.9 di Xcode/Command Line Tools usa
+# dmgbuild 1.6.5; le versioni >= 3.10 possono usare dmgbuild 1.6.7.
+# Il venv isola le dipendenze e viene rimosso al termine.
+PYTHON_BIN="${HALLEY_PYTHON:-python3}"
+"$PYTHON_BIN" -m venv "$TMP_DIR/venv"
+VENV_PYTHON="$TMP_DIR/venv/bin/python"
+"$VENV_PYTHON" -c 'import sys; print("[DMG] Python: " + sys.version.split()[0])'
+if ! "$VENV_PYTHON" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)'; then
+  echo "ERRORE: generazione DMG richiede Python 3.9 o superiore."
+  exit 1
+fi
+if "$VENV_PYTHON" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)'; then
+  DMGBUILD_VERSION="1.6.7"
+else
+  DMGBUILD_VERSION="1.6.5"
+fi
+echo "[DMG] Installo dmgbuild $DMGBUILD_VERSION e Pillow 11.3.0 in un venv temporaneo..."
+"$VENV_PYTHON" -m pip install --quiet "dmgbuild==$DMGBUILD_VERSION" "Pillow==11.3.0"
 "$TMP_DIR/venv/bin/python" scripts/render_dmg_background.py \
   "$TMP_DIR/background.png" "$TMP_DIR/background@2x.png"
 /usr/bin/tiffutil -cathidpicheck "$TMP_DIR/background.png" \
