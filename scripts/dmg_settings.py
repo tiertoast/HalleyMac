@@ -26,8 +26,9 @@ filesystem = "HFS+"
 # L'icona del programma viene estratta dal bundle senza alterazioni.
 icon = str(Path(app, "Contents", "Resources", "AppIcon.icns"))
 
+# TIFF multi-risoluzione 600x400pt + 1200x800px per display Retina.
 background = background_path
-window_rect = ((180, 120), (800, 480))
+window_rect = ((180, 120), (600, 400))
 default_view = "icon-view"
 show_toolbar = False
 show_status_bar = False
@@ -37,10 +38,10 @@ show_sidebar = False
 show_icon_preview = False
 
 arrange_by = None
-icon_size = 116
-text_size = 14
+icon_size = 96
+text_size = 12
 label_pos = "bottom"
 icon_locations = {
-    app_name: (190, 280),
-    "Applications": (620, 280),
+    app_name: (145, 210),
+    "Applications": (455, 210),
 }
