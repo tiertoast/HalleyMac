@@ -1,70 +1,111 @@
 # HalleyMac
 
-**Unofficial macOS companion for Halley web applications** — experimental, private-source Beta.
+[Italiano](README.md) · **English**
 
-> **Current baseline: 0.4.6 Beta.** The application was successfully tested with authorized draft documents in two different Halley environments. This is an independent project and is not an official Halley product. It is not ready for general distribution.
+**Independent macOS companion for editing RTF documents in Halley web environments.**
 
-> **Development preview: 0.5.0 Beta** is available in [feature/0.5-ui](https://github.com/tiertoast/HalleyMac/pull/8). Version 0.4.6 is still the last release validated with Word and Halley. The preview adds comet branding, native menus, About, Preferences, and protected local-document cleanup. Manual 0.5 testing is still pending.
+**Current release: 0.5.0 Beta · Build 16** — [Download DMG installer](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.0-beta/HalleyMac-0.5.0-beta-arm64.dmg) · [Release notes](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta)
 
-## What it does
+HalleyMac connects the `halley://` URL scheme to an editing workflow in **Microsoft Word for macOS**. It opens the document, watches for that document to close, and uploads the saved RTF to the Halley environment, **even if nothing was changed**.
 
-- Receives the `halley://` custom URL used by the Halley web application.
-- Validates the instruction file and retrieves the RTF document over HTTPS.
-- Opens the document in Microsoft Word for macOS.
-- Detects the closure of that **specific document**, even with no changes, then uploads the local RTF.
-- Keeps a manual upload option if the Word monitor cannot finish the workflow.
+> **Unofficial project.** HalleyMac is independently developed and is neither affiliated with nor officially supported by Halley. It is a **Beta** intended for authorized environments; compatibility with every deployment is not guaranteed. This repository is private and currently grants **no redistribution license**.
 
-**Scope:** HalleyMac recognizes direct subdomains matching `tenant.halleyas.com` without a fixed list of municipalities. Instruction downloads and uploads remain bound to the same host and validated document paths. Compatibility with every Halley deployment is not guaranteed.
+## What's new in 0.5.0 Beta
+
+### Halley and Microsoft Word integration
+
+- Native handling of the browser's `halley://` links.
+- Validation of instructions and secure RTF retrieval over HTTPS.
+- Automatic opening in Microsoft Word.
+- Monitoring of **the specific document** being edited; Word and unrelated documents remain open.
+- Automatic upload when that document closes, **including unchanged documents**.
+- Manual upload fallback if automatic monitoring cannot complete the workflow.
+- Support for direct `tenant.halleyas.com` subdomains without a fixed list of organizations. Instructions, document downloads and uploads must remain on the **same validated host** and allowed paths.
+
+### Native macOS experience
+
+- Custom **comet app icon**, monochrome menu-bar symbol, and **Ready / Editing / Uploading / Needs attention** states.
+- Menu-bar controls for automatic upload, local document access, preferences, and event-based diagnostics.
+- Persistent **Automatic (follow macOS) / Light / Dark** appearance setting.
+- Dedicated **About** and **Preferences** windows, including credits and project link.
+- Custom **drag-to-Applications DMG** installer with a Retina space-themed Finder background.
+
+### Temporary documents and safeguards
+
+- Configurable retention: **1, 7, or 30 days, or Never** (default: 7 days).
+- Persistent session-state metadata and **SHA-256** verification against the uploaded document.
+- Automatic/manual cleanup limited to acknowledged, checksum-matched copies. Pending, uncertain, subsequently modified, and unclassified copies are protected.
+- Separate **“Delete all…”** operation, requiring two confirmations and moving local copies to the Trash. Blocked while Word is running or a Halley operation is active.
+- Event-based diagnostic log intended to help troubleshoot without sharing document contents.
 
 ## Requirements
 
-- macOS and Microsoft Word for Mac; the exact compatible macOS/Word matrix is still being tested.
-- Xcode with a matching Swift toolchain and macOS SDK.
-- Access to the authorized Halley environment.
-- macOS permission to automate Word when prompted.
+- **Apple Silicon Mac**, running **macOS 12.0 or later**.
+- **Microsoft Word for macOS**.
+- Authorized access to a compatible Halley tenant over HTTPS.
+- Permission to automate Word if requested by macOS.
 
-## Build and install
+HalleyMac is a **menu-bar app** and normally has no Dock icon. Concurrent edit requests, every possible Halley deployment, and digital signatures are **not guaranteed** in this Beta.
 
-Clone or download this repository, close any running HalleyMac instance, and run in the project directory:
+## Installation
+
+1. Open the [0.5.0 Beta release](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta) and download **`HalleyMac-0.5.0-beta-arm64.dmg`**.
+2. Quit any existing HalleyMac instance.
+3. Open the DMG and drag **HalleyMac** to **Applications**. Replace the previous version if macOS asks.
+4. Launch HalleyMac from Applications and allow Word automation when prompted.
+5. Use the **comet in the menu bar** for Preferences, About, and the diagnostic log.
+
+**Code signing and Gatekeeper:** the app is **ad-hoc signed, not Apple-notarized**. macOS may require explicit approval under **System Settings → Privacy & Security** on first launch. Do not disable Gatekeeper system-wide.
+
+## How it works
+
+1. Start editing a document in an authorized Halley web environment.
+2. The browser hands the `halley://` URL to HalleyMac.
+3. HalleyMac validates the request, downloads the RTF, and opens it in Word.
+4. Edit and **save the original RTF** (do not use “Save As”), then close that document in Word.
+5. HalleyMac detects closure and uploads the saved RTF. If needed, use the menu's **manual upload** command.
+
+An HTTP `OK` confirms server receipt; for important operations, verify the document contents in the Halley web interface. If the result is uncertain, check Halley **before** retrying to avoid duplicates.
+
+## Local development
+
+Building from source requires **Xcode** with an appropriate Swift toolchain and macOS SDK. From the repository root:
+
+```bash
+bash ./build.sh
+# Output: dist/HalleyMac.app
+```
+
+To compile and install to `/Applications`:
 
 ```bash
 bash ./install.sh
 ```
 
-This builds from source and installs `/Applications/HalleyMac.app`, registering the `halley://` URL handler. It may request administrator credentials. Do not disable Gatekeeper globally. The build uses an ad-hoc signature and is **not notarized** by Apple.
-
-To build only:
+To build the DMG locally after compiling (requires Python **3.9+** and PyPI access for isolated dependencies):
 
 ```bash
-DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer bash ./build.sh
+bash ./scripts/build_dmg.sh artifacts
+# Output: artifacts/HalleyMac-0.5.0-beta-arm64.dmg
 ```
 
-## Development tests (offline)
+Run offline protocol and document-store tests:
 
 ```bash
-swiftc HalleyCore.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests
+xcrun swiftc HalleyCore.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests
 /tmp/halley-core-tests
 ```
 
-To check the Word monitor on a Mac, without contacting Halley:
+**GitHub Actions runs only when started manually:** pushes and pull requests do not trigger macOS builds. Local builds and packaging consume no GitHub Actions minutes.
 
-```bash
-./test-word-monitor.sh
-```
+## Documentation
 
-## Operational notes
+- [Changelog](CHANGELOG.en.md) · [Italiano](CHANGELOG.md)
+- [Roadmap](docs/ROADMAP.en.md) · [Italiano](docs/ROADMAP.md)
+- [Verification and regression checklist](docs/TESTPLAN.en.md) · [Italiano](docs/TESTPLAN.md)
+- [Optional GitHub Actions builds](docs/BUILD_WITH_GITHUB_ACTIONS.en.md) · [Italiano](docs/BUILD_WITH_GITHUB_ACTIONS.md)
+- [Security and vulnerability reporting](SECURITY.en.md) · [Italiano](SECURITY.md)
 
-- Save changes **to the original RTF**, not via “Save As”, before closing the document. Closing without modifications also uploads the original RTF.
-- An HTTP `OK` is a server receipt; verify persisted document contents in the web interface if an operation is important.
-- If an upload has an uncertain result, check Halley before retrying to avoid duplicate submissions.
-- Local temporary RTF documents may contain confidential material. Handle and delete them according to your organization's policies.
-- Diagnostics use a fixed event vocabulary; do not attach HAR/SAZ recordings or source documents to issues.
+**Privacy:** temporary documents may contain sensitive administrative or personal information. Use authorized accounts and documents only. Do not upload credentials, RTF files, HAR/SAZ captures, certificates, or proprietary Halley/Bit4id components to the repository or issue reports.
 
-## Repository / roadmap
-
-- [Roadmap](docs/ROADMAP.md)
-- [Mac mini / MacBook test checklist](docs/TESTPLAN.md)
-- [Security and reporting guidance](SECURITY.md)
-- [Changelog](CHANGELOG.md)
-
-No license is currently granted for redistribution. Do not copy or publish third-party Halley/Bit4id binaries, installers, logs, certificates, or administrative documents in this repository.
+**Developed by Andrea Oregioni · [@tiertoast](https://github.com/tiertoast)**
