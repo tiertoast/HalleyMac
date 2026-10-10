@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-W, H, SCALE = 600, 400, 2
+W, H, SCALE = 600, 400, 4
 PW, PH = W * SCALE, H * SCALE
 rng = random.Random(20261010)
 
@@ -24,6 +24,7 @@ def pt(value: float) -> int:
 
 def font(size: int, bold: bool = False):
     paths = [
+        "/System/Library/Fonts/Supplemental/Futura.ttc",
         "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
         if bold else "/System/Library/Fonts/Supplemental/Arial.ttf",
         "/System/Library/Fonts/Supplemental/Avenir Next.ttc",
@@ -60,15 +61,26 @@ def background() -> Image.Image:
         veil = veil.filter(ImageFilter.GaussianBlur(pt(blur)))
         img.paste(veil, (0, 0), veil)
 
-    # Piccoli aloni per rendere leggibili le etichette nere del Finder
-    # sotto le icone senza inserire banner o riquadri vistosi.
+    # Aloni diffusi intorno alle icone, senza riquadri invadenti.
     for cx in (145, 453):
         halo = Image.new("RGBA", (PW, PH))
         d = ImageDraw.Draw(halo)
-        d.ellipse((pt(cx-82), pt(171), pt(cx+82), pt(291)),
-                  fill=(219, 235, 255, 145))
-        halo = halo.filter(ImageFilter.GaussianBlur(pt(29)))
+        d.ellipse((pt(cx-88), pt(167), pt(cx+88), pt(293)),
+                  fill=(212, 233, 255, 145))
+        halo = halo.filter(ImageFilter.GaussianBlur(pt(26)))
         img.paste(halo, (0, 0), halo)
+
+    # Finder sceglie il colore delle etichette, di solito nero: uno sfondo
+    # chiaro esattamente dietro ai nomi garantisce contrasto senza alterare
+    # l'atmosfera blu/viola dell'immagine.
+    labels = Image.new("RGBA", (PW, PH))
+    ld = ImageDraw.Draw(labels)
+    for cx, width in [(145, 112), (455, 125)]:
+        x0, x1 = pt(cx - width/2), pt(cx + width/2)
+        y0, y1 = pt(265), pt(292)
+        ld.rounded_rectangle((x0, y0, x1, y1), radius=pt(13),
+                             fill=(237, 242, 253, 213))
+    img.paste(labels, (0, 0), labels)
 
     stars = Image.new("RGBA", (PW, PH))
     d = ImageDraw.Draw(stars)
@@ -82,26 +94,46 @@ def background() -> Image.Image:
 
     draw = ImageDraw.Draw(img, "RGBA")
     # Titolo sobrio, NESSUNA scritta nel footer né sottotitolo.
-    draw.text((pt(30), pt(27)), "HalleyMac", font=font(26, True),
-              fill=(249, 252, 255, 255))
+    heading = "HalleyMac"
+    heading_font = font(32, True)
+    bounds = draw.textbbox((0, 0), heading, font=heading_font)
+    draw.text(((PW - (bounds[2] - bounds[0])) // 2, pt(24)),
+              heading, font=heading_font, fill=(249, 252, 255, 255))
 
-    # Freccia grafica come la reference: tratto tondo, due piccoli segmenti,
-    # corpo arrotondato e punta ad angolo con giunzioni morbide.
-    arrow = (179, 219, 247, 220)
-    soft = (183, 209, 245, 229)
-    cy = pt(206)
-    thickness = pt(6)
-    segments = [(239, 259), (271, 283), (297, 353)]
-    for x1, x2 in segments:
-        draw.line(((pt(x1), cy), (pt(x2), cy)), fill=soft, width=thickness)
-        for x in (x1, x2):
-            r = thickness // 2
-            draw.ellipse((pt(x)-r, cy-r, pt(x)+r, cy+r), fill=soft)
-    draw.line([(pt(332), pt(186)), (pt(353), cy), (pt(332), pt(226))],
-              fill=soft, width=thickness, joint="curve")
-    for x, y in [(332, 186), (353, 206), (332, 226)]:
-        r = thickness // 2
-        draw.ellipse((pt(x)-r, pt(y)-r, pt(x)+r, pt(y)+r), fill=soft)
+    # Freccia basata su curve Bézier arrotondate; disegno a 4x con
+    # successivo antialiasing Lanczos per evitare spigoli poligonali.
+    soft = (198, 219, 252, 238)
+    cy = 206.0
+    stroke = pt(5.4)
+    radius = stroke / 2
+
+    def cap(x: float, y: float):
+        px, py = pt(x), pt(y)
+        draw.ellipse((round(px-radius), round(py-radius),
+                      round(px+radius), round(py+radius)), fill=soft)
+
+    for x1, x2 in [(238, 246), (261, 274), (290, 348)]:
+        draw.line((pt(x1), pt(cy), pt(x2), pt(cy)),
+                  fill=soft, width=stroke)
+        cap(x1, cy)
+        cap(x2, cy)
+
+    def cubic(p0, p1, p2, p3, samples=80):
+        points = []
+        for i in range(samples + 1):
+            t = i / samples
+            q = 1 - t
+            x = q*q*q*p0[0] + 3*q*q*t*p1[0] + 3*q*t*t*p2[0] + t*t*t*p3[0]
+            y = q*q*q*p0[1] + 3*q*q*t*p1[1] + 3*q*t*t*p2[1] + t*t*t*p3[1]
+            points.append((pt(x), pt(y)))
+        draw.line(points, fill=soft, width=stroke, joint="curve")
+
+    # Due curve incontrano la punta con un raccordo organico.
+    cubic((327, 182), (335, 187), (344, 199), (354, 206))
+    cubic((354, 206), (344, 214), (334, 225), (327, 230))
+    cap(327, 182)
+    cap(327, 230)
+    cap(354, 206)
 
     return img
 
@@ -109,13 +141,14 @@ def background() -> Image.Image:
 def main(path_1x: str, path_2x: str):
     image_2x = background()
     one = image_2x.resize((W, H), Image.Resampling.LANCZOS)
+    retina = image_2x.resize((W * 2, H * 2), Image.Resampling.LANCZOS)
     first = Path(path_1x)
     second = Path(path_2x)
     first.parent.mkdir(parents=True, exist_ok=True)
     second.parent.mkdir(parents=True, exist_ok=True)
     one.save(first, "PNG", optimize=True, dpi=(72, 72))
-    image_2x.save(second, "PNG", optimize=True, dpi=(72, 72))
-    print(f"DMG: sfondo {W}x{H} pt con Retina {PW}x{PH} px")
+    retina.save(second, "PNG", optimize=True, dpi=(72, 72))
+    print(f"DMG: sfondo {W}x{H} pt, Retina {2*W}x{2*H}, antialiasing 4x")
 
 
 if __name__ == "__main__":
