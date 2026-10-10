@@ -145,6 +145,10 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         statusMenuItem?.title = "Stato: \(label)"
     }
     @objc private func showPreferencesWindow() {
+        HalleyPreferencesWindow.shared.mayRemoveAllDocuments = { [weak self] in
+            guard let self = self else { return false }
+            return !self.working && self.pendingUpload == nil
+        }
         HalleyPreferencesWindow.shared.show()
     }
     @objc private func showAboutWindow() {
@@ -183,6 +187,10 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     }
 
     @objc func handleURL(_ event: NSAppleEventDescriptor, withReplyEvent reply: NSAppleEventDescriptor) {
+        guard !HalleyPreferencesWindow.shared.isRemovingAllDocuments else {
+            alert("È in corso la pulizia dei documenti. Riprova tra qualche istante.")
+            return
+        }
         guard !working else { alert("È già in corso una richiesta Halley. Attendi che Word si apra."); return }
         guard let rawURL = event.paramDescriptor(forKeyword: keyDirectObject)?.stringValue else {
             alert("Il browser non ha passato un URL valido.")
