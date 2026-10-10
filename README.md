@@ -6,6 +6,8 @@ Client sperimentale e **non ufficiale** per l'integrazione di applicazioni web H
 
 > **Versione di riferimento: 0.4.6 Beta.** Il flusso è stato verificato su documenti di prova autorizzati in due enti distinti. Non è un prodotto ufficiale Halley né un'applicazione pronta per la distribuzione generale.
 
+> **Anteprima in sviluppo: 0.5.0 Beta**, nel [ramo feature/0.5-ui](https://github.com/tiertoast/HalleyMac/pull/8). La 0.4.6 rimane l'ultima versione collaudata con Word e Halley. La 0.5 aggiunge icona cometa, menu, Informazioni, Impostazioni e gestione protetta delle copie temporanee. Il collaudo manuale della 0.5 non è ancora completo.
+
 ## Funzionalità
 
 - Riceve gli indirizzi personalizzati `halley://` utilizzati dal gestionale.
@@ -44,7 +46,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer bash ./build.sh
 ## Test di sviluppo (offline)
 
 ```bash
-swiftc HalleyCore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests
+swiftc HalleyCore.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests
 /tmp/halley-core-tests
 ```
 
