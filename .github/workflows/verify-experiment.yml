@@ -1,9 +1,7 @@
 name: Verify experimental macOS build
 
+# Solo avvio manuale: non compilare macOS automaticamente su PR.
 on:
-  pull_request:
-    branches:
-      - develop
   workflow_dispatch:
 
 permissions:
