@@ -40,11 +40,13 @@ final class HalleyDocumentStore {
     }
 
     private let fm = FileManager.default
+    private let root: URL
     private let lock = NSLock()
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
 
-    private init() {
+    init(root: URL = HalleyDocumentStore.documentsRoot) {
+        self.root = root
         encoder.dateEncodingStrategy = .iso8601
         decoder.dateDecodingStrategy = .iso8601
         encoder.outputFormatting = [.sortedKeys]
@@ -52,7 +54,7 @@ final class HalleyDocumentStore {
 
     private func sessionID(for folder: URL) -> String? {
         guard folder.deletingLastPathComponent().standardizedFileURL ==
-                Self.documentsRoot.standardizedFileURL,
+                root.standardizedFileURL,
               folder.lastPathComponent.hasPrefix("Sessione-") else { return nil }
         let id = String(folder.lastPathComponent.dropFirst("Sessione-".count))
         guard let uuid = UUID(uuidString: id) else { return nil }
@@ -195,7 +197,7 @@ final class HalleyDocumentStore {
     }
 
     private func sessionFolders() -> [URL] {
-        let root = Self.documentsRoot
+        let root = self.root
         guard let values = try? root.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey]),
               values.isDirectory == true, values.isSymbolicLink != true,
               let items = try? fm.contentsOfDirectory(at: root,
