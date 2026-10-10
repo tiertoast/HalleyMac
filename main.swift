@@ -52,9 +52,11 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        if let iconPath = Bundle.main.path(forResource: "MenuBarTemplate", ofType: "png"),
+        if let iconPath = Bundle.main.path(forResource: "MenuBarTemplate_256", ofType: "png"),
            let icon = NSImage(contentsOfFile: iconPath) {
             icon.isTemplate = true
+            // L'originale è un glifo vettoriale rasterizzato a 256 px,
+            // ridotto a 18 pt: resta nitido anche in Retina.
             icon.size = NSSize(width: 18, height: 18)
             item.button?.image = icon
             item.button?.imagePosition = .imageOnly
