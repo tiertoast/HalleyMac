@@ -119,6 +119,52 @@ import Foundation
         noChanges.observeOpen()
         assert(!noChanges.observeClosedFile(contents: first))
         assert(noChanges.observeClosedFile(contents: first))
-        print("OK: parsing, multipart, risposta server, monitor, chiusura senza modifiche; test offline superati.")
+        // Test isolati su una cartella temporanea: mai toccare dati reali.
+        let fm = FileManager.default
+        let testRoot = fm.temporaryDirectory.appendingPathComponent("HalleyCacheTest-\(UUID().uuidString)",
+                                                                   isDirectory: true)
+        try fm.createDirectory(at: testRoot, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: testRoot) }
+        let store = HalleyDocumentStore(root: testRoot)
+
+        func mockSession(_ store: HalleyDocumentStore, state: HalleyDocumentState?) throws -> URL {
+            let folder = testRoot.appendingPathComponent("Sessione-\(UUID().uuidString)", isDirectory: true)
+            try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+            let doc = folder.appendingPathComponent("DocumentoHalley.RTF")
+            if state != nil { try store.registerSession(folder: folder) }
+            try Data("{\\rtf1\\ansi Test di conservazione}".utf8).write(to: doc)
+            if state == .acknowledged { try store.markAcknowledged(documentURL: doc, uploadedContents: try Data(contentsOf: doc)) }
+            if state == .uncertain { try store.markUncertain(documentURL: doc) }
+            return doc
+        }
+
+        let acknowledged = try mockSession(store, state: .acknowledged)
+        let pending = try mockSession(store, state: .pending)
+        let uncertain = try mockSession(store, state: .uncertain)
+        let legacy = try mockSession(store, state: nil) // Versione precedente senza manifest.
+        let modifiedAfterUpload = try mockSession(store, state: .acknowledged)
+        try fm.setAttributes([.modificationDate: Date().addingTimeInterval(120)],
+                             ofItemAtPath: modifiedAfterUpload.path)
+        let withChangedContent = try mockSession(store, state: .acknowledged)
+        try Data("{\\rtf1\\ansi MODIFICATO dopo l'invio}".utf8).write(to: withChangedContent)
+        let withExtraFile = try mockSession(store, state: .acknowledged)
+        try Data("copia personale".utf8).write(
+            to: withExtraFile.deletingLastPathComponent().appendingPathComponent("Conserva.txt"))
+
+        let reloaded = HalleyDocumentStore(root: testRoot)
+        assert(reloaded.statistics().total == 7) // Lo stato è persistente dopo il riavvio.
+        assert(reloaded.statistics().acknowledged == 4)
+        assert(reloaded.cleanup(olderThanDays: 7).removed == 0)
+        let clean = reloaded.cleanup(olderThanDays: 0) // Simula conferma manuale.
+        assert(clean.removed == 1)
+        assert(!fm.fileExists(atPath: acknowledged.path))
+        assert(fm.fileExists(atPath: pending.path))
+        assert(fm.fileExists(atPath: uncertain.path))
+        assert(fm.fileExists(atPath: legacy.path))
+        assert(fm.fileExists(atPath: modifiedAfterUpload.path))
+        assert(fm.fileExists(atPath: withChangedContent.path))
+        assert(fm.fileExists(atPath: withExtraFile.path))
+        assert(reloaded.statistics().total == 6)
+        print("OK: parsing, multipart, risposta server, monitor, chiusura senza modifiche; test offline e protezione cache superati.")
     }
 }

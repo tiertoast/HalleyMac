@@ -1,5 +1,11 @@
 # Build HalleyMac using GitHub Actions
 
+## HalleyMac 0.5.0 Beta — DMG preview
+
+The development workflow [Verify HalleyMac 0.5 Beta](../.github/workflows/verify-0.5.yml) runs on Apple Silicon macOS and publishes **two artifacts**: `HalleyMac-0.5.0-beta-preview-arm64` (ZIP) and `HalleyMac-0.5.0-beta-installer-arm64` (styled DMG). Open the latest successful workflow run, download the **DMG artifact**, extract the GitHub artifact ZIP, then double-click the `.dmg` file. Drag HalleyMac to the **Applications** alias inside the Finder window.
+
+The DMG uses a Retina space-themed background and is generated through `dmgbuild` and `hdiutil`. CI mounts the output to check the app, Applications symlink, background resources and Finder metadata, but the actual Finder presentation still needs visual verification on a Mac. The app is ad-hoc signed and not Apple-notarized. Do not disable Gatekeeper globally.
+
 [Italiano](BUILD_WITH_GITHUB_ACTIONS.md) · **English**
 
 You do **not** need Xcode on the destination Mac when you download a GitHub Actions build.

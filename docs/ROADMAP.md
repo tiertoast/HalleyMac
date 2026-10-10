@@ -5,10 +5,27 @@
 La **0.4.6 Beta** è il riferimento funzionale congelato: ogni modifica all'interfaccia deve preservare il protocollo e superare i test di regressione.
 
 ## 0.5.0 — Identità grafica e interfaccia macOS
-- [ ] Icona originale dell'app e icona monocromatica per la barra dei menu.
-- [ ] Menu più chiaro con gli stati Pronto / Modifica / Invio / Intervento necessario.
-- [ ] Finestra Informazioni (versione, build, avvertenza sull'app non ufficiale).
-- [ ] Terminologia uniforme e accessibilità.
+La 0.5.0 verrà realizzata per fasi in `feature/0.5-ui`, senza alterare il protocollo della 0.4.6 Beta.
+Il primo step riguarda icone, menu e Informazioni; il secondo la finestra Impostazioni; il terzo la pulizia sicura dei documenti temporanei.
+La pulizia usa un registro persistente per sessione e conserva tutte le copie senza conferma di invio. Verifica anche l'impronta SHA-256 del documento spedito e, per prudenza, sospende l'eliminazione quando Word è aperto. Il collaudo manuale rimane necessario.
+
+- [x] Icona originale dell'app e icona monocromatica per la barra dei menu (build CI superata, collaudo manuale pendente).
+- [x] Menu più chiaro con stati Pronto / Modifica / Invio / Intervento necessario (da collaudare con Word).
+- [x] Finestra Informazioni compatta (700 × 420 pt) a due pannelli: crediti a sinistra, cometa statica di medie dimensioni al centro dello spazio a destra.
+- [x] Installer .dmg da 600 × 400 pt, sfondo spaziale Retina 1x/@2x, titolo HalleyMac, freccia arrotondata, icone Finder ai lati; prova visiva manuale ancora da completare.
+- [x] Preferenza Aspetto: Automatico / Chiaro / Scuro (default Automatico), aggiorna menu e finestre senza riavvio.
+- [ ] Terminologia uniforme e accessibilità, test VoiceOver.
+
+### Secondo step — Impostazioni
+- [x] Pannello Impostazioni con scelta durata: 1 / 7 / 30 giorni / Mai.
+- [x] Apri cartella documenti e preferenze persistenti.
+- [x] Pulsante di pulizia con anteprima e conferma.
+
+### Terzo step — Documenti temporanei
+- [x] Registro persistente dello stato delle sessioni (pendente / riuscito / incerto).
+- [x] Pulizia soltanto delle sessioni con invio confermato, escluse quelle aperte o non classificate.
+- [x] Test di recupero dopo riavvio, cancellazioni parziali e file creati da versioni precedenti.
+- [x] Nessuna cancellazione automatica dei documenti precedenti alla gestione degli stati.
 
 ## 0.5.1 — Notifiche
 - [ ] Notifica facoltativa di invio riuscito tramite il sistema macOS.

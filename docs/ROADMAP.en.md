@@ -2,11 +2,18 @@
 
 The **0.4.6 Beta** workflow is the frozen functional reference. UI work must not change protocol behavior without dedicated regression tests.
 
-## 0.5.0 — Identity and native macOS UX
-- [ ] Original neutral app icon and template menu bar icon.
-- [ ] Cleaner menu with Ready / Editing / Uploading / Needs attention statuses.
-- [ ] About panel (version, build, unofficial app disclaimer).
-- [ ] Consistent naming and accessible UI text.
+## 0.5.0 — Identity and native macOS UX (preview)
+- [x] Original blue/purple comet app icon and monochrome menu bar template.
+- [x] Clear menu with Ready / Editing / Uploading / Needs attention states.
+- [x] Compact static two-panel About (700 × 420 pt), author/version on the left and centered approved comet over a nebula on the right.
+- [x] Compact 600 × 400 pt DMG installer: HiDPI space background, rounded reference arrow, app/Applications aliases; user visual verification pending.
+- [x] Preferences for document retention: 1/7/30 days or never.
+- [x] Persistent session state, safe cleanup restricted to acknowledged files, with SHA-256 verification.
+- [x] Legacy, pending and uncertain copies remain protected; cleanup paused while Word runs.
+- [x] Appearance preference: Automatic / Light / Dark (Automatic by default), menu/windows update without restart.
+- [ ] Complete manual Word / Halley regression tests on macOS.
+- [ ] Review accessibility / VoiceOver behavior.
+
 
 ## 0.5.1 — Notifications
 - [ ] Optional upload-success notification using macOS notifications.
