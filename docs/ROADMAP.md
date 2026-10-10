@@ -5,10 +5,25 @@
 La **0.4.6 Beta** è il riferimento funzionale congelato: ogni modifica all'interfaccia deve preservare il protocollo e superare i test di regressione.
 
 ## 0.5.0 — Identità grafica e interfaccia macOS
-- [ ] Icona originale dell'app e icona monocromatica per la barra dei menu.
-- [ ] Menu più chiaro con gli stati Pronto / Modifica / Invio / Intervento necessario.
-- [ ] Finestra Informazioni (versione, build, avvertenza sull'app non ufficiale).
-- [ ] Terminologia uniforme e accessibilità.
+La 0.5.0 verrà realizzata per fasi in `feature/0.5-ui`, senza alterare il protocollo della 0.4.6 Beta.
+Il primo step riguarda icone, menu e Informazioni; il secondo la finestra Impostazioni; il terzo la pulizia sicura dei documenti temporanei.
+La pulizia **non** sarà attivata senza uno stato di invio persistente e affidabile.
+
+- [x] Icona originale dell'app e icona monocromatica per la barra dei menu (implementazione da validare in CI).
+- [x] Menu più chiaro con stati Pronto / Modifica / Invio / Intervento necessario (da collaudare).
+- [x] Finestra Informazioni (versione, build, crediti e avvertenza sull'app non ufficiale).
+- [ ] Terminologia uniforme e accessibilità, test VoiceOver.
+
+### Secondo step — Impostazioni
+- [ ] Pannello Impostazioni con scelta durata: 1 / 7 / 30 giorni / Mai.
+- [ ] Apri cartella documenti e preferenze persistenti.
+- [ ] Pulsante di pulizia con anteprima e conferma.
+
+### Terzo step — Documenti temporanei
+- [ ] Registro persistente dello stato delle sessioni (pendente / riuscito / incerto).
+- [ ] Pulizia soltanto delle sessioni con invio confermato, escluse quelle aperte o non classificate.
+- [ ] Test di recupero dopo riavvio, cancellazioni parziali e file creati da versioni precedenti.
+- [ ] Nessuna cancellazione automatica dei documenti precedenti alla gestione degli stati.
 
 ## 0.5.1 — Notifiche
 - [ ] Notifica facoltativa di invio riuscito tramite il sistema macOS.
