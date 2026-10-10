@@ -2,17 +2,15 @@
 
 **Italiano** · [English](ROADMAP.en.md)
 
-La **0.4.6 Beta** è il riferimento funzionale congelato: ogni modifica all'interfaccia deve preservare il protocollo e superare i test di regressione.
+La **[0.5.0 Beta · Build 16](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta)** è la versione attualmente pubblicata su `main`. Manteniamo la compatibilità con il protocollo Halley e verifichiamo ogni aggiornamento con test locali e collaudo manuale.
 
-## 0.5.0 — Identità grafica e interfaccia macOS
-La 0.5.0 verrà realizzata per fasi in `feature/0.5-ui`, senza alterare il protocollo della 0.4.6 Beta.
-Il primo step riguarda icone, menu e Informazioni; il secondo la finestra Impostazioni; il terzo la pulizia sicura dei documenti temporanei.
-La pulizia usa un registro persistente per sessione e conserva tutte le copie senza conferma di invio. Verifica anche l'impronta SHA-256 del documento spedito e, per prudenza, sospende l'eliminazione quando Word è aperto. Il collaudo manuale rimane necessario.
+## 0.5.0 — Identità grafica, interfaccia e gestione documenti ✅
+Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzato e pulizia sicura delle copie locali. Conserva le richieste non confermate, verifica l'impronta SHA-256 dei documenti inviati e blocca le operazioni distruttive durante le attività non sicure. Build e installer sono stati verificati localmente.
 
-- [x] Icona originale dell'app e icona monocromatica per la barra dei menu (build CI superata, collaudo manuale pendente).
-- [x] Menu più chiaro con stati Pronto / Modifica / Invio / Intervento necessario (da collaudare con Word).
+- [x] Icona originale dell'app e icona monocromatica per la barra dei menu.
+- [x] Menu con stati Pronto / Modifica / Invio / Intervento necessario, collaudato nel flusso Word/Halley.
 - [x] Finestra Informazioni compatta (700 × 420 pt) a due pannelli: crediti a sinistra, cometa statica di medie dimensioni al centro dello spazio a destra.
-- [x] Installer .dmg da 600 × 400 pt, sfondo spaziale Retina 1x/@2x, titolo HalleyMac, freccia arrotondata, icone Finder ai lati; prova visiva manuale ancora da completare.
+- [x] Installer .dmg da 600 × 400 pt con sfondo spaziale Retina, freccia arrotondata e collegamento Applicazioni.
 - [x] Preferenza Aspetto: Automatico / Chiaro / Scuro (default Automatico), aggiorna menu e finestre senza riavvio.
 - [ ] Terminologia uniforme e accessibilità, test VoiceOver.
 
@@ -32,13 +30,13 @@ La pulizia usa un registro persistente per sessione e conserva tutte le copie se
 - [ ] Segnalazioni degli errori utili senza mostrare nomi o contenuti riservati.
 - [ ] Mantenere l'invio manuale.
 
-## 0.6.0 — Affidabilità e test su più macchine
-- [ ] Test su Mac mini e MacBook con documentazione degli ambienti supportati.
+## 0.6.0 — Compatibilità e affidabilità
+- [ ] Verificare e documentare le combinazioni supportate di macOS, Word e browser.
 - [ ] Gestire in sicurezza richieste simultanee o sovrapposte (la Beta gestisce un solo invio in sospeso).
 - [ ] Recuperare da blocchi di Word, interruzioni di rete, riavvii e risposte incerte, senza invii duplicati.
-- [ ] Gestire il ciclo di vita dei documenti temporanei e la conservazione configurabile.
-- [ ] Prevedere una configurazione sicura per più ambienti Halley autorizzati, senza ampliare automaticamente le liste consentite.
-- [ ] Test CI, istruzioni per sviluppatori, packaging, firma e notarizzazione.
+- [ ] Ampliare i test e gli strumenti di recupero per il ciclo di vita dei documenti temporanei.
+- [ ] Migliorare la gestione dei diversi ambienti Halley autorizzati senza indebolire la convalida di host e percorsi.
+- [ ] Migliorare test, documentazione e packaging; valutare firma Developer ID e notarizzazione Apple. Le build locali restano supportate.
 
 ## 0.7.x — Studio di fattibilità della firma digitale
 - [ ] Studiare il flusso Windows originale su documenti fittizi autorizzati.
