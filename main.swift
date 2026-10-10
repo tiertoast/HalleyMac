@@ -116,6 +116,9 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     private func runDocumentMaintenance() {
         let days = HalleySettings.retentionDays
         guard days > 0 else { return } // "Mai": nessuna eliminazione automatica.
+        // Nessuna pulizia mentre Word è in esecuzione: potrebbero esserci
+        // documenti locali riaperti senza ancora avere salvato le modifiche.
+        guard NSRunningApplication.runningApplications(withBundleIdentifier: "com.microsoft.Word").isEmpty else { return }
         let result = HalleyDocumentStore.shared.cleanup(olderThanDays: days)
         if result.removed > 0 { log("cache.cleanup.completed") }
         if result.failed > 0 { log("cache.cleanup.failed") }
