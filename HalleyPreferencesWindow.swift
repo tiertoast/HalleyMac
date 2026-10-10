@@ -29,16 +29,18 @@ final class HalleyPreferencesWindow: NSObject {
     static let shared = HalleyPreferencesWindow()
     private var window: NSWindow?
     private var retentionPopup: NSPopUpButton?
+    private var statisticsLabel: NSTextField?
 
     func show() {
         if let existing = window {
             selectCurrentValue()
+            refreshStatistics()
             NSApp.activate(ignoringOtherApps: true)
             existing.makeKeyAndOrderFront(nil)
             return
         }
         let width: CGFloat = 475
-        let height: CGFloat = 335
+        let height: CGFloat = 380
         let created = NSWindow(
             contentRect: CGRect(x: 0, y: 0, width: width, height: height),
             styleMask: [.titled, .closable],
@@ -96,17 +98,31 @@ final class HalleyPreferencesWindow: NSObject {
         stack.addArrangedSubview(explanation)
         stack.setCustomSpacing(14, after: explanation)
 
-        let folder = NSButton(title: "Apri cartella documenti", target: self,
+        let statistics = label("", size: 12, weight: .medium,
+                               color: .secondaryLabelColor)
+        statisticsLabel = statistics
+        stack.addArrangedSubview(statistics)
+        refreshStatistics()
+        let actions = NSStackView()
+        actions.orientation = .horizontal
+        actions.alignment = .centerY
+        actions.spacing = 10
+        let folder = NSButton(title: "Apri cartella", target: self,
                               action: #selector(openDocuments))
         folder.bezelStyle = .rounded
-        stack.addArrangedSubview(folder)
+        actions.addArrangedSubview(folder)
+        let clean = NSButton(title: "Pulisci documenti già inviati…", target: self,
+                             action: #selector(cleanAcknowledgedDocuments))
+        clean.bezelStyle = .rounded
+        actions.addArrangedSubview(clean)
+        stack.addArrangedSubview(actions)
 
         let note = label("I documenti creati da versioni precedenti, privi di stato verificabile, non saranno rimossi automaticamente.",
                          size: 11, color: .tertiaryLabelColor)
         note.maximumNumberOfLines = 2
         note.lineBreakMode = .byWordWrapping
         note.preferredMaxLayoutWidth = width - 60
-        stack.setCustomSpacing(12, after: folder)
+        stack.setCustomSpacing(12, after: actions)
         stack.addArrangedSubview(note)
 
         window = created
@@ -123,6 +139,44 @@ final class HalleyPreferencesWindow: NSObject {
         let idx = sender.indexOfSelectedItem
         guard HalleySettings.allowedDays.indices.contains(idx) else { return }
         HalleySettings.retentionDays = HalleySettings.allowedDays[idx]
+    }
+
+    private func refreshStatistics() {
+        let stats = HalleyDocumentStore.shared.statistics()
+        statisticsLabel?.stringValue =
+            "Sessioni locali: \(stats.total)  ·  Ricezione OK: \(stats.acknowledged)  ·  Protette: \(stats.protected)"
+    }
+
+    @objc private func cleanAcknowledgedDocuments() {
+        let stats = HalleyDocumentStore.shared.statistics()
+        guard stats.acknowledged > 0 else {
+            let info = NSAlert()
+            info.messageText = "Nessun documento eliminabile"
+            info.informativeText = "Le copie pendenti, incerte o prive di registro vengono conservate."
+            info.runModal()
+            return
+        }
+        let confirm = NSAlert()
+        confirm.messageText = "Pulisci i documenti già inviati?"
+        confirm.informativeText =
+            "HalleyMac controllerà fino a \(stats.acknowledged) sessioni con ricevuta HTTP OK. " +
+            "Le copie non inviate, incerte, create da versioni precedenti " +
+            "o modificate dopo l'invio saranno mantenute. L'eliminazione è definitiva."
+        confirm.alertStyle = .warning
+        confirm.addButton(withTitle: "Pulisci documenti")
+        confirm.addButton(withTitle: "Annulla")
+        NSApp.activate(ignoringOtherApps: true)
+        guard confirm.runModal() == .alertFirstButtonReturn else { return }
+
+        let result = HalleyDocumentStore.shared.cleanup(olderThanDays: 0)
+        refreshStatistics()
+        let outcome = NSAlert()
+        outcome.messageText = "Pulizia completata"
+        outcome.informativeText =
+            "Sessioni eliminate: \(result.removed). " +
+            "Sessioni protette o non idonee: \(result.skipped). " +
+            "Errori di eliminazione: \(result.failed)."
+        outcome.runModal()
     }
 
     @objc private func openDocuments() {
