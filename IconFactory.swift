@@ -61,6 +61,8 @@ enum HalleyIconFactory {
         let c = graphics.cgContext
         let design: CGFloat = menu ? 100 : 1024
         c.scaleBy(x: CGFloat(size) / design, y: CGFloat(size) / design)
+        // Sfondo veramente trasparente nella variante template della barra menu.
+        c.clear(CGRect(x: 0, y: 0, width: design, height: design))
         c.setAllowsAntialiasing(true)
         c.setShouldAntialias(true)
         if menu { drawMenu(in: c) } else { drawApp(in: c) }
