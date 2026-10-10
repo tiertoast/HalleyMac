@@ -12,6 +12,7 @@ La pulizia usa un registro persistente per sessione e conserva tutte le copie se
 - [x] Icona originale dell'app e icona monocromatica per la barra dei menu (build CI superata, collaudo manuale pendente).
 - [x] Menu più chiaro con stati Pronto / Modifica / Invio / Intervento necessario (da collaudare con Word).
 - [x] Finestra Informazioni (versione, build, crediti e avvertenza sull'app non ufficiale).
+- [x] Preferenza Aspetto: Automatico / Chiaro / Scuro (default Automatico), aggiorna menu e finestre senza riavvio.
 - [ ] Terminologia uniforme e accessibilità, test VoiceOver.
 
 ### Secondo step — Impostazioni
