@@ -5,10 +5,18 @@
 
 - Verificare che l'icona principale (Finder e «Informazioni») coincida con il concept cometa blu/viola approvato: immagine originale nel file `Assets/AppIconApproved_1024.webp` (sorgente 1024 px di alta qualità con controllo SHA-256), non il precedente disegno procedurale.
 - Verificare che il simbolo monocromatico coincida con la reference dell'utente (testa tonda e due scie curve), resti nitido in Retina e si adatti alle modalità chiara/scura.
-- Aprire «Informazioni»: sfondo **bianco**, testo leggibile e crediti invariati. Aprire il menu dalla barra superiore e Impostazioni: aspetto chiaro, testo allineato e leggibile.
+- Aprire «Informazioni», Impostazioni e menu a tendina: sfondo **bianco in modalità Chiaro**, sfondo scuro e testi leggibili in **Scuro**, colori nativi con **Automatico**.
 - Con Word e gli invii Halley completamente fermi, aprire Impostazioni → «Elimina tutto…»: primo avviso, secondo avviso con digitazione esatta `ELIMINA`; la cartella completa dei documenti è **spostata nel Cestino** e poi ricreata.
 - Verificare che «Elimina tutto…» rimanga impossibile con Word aperto o una richiesta Halley pendente. Una conferma annullata non deve eliminare alcun file.
 - Verificare che la pulizia automatica e «Pulisci documenti già inviati» **continuino a proteggere** le sessioni non verificate.
+
+### Aspetto: test manuale Build 13
+1. In **Impostazioni → Aspetto**, verificare **Automatico (come macOS)** come valore predefinito.
+2. Scegliere **Scuro** mentre Informazioni e Impostazioni sono aperte: sfondo, testo, popup e menu devono aggiornarsi subito, senza chiudere le finestre.
+3. Scegliere **Chiaro** su macOS scuro: le finestre devono essere bianche e il menu leggibile.
+4. Tornare su **Automatico**, quindi cambiare l'aspetto nelle Impostazioni di Sistema di macOS mentre HalleyMac è aperta: menu e finestre devono seguire il sistema.
+5. Riavviare HalleyMac e verificare che la scelta resti memorizzata. Controllare che l'icona template della barra menu mantenga la sua resa corretta.
+6. Ripetere almeno una prova Word / Halley per escludere regressioni; nessuna modifica prevista al protocollo.
 
 ## Collaudo 0.5.0 Beta — prima del merge
 
