@@ -11,8 +11,8 @@ La pulizia usa un registro persistente per sessione e conserva tutte le copie se
 
 - [x] Icona originale dell'app e icona monocromatica per la barra dei menu (build CI superata, collaudo manuale pendente).
 - [x] Menu più chiaro con stati Pronto / Modifica / Invio / Intervento necessario (da collaudare con Word).
-- [x] Finestra Informazioni a due pannelli: crediti a sinistra e cometa approvata nello spazio a destra; animazione Core Animation discreta e rispetto di «Riduci movimento».
-- [x] Installer .dmg con immagine spaziale Retina, collegamento Applicazioni, istruzioni di trascinamento e posizioni Finder; validazione CI e prova visiva manuale ancora da completare.
+- [x] Finestra Informazioni compatta (700 × 420 pt) a due pannelli: crediti a sinistra, cometa statica di medie dimensioni al centro dello spazio a destra.
+- [x] Installer .dmg da 600 × 400 pt, sfondo spaziale Retina 1x/@2x, titolo HalleyMac, freccia arrotondata, icone Finder ai lati; prova visiva manuale ancora da completare.
 - [x] Preferenza Aspetto: Automatico / Chiaro / Scuro (default Automatico), aggiorna menu e finestre senza riavvio.
 - [ ] Terminologia uniforme e accessibilità, test VoiceOver.
 
