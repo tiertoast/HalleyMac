@@ -11,6 +11,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     private var uploadMenuItem: NSMenuItem?
     private var showFolderMenuItem: NSMenuItem?
     private var statusMenuItem: NSMenuItem?
+    private var cleanupTimer: Timer?
     private var autoUploadMenuItem: NSMenuItem?
     private var autoUploadEnabled = true
     private var monitorTimer: Timer?
@@ -106,6 +107,18 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         item.menu = menu
         statusItem = item
         log("app.started")
+        runDocumentMaintenance()
+        cleanupTimer = Timer.scheduledTimer(withTimeInterval: 12 * 60 * 60, repeats: true) {
+            [weak self] _ in self?.runDocumentMaintenance()
+        }
+    }
+
+    private func runDocumentMaintenance() {
+        let days = HalleySettings.retentionDays
+        guard days > 0 else { return } // "Mai": nessuna eliminazione automatica.
+        let result = HalleyDocumentStore.shared.cleanup(olderThanDays: days)
+        if result.removed > 0 { log("cache.cleanup.completed") }
+        if result.failed > 0 { log("cache.cleanup.failed") }
     }
 
     @objc private func quitApp() {
@@ -120,6 +133,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             guard confirm.runModal() == .alertSecondButtonReturn else { return }
         }
         stopWordMonitor()
+        cleanupTimer?.invalidate()
         NSApp.terminate(nil)
     }
     private func updateStatus(_ label: String) {
@@ -309,6 +323,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             let folder = root.appendingPathComponent("Sessione-\(UUID().uuidString)", isDirectory: true)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder.path)
+            try HalleyDocumentStore.shared.registerSession(folder: folder)
             let rtf = folder.appendingPathComponent("DocumentoHalley.RTF")
             try data.write(to: rtf, options: .atomic)
             try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: rtf.path)
@@ -564,6 +579,13 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                         return
                     }
                     self.log("upload.ok")
+                    // Se il salvataggio del registro fallisce, la sessione
+                    // rimane pending e NON verra cancellata automaticamente.
+                    do {
+                        try HalleyDocumentStore.shared.markAcknowledged(documentURL: pending.documentURL)
+                    } catch {
+                        self.log("cache.state_save_failed")
+                    }
                     self.updateStatus("Ultimo invio riuscito")
                     self.pendingUpload = nil
                     self.downloadedOriginal = nil
@@ -581,6 +603,10 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     }
 
     private func uploadFailed(_ details: String) {
+        if let pending = pendingUpload {
+            // Incertezza sulla risposta HTTP: preservare la copia locale.
+            try? HalleyDocumentStore.shared.markUncertain(documentURL: pending.documentURL)
+        }
         log("upload.uncertain")
         updateStatus("Attenzione richiesta")
         alert("L'invio NON è confermato. \(details) La copia locale è conservata. Non ripetere la richiesta senza prima verificare lo stato dell'atto nel gestionale.")
@@ -617,6 +643,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             "rtf.write_failed", "word.not_found", "word.open_failed", "word.opened",
             "upload.sent", "upload.ok", "upload.uncertain", "upload.local_invalid",
             "auto.enabled", "auto.disabled", "upload.auto_started", "upload.manual_started",
+            "cache.cleanup.completed", "cache.cleanup.failed", "cache.state_save_failed",
             "word.monitor_started", "word.monitor_seen_open", "word.monitor_closed_stable",
             "word.monitor_no_open", "word.monitor_permission_or_error",
             "word.monitor_invalid_rtf", "word.monitor_read_failed",
