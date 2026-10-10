@@ -15,7 +15,7 @@
 La build di anteprima è su `feature/0.5-ui`. **Non usare atti reali per il primo test.**
 
 1. Verificare l'icona della cometa in Applicazioni e quella monocromatica nella barra menu, su macOS chiaro/scuro. HalleyMac è un'app `LSUIElement`: non appare normalmente nel Dock.
-2. Aprire **Informazioni su HalleyMac**: versione 0.5.0 Beta, build 11, Andrea Oregioni, @tiertoast e link GitHub.
+2. Aprire **Informazioni su HalleyMac**: versione 0.5.0 Beta, build 12, Andrea Oregioni, @tiertoast e link GitHub.
 3. Aprire **Impostazioni**: scegliere 1 / 7 / 30 giorni / Mai; chiudere e riaprire la finestra e l'app per verificare la persistenza.
 4. Aprire la cartella documenti temporanei e verificare che le copie della 0.4.6 siano presenti.
 5. Con un testo di prova autorizzato, verificare `halley://`, apertura Word, salvataggio, chiusura, invio automatico e contenuto salvato nel gestionale.
