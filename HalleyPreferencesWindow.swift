@@ -33,6 +33,7 @@ final class HalleyPreferencesWindow: NSObject {
     // Fornita dal delegate: vieta la pulizia durante una richiesta Halley.
     var mayRemoveAllDocuments: (() -> Bool)?
     private var removalInProgress = false
+    var isRemovingAllDocuments: Bool { removalInProgress }
 
     func show() {
         if let existing = window {
