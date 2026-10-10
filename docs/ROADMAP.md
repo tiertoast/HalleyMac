@@ -11,7 +11,8 @@ La pulizia usa un registro persistente per sessione e conserva tutte le copie se
 
 - [x] Icona originale dell'app e icona monocromatica per la barra dei menu (build CI superata, collaudo manuale pendente).
 - [x] Menu più chiaro con stati Pronto / Modifica / Invio / Intervento necessario (da collaudare con Word).
-- [x] Finestra Informazioni (versione, build, crediti e avvertenza sull'app non ufficiale).
+- [x] Finestra Informazioni a due pannelli: crediti a sinistra e cometa approvata nello spazio a destra; animazione Core Animation discreta e rispetto di «Riduci movimento».
+- [x] Installer .dmg con immagine spaziale Retina, collegamento Applicazioni, istruzioni di trascinamento e posizioni Finder; validazione CI e prova visiva manuale ancora da completare.
 - [x] Preferenza Aspetto: Automatico / Chiaro / Scuro (default Automatico), aggiorna menu e finestre senza riavvio.
 - [ ] Terminologia uniforme e accessibilità, test VoiceOver.
 
