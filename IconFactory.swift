@@ -104,35 +104,41 @@ enum HalleyIconFactory {
     }
 
     private static func drawMenu(in c: CGContext) {
-        // Sagome ricavate dalla reference approvata dall'utente:
-        // testa tonda e DUE scie scure distinte, non il vecchio simbolo.
-        // Le coordinate sono vettoriali nel riquadro 100×100.
-        let contours: [[CGPoint]] = [
-            [CGPoint(x: 25.7, y: 34.7), CGPoint(x: 15.8, y: 34.7),
-             CGPoint(x: 9.5, y: 30.2), CGPoint(x: 6.8, y: 24.8),
-             CGPoint(x: 6.8, y: 18.5), CGPoint(x: 12.2, y: 10.4),
-             CGPoint(x: 22.1, y: 8.6), CGPoint(x: 27.5, y: 10.4),
-             CGPoint(x: 32, y: 14.9), CGPoint(x: 33.8, y: 26.6),
-             CGPoint(x: 31.1, y: 31.1)],
-            [CGPoint(x: 94.1, y: 88.7), CGPoint(x: 69.8, y: 78.8),
-             CGPoint(x: 44.6, y: 64.4), CGPoint(x: 30.2, y: 53.6),
-             CGPoint(x: 14.9, y: 37.4), CGPoint(x: 17.6, y: 39.2),
-             CGPoint(x: 26.6, y: 38.3), CGPoint(x: 45.5, y: 56.3),
-             CGPoint(x: 65.3, y: 71.6)],
-            [CGPoint(x: 87.8, y: 70.7), CGPoint(x: 59.9, y: 59.0),
-             CGPoint(x: 35.6, y: 42.8), CGPoint(x: 30.2, y: 37.4),
-             CGPoint(x: 34.7, y: 33.8), CGPoint(x: 37.4, y: 26.6),
-             CGPoint(x: 59.9, y: 51.8)]
-        ]
+        // Tracciato curvo ottenuto dalle sagome della reference approvata:
+        // testa piena circolare e due scie affusolate separate.
+        // Il vettore viene renderizzato a 256 pixel e ridotto da macOS.
         c.setFillColor(NSColor.black.cgColor)
-        for points in contours {
-            guard let first = points.first else { continue }
-            let shape = CGMutablePath()
-            shape.move(to: first)
-            for p in points.dropFirst() { shape.addLine(to: p) }
-            shape.closeSubpath()
-            c.addPath(shape)
-            c.fillPath()
-        }
+
+        let upper = CGMutablePath()
+        upper.move(to: CGPoint(x: 18, y: 37))
+        upper.addCurve(to: CGPoint(x: 94, y: 89),
+                       control1: CGPoint(x: 40, y: 62),
+                       control2: CGPoint(x: 68, y: 79))
+        upper.addCurve(to: CGPoint(x: 29, y: 39),
+                       control1: CGPoint(x: 72, y: 75),
+                       control2: CGPoint(x: 49, y: 55))
+        upper.addCurve(to: CGPoint(x: 18, y: 37),
+                       control1: CGPoint(x: 25, y: 36),
+                       control2: CGPoint(x: 22, y: 36))
+        upper.closeSubpath()
+        c.addPath(upper)
+        c.fillPath()
+
+        let lower = CGMutablePath()
+        lower.move(to: CGPoint(x: 29, y: 34))
+        lower.addCurve(to: CGPoint(x: 88, y: 71),
+                       control1: CGPoint(x: 48, y: 53),
+                       control2: CGPoint(x: 68, y: 63))
+        lower.addCurve(to: CGPoint(x: 38, y: 27),
+                       control1: CGPoint(x: 64, y: 60),
+                       control2: CGPoint(x: 48, y: 44))
+        lower.addCurve(to: CGPoint(x: 29, y: 34),
+                       control1: CGPoint(x: 36, y: 30),
+                       control2: CGPoint(x: 33, y: 34))
+        lower.closeSubpath()
+        c.addPath(lower)
+        c.fillPath()
+
+        c.fillEllipse(in: CGRect(x: 6, y: 7.5, width: 29.5, height: 29.5))
     }
 }
