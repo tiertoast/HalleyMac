@@ -7,23 +7,23 @@ La **0.4.6 Beta** è il riferimento funzionale congelato: ogni modifica all'inte
 ## 0.5.0 — Identità grafica e interfaccia macOS
 La 0.5.0 verrà realizzata per fasi in `feature/0.5-ui`, senza alterare il protocollo della 0.4.6 Beta.
 Il primo step riguarda icone, menu e Informazioni; il secondo la finestra Impostazioni; il terzo la pulizia sicura dei documenti temporanei.
-La pulizia **non** sarà attivata senza uno stato di invio persistente e affidabile.
+La pulizia usa un registro persistente per sessione e conserva tutte le copie senza conferma di invio. Verifica anche l'impronta SHA-256 del documento spedito e, per prudenza, sospende l'eliminazione quando Word è aperto. Il collaudo manuale rimane necessario.
 
-- [x] Icona originale dell'app e icona monocromatica per la barra dei menu (implementazione da validare in CI).
-- [x] Menu più chiaro con stati Pronto / Modifica / Invio / Intervento necessario (da collaudare).
+- [x] Icona originale dell'app e icona monocromatica per la barra dei menu (build CI superata, collaudo manuale pendente).
+- [x] Menu più chiaro con stati Pronto / Modifica / Invio / Intervento necessario (da collaudare con Word).
 - [x] Finestra Informazioni (versione, build, crediti e avvertenza sull'app non ufficiale).
 - [ ] Terminologia uniforme e accessibilità, test VoiceOver.
 
 ### Secondo step — Impostazioni
-- [ ] Pannello Impostazioni con scelta durata: 1 / 7 / 30 giorni / Mai.
-- [ ] Apri cartella documenti e preferenze persistenti.
-- [ ] Pulsante di pulizia con anteprima e conferma.
+- [x] Pannello Impostazioni con scelta durata: 1 / 7 / 30 giorni / Mai.
+- [x] Apri cartella documenti e preferenze persistenti.
+- [x] Pulsante di pulizia con anteprima e conferma.
 
 ### Terzo step — Documenti temporanei
-- [ ] Registro persistente dello stato delle sessioni (pendente / riuscito / incerto).
-- [ ] Pulizia soltanto delle sessioni con invio confermato, escluse quelle aperte o non classificate.
-- [ ] Test di recupero dopo riavvio, cancellazioni parziali e file creati da versioni precedenti.
-- [ ] Nessuna cancellazione automatica dei documenti precedenti alla gestione degli stati.
+- [x] Registro persistente dello stato delle sessioni (pendente / riuscito / incerto).
+- [x] Pulizia soltanto delle sessioni con invio confermato, escluse quelle aperte o non classificate.
+- [x] Test di recupero dopo riavvio, cancellazioni parziali e file creati da versioni precedenti.
+- [x] Nessuna cancellazione automatica dei documenti precedenti alla gestione degli stati.
 
 ## 0.5.1 — Notifiche
 - [ ] Notifica facoltativa di invio riuscito tramite il sistema macOS.
