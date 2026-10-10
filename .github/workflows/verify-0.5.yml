@@ -43,10 +43,26 @@ jobs:
           mkdir -p artifacts
           ditto -c -k --sequesterRsrc --keepParent dist/HalleyMac.app             artifacts/HalleyMac-0.5.0-beta-preview-arm64.zip
           (cd artifacts && shasum -a 256 *.zip > SHA256SUMS.txt)
-      - name: Carica build di prova
+      - name: Crea e verifica DMG con finestra Finder personalizzata
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/build_dmg.sh artifacts
+      - name: Carica app ZIP
         uses: actions/upload-artifact@v6
         with:
           name: HalleyMac-0.5.0-beta-preview-arm64
-          path: artifacts/
+          path: |
+            artifacts/HalleyMac-0.5.0-beta-preview-arm64.zip
+            artifacts/SHA256SUMS.txt
+          retention-days: 14
+          if-no-files-found: error
+      - name: Carica installatore DMG
+        uses: actions/upload-artifact@v6
+        with:
+          name: HalleyMac-0.5.0-beta-installer-arm64
+          path: |
+            artifacts/HalleyMac-0.5.0-beta-arm64.dmg
+            artifacts/DMG_SHA256SUMS.txt
           retention-days: 14
           if-no-files-found: error
