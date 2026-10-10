@@ -65,11 +65,24 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             item.button?.title = "Halley"
         }
         let menu = NSMenu()
+        // Il menu rimane in modalità chiara anche con macOS in dark mode.
+        // La grafica usa testo di sistema scuro su sfondo chiaro per leggibilità.
+        menu.appearance = NSAppearance(named: .aqua)
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
         let heading = NSMenuItem(title: "HalleyMac \(version) Beta", action: nil, keyEquivalent: "")
+        heading.attributedTitle = NSAttributedString(
+            string: "HalleyMac \(version) Beta",
+            attributes: [.font: NSFont.systemFont(ofSize: 13, weight: .semibold),
+                         .foregroundColor: NSColor.black]
+        )
         heading.isEnabled = false
         menu.addItem(heading)
         let state = NSMenuItem(title: "Stato: Pronto", action: nil, keyEquivalent: "")
+        state.attributedTitle = NSAttributedString(
+            string: "Stato: Pronto",
+            attributes: [.font: NSFont.systemFont(ofSize: 12),
+                         .foregroundColor: NSColor.darkGray]
+        )
         state.isEnabled = false
         menu.addItem(state)
         statusMenuItem = state
@@ -142,7 +155,13 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         NSApp.terminate(nil)
     }
     private func updateStatus(_ label: String) {
-        statusMenuItem?.title = "Stato: \(label)"
+        let title = "Stato: \(label)"
+        statusMenuItem?.title = title
+        statusMenuItem?.attributedTitle = NSAttributedString(
+            string: title,
+            attributes: [.font: NSFont.systemFont(ofSize: 12),
+                         .foregroundColor: NSColor.darkGray]
+        )
     }
     @objc private func showPreferencesWindow() {
         HalleyPreferencesWindow.shared.mayRemoveAllDocuments = { [weak self] in
