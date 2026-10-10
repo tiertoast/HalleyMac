@@ -30,6 +30,11 @@ enum HalleyIconFactory {
         }
         try render(size: 1024, approved: approved, template: false)
             .write(to: resources.appendingPathComponent("AppIconPreview.png"), options: .atomic)
+        // Versione senza il riquadro colorato, per la scena About.
+        // I pixel sono quelli della cometa APPROVATA; l'opacità elimina
+        // soltanto il fondo blu/viola dell'icona originale.
+        try makeTransparentComet(approved)
+            .write(to: resources.appendingPathComponent("CometAbout.png"), options: .atomic)
 
         // Una versione 256 px, ridimensionata da macOS a 18 pt:
         // evita di mostrare un PNG 22 px ingrandito sui monitor Retina.
@@ -99,6 +104,63 @@ enum HalleyIconFactory {
         NSGraphicsContext.restoreGraphicsState()
         guard let data = bitmap.representation(using: .png, properties: [:]) else {
             throw error("Codifica PNG non riuscita")
+        }
+        return data
+    }
+
+    // Ricava un elemento grafico trasparente dal master originale,
+    // NON sostituisce il disegno della cometa. Le tonalità luminose del
+    // soggetto rimangono, il fondale scuro dell'icona diventa trasparente.
+    // In questo modo nella finestra Informazioni non appare un quadrato.
+    private static func makeTransparentComet(_ approved: NSImage) throws -> Data {
+        let side = 1024
+        guard let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil,
+               pixelsWide: side, pixelsHigh: side,
+               bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+               isPlanar: false, colorSpaceName: .deviceRGB,
+               bytesPerRow: 0, bitsPerPixel: 0),
+              let graphics = NSGraphicsContext(bitmapImageRep: bitmap) else {
+            throw error("Impossibile preparare la cometa trasparente")
+        }
+
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = graphics
+        graphics.imageInterpolation = .high
+        approved.draw(in: NSRect(x: 0, y: 0, width: side, height: side),
+                      from: NSRect(origin: .zero, size: approved.size),
+                      operation: .copy, fraction: 1)
+        NSGraphicsContext.restoreGraphicsState()
+
+        func smooth(_ value: CGFloat) -> CGFloat {
+            let t = min(max(value, 0), 1)
+            return t * t * (3 - 2 * t)
+        }
+        for y in 0..<side {
+            for x in 0..<side {
+                guard let color = bitmap.colorAt(x: x, y: y)?
+                        .usingColorSpace(.deviceRGB) else { continue }
+                let red = color.redComponent
+                let green = color.greenComponent
+                let blue = color.blueComponent
+
+                // Luminosità percettiva: distingue il nucleo e le
+                // scie ciano/lilla dal fondale blu scuro.
+                let luminosity = 0.23 * red + 0.70 * green + 0.07 * blue
+                let subject = smooth((luminosity - 0.25) / 0.43)
+                // Maschera morbida esterna, per non lasciare tracce dei
+                // bordi del riquadro originale e del bagliore periferico.
+                let dx = (CGFloat(x) - 505) / 660
+                let dy = (CGFloat(y) - 515) / 660
+                let radius = sqrt(dx * dx + dy * dy)
+                let vignette = 1 - smooth((radius - 0.61) / 0.36)
+                let alpha = color.alphaComponent * subject * vignette
+                bitmap.setColor(NSColor(calibratedRed: red, green: green,
+                                        blue: blue, alpha: alpha),
+                                atX: x, y: y)
+            }
+        }
+        guard let data = bitmap.representation(using: .png, properties: [:]) else {
+            throw error("Impossibile esportare la cometa trasparente")
         }
         return data
     }
