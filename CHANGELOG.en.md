@@ -4,6 +4,7 @@
 
 - Original blue/purple comet icon and monochrome menu bar symbol.
 - Native operation statuses, About window, diagnostics and warning before quitting with pending work.
+- Persistent Automatic / Light / Dark appearance preference for menus, About and Preferences.
 - Retention settings (1/7/30 days or never) and confirmed-only manual cleanup.
 - Persistent session metadata and SHA-256 comparison against the uploaded document.
 - Preserve unknown, pending, uncertain, legacy and post-upload modified copies.
