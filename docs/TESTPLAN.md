@@ -3,9 +3,9 @@
 
 ### Correzioni UI richieste in anteprima
 
-- Verificare che l'icona principale (Finder e «Informazioni») coincida con il concept cometa blu/viola approvato: immagine originale nel file `Assets/AppIconApproved.webp.b64` (sorgente codificata con controllo SHA-256), non il precedente disegno procedurale.
-- Verificare la nitidezza del simbolo monocromatico nella barra menu su display Retina e in modalità chiara/scura.
-- Aprire «Informazioni»: sfondo **bianco**, testo leggibile e crediti invariati.
+- Verificare che l'icona principale (Finder e «Informazioni») coincida con il concept cometa blu/viola approvato: immagine originale nel file `Assets/AppIconApproved_1024.webp` (sorgente 1024 px di alta qualità con controllo SHA-256), non il precedente disegno procedurale.
+- Verificare che il simbolo monocromatico coincida con la reference dell'utente (testa tonda e due scie curve), resti nitido in Retina e si adatti alle modalità chiara/scura.
+- Aprire «Informazioni»: sfondo **bianco**, testo leggibile e crediti invariati. Aprire il menu dalla barra superiore e Impostazioni: aspetto chiaro, testo allineato e leggibile.
 - Con Word e gli invii Halley completamente fermi, aprire Impostazioni → «Elimina tutto…»: primo avviso, secondo avviso con digitazione esatta `ELIMINA`; la cartella completa dei documenti è **spostata nel Cestino** e poi ricreata.
 - Verificare che «Elimina tutto…» rimanga impossibile con Word aperto o una richiesta Halley pendente. Una conferma annullata non deve eliminare alcun file.
 - Verificare che la pulizia automatica e «Pulisci documenti già inviati» **continuino a proteggere** le sessioni non verificate.
