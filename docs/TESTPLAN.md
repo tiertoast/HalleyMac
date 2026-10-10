@@ -1,5 +1,22 @@
 # Piano di test manuale — Mac mini, MacBook e ambienti multi-ente
 
+## Collaudo 0.5.0 Beta — prima del merge
+
+La build di anteprima è su `feature/0.5-ui`. **Non usare atti reali per il primo test.**
+
+1. Verificare l'icona della cometa in Applicazioni e quella monocromatica nella barra menu, su macOS chiaro/scuro. HalleyMac è un'app `LSUIElement`: non appare normalmente nel Dock.
+2. Aprire **Informazioni su HalleyMac**: versione 0.5.0 Beta, build 11, Andrea Oregioni, @tiertoast e link GitHub.
+3. Aprire **Impostazioni**: scegliere 1 / 7 / 30 giorni / Mai; chiudere e riaprire la finestra e l'app per verificare la persistenza.
+4. Aprire la cartella documenti temporanei e verificare che le copie della 0.4.6 siano presenti.
+5. Con un testo di prova autorizzato, verificare `halley://`, apertura Word, salvataggio, chiusura, invio automatico e contenuto salvato nel gestionale.
+6. Verificare il comportamento con Word aperto: **Pulisci documenti già inviati** deve chiedere di chiudere Word.
+7. Chiudere Word; dopo un upload HTTP OK, verificare che la pulizia manuale chieda conferma e rimuova soltanto la sessione inviata, non le copie legacy.
+8. Simulare un errore di invio con documento fittizio: l'RTF deve restare disponibile e non eliminabile.
+9. Verificare l'avviso **Esci da HalleyMac** mentre un documento è ancora in modifica.
+10. Ripetere il percorso base su due ambienti Halley distinti, uno alla volta.
+
+La pulizia automatica usa 7 giorni per impostazione predefinita. I test offline verificano la soglia temporale e l'integrità SHA-256; non è necessario attendere sette giorni per il test iniziale. Non allegare RTF, credenziali o log di rete alle Issues.
+
 **Italiano** · [English](TESTPLAN.en.md)
 
 **Utilizzare esclusivamente atti fittizi o di prova con un account autorizzato dall'ente.** Non allegare documenti o catture di rete alle Issues.
