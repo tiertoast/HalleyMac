@@ -1,5 +1,15 @@
 # Beta manual test plan — Mac mini, MacBook and multi-tenant environments
 
+
+### Requested UI revisions in the preview
+
+- Verify the Finder/About app icon matches the **approved blue/purple comet artwork**, now sourced from `Assets/AppIconApproved.webp.b64` (with SHA-256 verification), not the previously procedurally drawn substitute.
+- Check the high-resolution monochrome menu bar symbol on Retina and in light/dark appearance.
+- Open About: explicit **white** background, readable typography, unchanged credits.
+- With Word closed and no pending Halley operation, go to Preferences → «Elimina tutto…»: two warnings, exact text `ELIMINA`; the whole document directory is **moved to Trash** and recreated.
+- Confirm Delete All is blocked while Word is running or Halley has pending work. Canceling must leave files untouched.
+- Automatic cleanup and “Clean acknowledged documents” must **still preserve** unverified sessions.
+
 ## HalleyMac 0.5.0 Beta — manual verification before merge
 
 The preview is on `feature/0.5-ui`. **Use authorized dummy documents only.**
