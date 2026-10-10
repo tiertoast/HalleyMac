@@ -582,7 +582,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                     // Se il salvataggio del registro fallisce, la sessione
                     // rimane pending e NON verra cancellata automaticamente.
                     do {
-                        try HalleyDocumentStore.shared.markAcknowledged(documentURL: pending.documentURL)
+                        try HalleyDocumentStore.shared.markAcknowledged(documentURL: pending.documentURL, uploadedContents: bytes)
                     } catch {
                         self.log("cache.state_save_failed")
                     }
