@@ -148,6 +148,14 @@ final class HalleyPreferencesWindow: NSObject {
     }
 
     @objc private func cleanAcknowledgedDocuments() {
+        if !NSRunningApplication.runningApplications(withBundleIdentifier: "com.microsoft.Word").isEmpty {
+            let alert = NSAlert()
+            alert.messageText = "Chiudi Word prima della pulizia"
+            alert.informativeText = "Per evitare di cancellare un documento locale aperto, la pulizia è disponibile soltanto quando Word non è in esecuzione."
+            alert.alertStyle = .informational
+            alert.runModal()
+            return
+        }
         let stats = HalleyDocumentStore.shared.statistics()
         guard stats.acknowledged > 0 else {
             let info = NSAlert()
