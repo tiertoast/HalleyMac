@@ -3,9 +3,9 @@
 
 ### Requested UI revisions in the preview
 
-- Verify the Finder/About app icon matches the **approved blue/purple comet artwork**, now sourced from `Assets/AppIconApproved.webp.b64` (with SHA-256 verification), not the previously procedurally drawn substitute.
-- Check the high-resolution monochrome menu bar symbol on Retina and in light/dark appearance.
-- Open About: explicit **white** background, readable typography, unchanged credits.
+- Verify the Finder/About app icon matches the **approved blue/purple comet artwork**, now sourced from `Assets/AppIconApproved_1024.webp` (high-quality 1024px master with SHA-256 verification), not the previously procedurally drawn substitute.
+- Check that the Retina menu bar symbol matches the supplied reference (round head, two curved tails) and adapts to light/dark appearances.
+- Open About: explicit **white** background, readable typography, unchanged credits. Open the top-bar menu and Preferences: light appearance, aligned and readable text.
 - With Word closed and no pending Halley operation, go to Preferences → «Elimina tutto…»: two warnings, exact text `ELIMINA`; the whole document directory is **moved to Trash** and recreated.
 - Confirm Delete All is blocked while Word is running or Halley has pending work. Canceling must leave files untouched.
 - Automatic cleanup and “Clean acknowledged documents” must **still preserve** unverified sessions.
