@@ -2,7 +2,7 @@ import AppKit
 import Carbon
 import Foundation
 
-// HalleyMac 0.4.6 Beta — apertura Word senza finestra di conferma.
+// HalleyMac 0.5.0 Beta — UI native, protocollo invariato.
 // Mantiene l'upload automatico anche con documento invariato.
 // Non chiude Word. AppleScript legge soltanto i percorsi dei documenti aperti.
 // Se il controllo non è disponibile, resta possibile l'invio manuale.
@@ -10,6 +10,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     private var statusItem: NSStatusItem?
     private var uploadMenuItem: NSMenuItem?
     private var showFolderMenuItem: NSMenuItem?
+    private var statusMenuItem: NSMenuItem?
     private var autoUploadMenuItem: NSMenuItem?
     private var autoUploadEnabled = true
     private var monitorTimer: Timer?
@@ -26,7 +27,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         let folder = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Logs/HalleyMac", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        return folder.appendingPathComponent("halley-0.4.6.log")
+        return folder.appendingPathComponent("halley-0.5.0.log")
     }()
 
     private lazy var session: URLSession = {
@@ -50,11 +51,25 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        item.button?.title = "Halley"
+        if let iconPath = Bundle.main.path(forResource: "MenuBarTemplate", ofType: "png"),
+           let icon = NSImage(contentsOfFile: iconPath) {
+            icon.isTemplate = true
+            icon.size = NSSize(width: 18, height: 18)
+            item.button?.image = icon
+            item.button?.imagePosition = .imageOnly
+            item.button?.toolTip = "HalleyMac"
+        } else {
+            item.button?.title = "Halley"
+        }
         let menu = NSMenu()
-        let heading = NSMenuItem(title: "HalleyMac 0.4.6 Beta — upload automatico", action: nil, keyEquivalent: "")
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
+        let heading = NSMenuItem(title: "HalleyMac \(version) Beta", action: nil, keyEquivalent: "")
         heading.isEnabled = false
         menu.addItem(heading)
+        let state = NSMenuItem(title: "Stato: Pronto", action: nil, keyEquivalent: "")
+        state.isEnabled = false
+        menu.addItem(state)
+        statusMenuItem = state
         menu.addItem(NSMenuItem.separator())
         let autoItem = NSMenuItem(title: "Invio automatico alla chiusura di Word", action: #selector(toggleAutoUpload), keyEquivalent: "")
         autoItem.target = self
@@ -71,11 +86,18 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         reveal.isEnabled = false
         menu.addItem(reveal)
         showFolderMenuItem = reveal
+        let documents = NSMenuItem(title: "Apri cartella documenti temporanei", action: #selector(showAllDocuments), keyEquivalent: "")
+        documents.target = self
+        menu.addItem(documents)
         menu.addItem(NSMenuItem.separator())
+        let about = NSMenuItem(title: "Informazioni su HalleyMac…", action: #selector(showAboutWindow), keyEquivalent: "")
+        about.target = self
+        menu.addItem(about)
         let logItem = NSMenuItem(title: "Mostra registro diagnostico", action: #selector(showLog), keyEquivalent: "l")
         logItem.target = self
         menu.addItem(logItem)
-        let quit = NSMenuItem(title: "Esci", action: #selector(quitApp), keyEquivalent: "q")
+        menu.addItem(NSMenuItem.separator())
+        let quit = NSMenuItem(title: "Esci da HalleyMac", action: #selector(quitApp), keyEquivalent: "q")
         quit.target = self
         menu.addItem(quit)
         item.menu = menu
@@ -84,8 +106,34 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     }
 
     @objc private func quitApp() {
+        if working || pendingUpload != nil {
+            let confirm = NSAlert()
+            confirm.messageText = "È in corso un'operazione Halley"
+            confirm.informativeText = "Il documento potrebbe non essere stato registrato. La copia locale rimarrà disponibile nella cartella dei documenti temporanei."
+            confirm.alertStyle = .warning
+            confirm.addButton(withTitle: "Rimani in HalleyMac")
+            confirm.addButton(withTitle: "Esci comunque")
+            NSApp.activate(ignoringOtherApps: true)
+            guard confirm.runModal() == .alertSecondButtonReturn else { return }
+        }
         stopWordMonitor()
         NSApp.terminate(nil)
+    }
+    private func updateStatus(_ label: String) {
+        statusMenuItem?.title = "Stato: \(label)"
+    }
+    @objc private func showAboutWindow() {
+        HalleyAboutWindow.shared.show()
+    }
+    @objc private func showAllDocuments() {
+        let root = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Application Support/HalleyMac/Documenti", isDirectory: true)
+        do {
+            try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+            NSWorkspace.shared.open(root)
+        } catch {
+            alert("Impossibile aprire la cartella dei documenti temporanei: \(error.localizedDescription)")
+        }
     }
 
     @objc private func toggleAutoUpload() {
@@ -118,6 +166,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         do {
             let command = try HalleyInvocation.parse(rawURL)
             working = true
+            updateStatus("Apertura documento…")
             log("operation.begin")
             download(command.instructionsURL, limit: 32 * 1024) { result in
                 switch result {
@@ -268,9 +317,11 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                 DispatchQueue.main.async {
                     if let error = error {
                         self.log("word.open_failed")
+                        self.updateStatus("Attenzione richiesta")
                         self.alert("Word non è riuscito ad aprire l'RTF: \(error.localizedDescription)")
                     } else {
                         self.pendingUpload = (instruction: instruction, documentURL: rtf)
+                        self.updateStatus("Documento in modifica")
                         self.downloadedOriginal = data
                         self.uploadAttempted = false
                         self.uploadMenuItem?.isEnabled = true
@@ -490,6 +541,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             uploadAttempted = true
             uploadMenuItem?.isEnabled = false
             log("upload.sent")
+        updateStatus("Invio in corso")
             session.dataTask(with: request) { data, response, error in
                 DispatchQueue.main.async {
                     if let error = error {
@@ -506,6 +558,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                         return
                     }
                     self.log("upload.ok")
+                    self.updateStatus("Ultimo invio riuscito")
                     self.pendingUpload = nil
                     self.downloadedOriginal = nil
                     self.working = false
@@ -516,12 +569,14 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             }.resume()
         } catch {
             log("upload.local_invalid")
+            updateStatus("Attenzione richiesta")
             alert("Il file locale non è pronto o non è un RTF valido: \(error.localizedDescription). Nessun documento è stato inviato. Verifica la copia locale prima di un nuovo tentativo.")
         }
     }
 
     private func uploadFailed(_ details: String) {
         log("upload.uncertain")
+        updateStatus("Attenzione richiesta")
         alert("L'invio NON è confermato. \(details) La copia locale è conservata. Non ripetere la richiesta senza prima verificare lo stato dell'atto nel gestionale.")
     }
 
@@ -532,6 +587,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     private func fail(_ message: String, event: String) {
         working = false
         log(event)
+        updateStatus("Attenzione richiesta")
         alert(message)
     }
 
