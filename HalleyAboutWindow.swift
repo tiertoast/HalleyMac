@@ -15,8 +15,8 @@ final class HalleyAboutWindow: NSObject {
             return
         }
 
-        let width: CGFloat = 900
-        let height: CGFloat = 540
+        let width: CGFloat = 700
+        let height: CGFloat = 420
         let created = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: width, height: height),
             styleMask: [.titled, .closable, .fullSizeContentView],
@@ -40,8 +40,8 @@ final class HalleyAboutWindow: NSObject {
         details.translatesAutoresizingMaskIntoConstraints = false
         container.addSubview(details)
 
-        // Pannello grafico: universo più ampio dell'icona, con una cometa
-        // originale e un moto lento. Non cambia in base al tema scelto.
+        // Pannello spaziale statico, con la cometa interamente visibile
+        // e centrata. Indipendente dall'aspetto chiaro/scuro.
         let space = HalleyCometSpaceView(frame: .zero)
         space.translatesAutoresizingMaskIntoConstraints = false
         container.addSubview(space)
@@ -50,7 +50,7 @@ final class HalleyAboutWindow: NSObject {
             details.leadingAnchor.constraint(equalTo: container.leadingAnchor),
             details.topAnchor.constraint(equalTo: container.topAnchor),
             details.bottomAnchor.constraint(equalTo: container.bottomAnchor),
-            details.widthAnchor.constraint(equalToConstant: 440),
+            details.widthAnchor.constraint(equalToConstant: 350),
             space.leadingAnchor.constraint(equalTo: details.trailingAnchor),
             space.trailingAnchor.constraint(equalTo: container.trailingAnchor),
             space.topAnchor.constraint(equalTo: container.topAnchor),
@@ -64,14 +64,14 @@ final class HalleyAboutWindow: NSObject {
         stack.translatesAutoresizingMaskIntoConstraints = false
         details.addSubview(stack)
         NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: details.leadingAnchor, constant: 39),
-            stack.trailingAnchor.constraint(equalTo: details.trailingAnchor, constant: -34),
-            stack.centerYAnchor.constraint(equalTo: details.centerYAnchor, constant: 17)
+            stack.leadingAnchor.constraint(equalTo: details.leadingAnchor, constant: 30),
+            stack.trailingAnchor.constraint(equalTo: details.trailingAnchor, constant: -20),
+            stack.centerYAnchor.constraint(equalTo: details.centerYAnchor, constant: 10)
         ])
 
-        stack.addArrangedSubview(label("HalleyMac", size: 34, weight: .bold))
+        stack.addArrangedSubview(label("HalleyMac", size: 30, weight: .bold))
         let intro = label("Client macOS indipendente\nper ambienti Halley",
-                          size: 16, color: .secondaryLabelColor)
+                          size: 14, color: .secondaryLabelColor)
         intro.maximumNumberOfLines = 2
         stack.addArrangedSubview(intro)
 
@@ -82,7 +82,7 @@ final class HalleyAboutWindow: NSObject {
         stack.setCustomSpacing(16, after: intro)
         stack.addArrangedSubview(metadata)
 
-        stack.setCustomSpacing(39, after: metadata)
+        stack.setCustomSpacing(27, after: metadata)
         stack.addArrangedSubview(label("Sviluppato da Andrea Oregioni",
                                        size: 13, weight: .semibold))
         stack.addArrangedSubview(label("GitHub  ·  @tiertoast",
@@ -101,7 +101,7 @@ final class HalleyAboutWindow: NSObject {
             size: 11, color: .tertiaryLabelColor
         )
         disclaimer.maximumNumberOfLines = 2
-        stack.setCustomSpacing(22, after: button)
+        stack.setCustomSpacing(16, after: button)
         stack.addArrangedSubview(disclaimer)
 
         window = created
@@ -127,11 +127,10 @@ final class HalleyAboutWindow: NSObject {
     }
 }
 
-// Disegno leggero: CoreGraphics prepara lo sfondo, Core Animation sposta
-// lentamente la cometa, SENZA cambiare o ricreare l'immagine autorizzata.
+// Disegno statico leggero: nebula CoreGraphics e cometa approvata.
+// Nessun timer, animazione o lavoro grafico continuativo.
 private final class HalleyCometSpaceView: NSView {
     private let comet = NSImageView(frame: .zero)
-    private var animationActive = false
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -141,18 +140,18 @@ private final class HalleyCometSpaceView: NSView {
         if let filename = Bundle.main.path(forResource: "AppIconPreview", ofType: "png") {
             comet.image = NSImage(contentsOfFile: filename)
         }
-        comet.imageScaling = .scaleAxesIndependently
+        comet.imageScaling = .scaleProportionallyUpOrDown
         comet.wantsLayer = true
         comet.translatesAutoresizingMaskIntoConstraints = false
         addSubview(comet)
 
-        // L'opera originale è più grande del pannello e svanisce ai bordi:
-        // nessuna cornice quadrata visibile, solo cometa dentro la nebulosa.
+        // Cometa di dimensione media e centrata. La maschera sfuma i bordi
+        // dell'icona senza ingrandire/tagliare il soggetto, come nella Build 14.
         NSLayoutConstraint.activate([
-            comet.widthAnchor.constraint(equalTo: widthAnchor, multiplier: 1.42),
-            comet.heightAnchor.constraint(equalTo: widthAnchor, multiplier: 1.42),
-            comet.centerXAnchor.constraint(equalTo: centerXAnchor, constant: 54),
-            comet.centerYAnchor.constraint(equalTo: centerYAnchor, constant: 18)
+            comet.widthAnchor.constraint(equalToConstant: 255),
+            comet.heightAnchor.constraint(equalToConstant: 255),
+            comet.centerXAnchor.constraint(equalTo: centerXAnchor, constant: 10),
+            comet.centerYAnchor.constraint(equalTo: centerYAnchor, constant: 0)
         ])
 
         let fade = CAGradientLayer()
@@ -163,9 +162,9 @@ private final class HalleyCometSpaceView: NSView {
             NSColor.white.withAlphaComponent(0.76).cgColor,
             NSColor.white.withAlphaComponent(0).cgColor
         ]
-        fade.locations = [0.0, 0.42, 0.65, 1.0]
-        fade.startPoint = CGPoint(x: 0.46, y: 0.55)
-        fade.endPoint = CGPoint(x: 0.98, y: 0.99)
+        fade.locations = [0.0, 0.42, 0.70, 1.0]
+        fade.startPoint = CGPoint(x: 0.50, y: 0.50)
+        fade.endPoint = CGPoint(x: 1.03, y: 0.98)
         comet.layer?.mask = fade
     }
 
@@ -174,19 +173,6 @@ private final class HalleyCometSpaceView: NSView {
     override func layout() {
         super.layout()
         comet.layer?.mask?.frame = comet.bounds
-        if !animationActive, window != nil {
-            animationActive = true
-            if !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
-                let hover = CABasicAnimation(keyPath: "transform.translation.y")
-                hover.fromValue = -8
-                hover.toValue = 8
-                hover.duration = 9
-                hover.autoreverses = true
-                hover.repeatCount = .infinity
-                hover.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-                comet.layer?.add(hover, forKey: "slowCometDrift")
-            }
-        }
     }
 
     override func draw(_ dirtyRect: NSRect) {
