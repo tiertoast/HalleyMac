@@ -6,7 +6,8 @@
 
 - Identità grafica cometaria originale e simbolo monocromatico per la barra dei menu.
 - Menu macOS con stato di modifica/invio, accesso ai documenti, diagnostica e avviso all'uscita.
-- Finestra Informazioni con versione, build, collegamento GitHub e crediti.
+- Finestra Informazioni in due pannelli, cometa originale immersa in una nebulosa blu-viola e lieve animazione disattivabile con «Riduci movimento».
+- Distribuzione sperimentale via DMG personalizzato con scena spaziale Retina, applicazione e collegamento Applicazioni, oltre allo ZIP.
 - Aspetto Automatico / Chiaro / Scuro persistente: menu, Informazioni e Impostazioni coerenti con macOS.
 - Impostazioni di conservazione 1/7/30 giorni o mai, pulizia manuale con conferma.
 - Registro persistente delle sessioni e confronto SHA-256 con i file inviati.
