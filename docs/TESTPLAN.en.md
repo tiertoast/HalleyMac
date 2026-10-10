@@ -2,10 +2,10 @@
 
 ### 0.5.0 visual QA — two-panel About and drag-to-Applications DMG
 
-- **About:** information on the left, original comet within a blue/purple nebula and faint stars on the right; 900 × 540 pt window, no visible square icon frame.
-- **Animation:** the comet floats subtly. Enable macOS Accessibility → Display → Reduce Motion, reopen the About panel and verify animation is skipped.
+- **About:** information on the left, original comet within a blue/purple nebula and faint stars on the right; 700 × 420 pt window, no visible square icon frame.
+- **Static graphic:** verify the comet is stationary, centered and fully visible at a medium size; no motion or looping animation.
 - **Appearance:** Automatic/Light/Dark changes the information panel only; the nebula is always visible and credits remain legible. Version/build come from Info.plist.
-- **DMG:** download the «HalleyMac-0.5.0-beta-installer-arm64» Actions artifact, unpack GitHub's ZIP, open the DMG in Finder. Verify the blue/purple cosmic background, app and Applications icons at either end, the arrow and Italian drag instruction.
+- **DMG:** download the «HalleyMac-0.5.0-beta-installer-arm64» Actions artifact, unpack GitHub's ZIP, open the DMG in Finder. Verify a compact ~600 × 400 pt window with blue/purple cosmic background, HalleyMac title, app and Applications icons, a rounded arrow and no bottom caption.
 - Drag to Applications, unmount the image and test the registered `halley://` protocol using an authorized dummy document. The app is **ad-hoc signed, not notarized**; Gatekeeper may require explicit approval in Privacy & Security. Never disable Gatekeeper globally.
 - CI checks successful compilation and mount integrity, **not** the visual layout shown by Finder on the destination Mac.
 
