@@ -31,23 +31,33 @@ python3 -m venv "$TMP_DIR/venv"
 "$TMP_DIR/venv/bin/python" scripts/render_dmg_background.py "$BG"
 test -s "$BG"
 
-"$TMP_DIR/venv/bin/dmgbuild" \
+echo "[DMG] Preparazione immagine con dmgbuild..."
+"$TMP_DIR/venv/bin/dmgbuild" -v \
   -s scripts/dmg_settings.py \
   -D "app=$APP" \
   -D "background=$BG" \
   "HalleyMac 0.5 Beta" "$DMG"
 
+echo "[DMG] Verifico il file creato..."
 test -s "$DMG"
 hdiutil imageinfo "$DMG" >/dev/null
+echo "[DMG] Immagine valida; verifico il montaggio..."
 
 # Verifica integrità contenuti: app, Applications e layout Finder.
 mkdir -p "$VERIFY_MOUNT"
-hdiutil attach "$DMG" -readonly -nobrowse -mountpoint "$VERIFY_MOUNT" -quiet
+hdiutil attach "$DMG" -readonly -nobrowse -mountpoint "$VERIFY_MOUNT"
 MOUNTED=1
+echo "[DMG] Contenuto volume:"
+/bin/ls -la "$VERIFY_MOUNT"
+echo "[DMG] Eseguibile..."
 test -x "$VERIFY_MOUNT/HalleyMac.app/Contents/MacOS/HalleyMac"
+echo "[DMG] Collegamento Applicazioni..."
 test -L "$VERIFY_MOUNT/Applications"
 test "$(readlink "$VERIFY_MOUNT/Applications")" = "/Applications"
+echo "[DMG] Configurazione Finder..."
 test -s "$VERIFY_MOUNT/.DS_Store"
+echo "[DMG] Risorse sfondo..."
+/bin/ls -lad "$VERIFY_MOUNT"/.background* || true
 test -d "$VERIFY_MOUNT/.background"
 hdiutil detach "$VERIFY_MOUNT" -quiet
 MOUNTED=0
