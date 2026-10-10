@@ -3,7 +3,8 @@
 ## [0.5.0-beta] — Development preview (not released)
 
 - Original blue/purple comet icon and monochrome menu bar symbol.
-- Native operation statuses, About window, diagnostics and warning before quitting with pending work.
+- Redesigned two-panel About with approved comet artwork, expanded blue/purple space backdrop, subtle animation and Reduce Motion support.
+- Styled drag-to-Applications DMG (Retina cosmic Finder background) alongside the ZIP distribution.
 - Persistent Automatic / Light / Dark appearance preference for menus, About and Preferences.
 - Retention settings (1/7/30 days or never) and confirmed-only manual cleanup.
 - Persistent session metadata and SHA-256 comparison against the uploaded document.
