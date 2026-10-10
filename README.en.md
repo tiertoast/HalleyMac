@@ -4,6 +4,8 @@
 
 > **Current baseline: 0.4.6 Beta.** The application was successfully tested with authorized draft documents in two different Halley environments. This is an independent project and is not an official Halley product. It is not ready for general distribution.
 
+> **Development preview: 0.5.0 Beta** is available in [feature/0.5-ui](https://github.com/tiertoast/HalleyMac/pull/8). Version 0.4.6 is still the last release validated with Word and Halley. The preview adds comet branding, native menus, About, Preferences, and protected local-document cleanup. Manual 0.5 testing is still pending.
+
 ## What it does
 
 - Receives the `halley://` custom URL used by the Halley web application.
@@ -40,7 +42,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer bash ./build.sh
 ## Development tests (offline)
 
 ```bash
-swiftc HalleyCore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests
+swiftc HalleyCore.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests
 /tmp/halley-core-tests
 ```
 
