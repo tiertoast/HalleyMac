@@ -1,3 +1,14 @@
+# Changelog
+
+## [0.5.0-beta] — Development preview (not released)
+
+- Original blue/purple comet icon and monochrome menu bar symbol.
+- Native operation statuses, About window, diagnostics and warning before quitting with pending work.
+- Retention settings (1/7/30 days or never) and confirmed-only manual cleanup.
+- Persistent session metadata and SHA-256 comparison against the uploaded document.
+- Preserve unknown, pending, uncertain, legacy and post-upload modified copies.
+- Automated build and offline tests; manual Word/Halley regression testing still required.
+
 ## [0.4.6-beta] — 2026-10-09
 
 - Support direct `*.halleyas.com` tenants without maintaining a municipality list.
@@ -5,8 +16,6 @@
 - Microsoft Word AppleScript compilation no longer requires Word on CI runners.
 - Verified manual edit/save/close/upload on two distinct authorized tenants using one Mac and browser sequentially.
 - The independent client remains unofficial and in Beta; parallel document operations still need testing.
-
-# Changelog
 
 ## [0.4.5-beta] — 2026-10-09
 
