@@ -137,7 +137,7 @@ private final class HalleyCometSpaceView: NSView {
         wantsLayer = true
         layer?.masksToBounds = true
 
-        if let filename = Bundle.main.path(forResource: "AppIconPreview", ofType: "png") {
+        if let filename = Bundle.main.path(forResource: "CometAbout", ofType: "png") {
             comet.image = NSImage(contentsOfFile: filename)
         }
         comet.imageScaling = .scaleProportionallyUpOrDown
