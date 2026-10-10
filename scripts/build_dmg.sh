@@ -41,7 +41,7 @@ echo "[DMG] Preparazione immagine con dmgbuild..."
   -s scripts/dmg_settings.py \
   -D "app=$APP" \
   -D "background=$BG" \
-  "HalleyMac 0.5 Beta" "$DMG"
+  "HalleyMac" "$DMG"
 
 echo "[DMG] Verifico il file creato..."
 test -s "$DMG"
