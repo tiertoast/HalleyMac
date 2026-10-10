@@ -1,0 +1,52 @@
+name: Verifica HalleyMac 0.5 Beta
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/0.5-ui]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Test e build macOS Apple Silicon
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Test del protocollo (offline)
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcrun swiftc HalleyCore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests
+          /tmp/halley-core-tests
+      - name: Compila HalleyMac
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash ./build.sh
+          test -x dist/HalleyMac.app/Contents/MacOS/HalleyMac
+          test -s dist/HalleyMac.app/Contents/Resources/AppIcon.icns
+          test -s dist/HalleyMac.app/Contents/Resources/MenuBarTemplate.png
+          test -s dist/HalleyMac.app/Contents/Resources/WordStatus.scpt
+          plutil -lint dist/HalleyMac.app/Contents/Info.plist
+          codesign --verify --deep dist/HalleyMac.app
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString'             dist/HalleyMac.app/Contents/Info.plist
+      - name: Crea archivio della build di prova
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          ditto -c -k --sequesterRsrc --keepParent dist/HalleyMac.app             artifacts/HalleyMac-0.5.0-beta-preview-arm64.zip
+          (cd artifacts && shasum -a 256 *.zip > SHA256SUMS.txt)
+      - name: Carica build di prova
+        uses: actions/upload-artifact@v6
+        with:
+          name: HalleyMac-0.5.0-beta-preview-arm64
+          path: artifacts/
+          retention-days: 14
+          if-no-files-found: error
