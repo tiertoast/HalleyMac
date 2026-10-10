@@ -31,7 +31,7 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
       - name: Checkout selected tag
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: ${{ inputs.version }}
           persist-credentials: false
@@ -73,7 +73,7 @@ jobs:
           (cd artifacts && shasum -a 256 *.zip > SHA256SUMS.txt)
 
       - name: Upload downloadable build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: HalleyMac-${{ inputs.version }}-macOS-arm64
           path: artifacts/
