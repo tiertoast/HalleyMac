@@ -126,7 +126,7 @@ enum HalleyIconFactory {
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = graphics
         graphics.imageInterpolation = .high
-        approved.draw(in: NSRect(x: 0, y: 0, width: side, height: side),
+        approved.draw(in: NSRect(x: 0, y: 0, width: CGFloat(side), height: CGFloat(side)),
                       from: NSRect(origin: .zero, size: approved.size),
                       operation: .copy, fraction: 1)
         NSGraphicsContext.restoreGraphicsState()
