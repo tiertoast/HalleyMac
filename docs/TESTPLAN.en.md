@@ -1,5 +1,11 @@
 # Beta manual test plan — Mac mini, MacBook and multi-tenant environments
 
+### Build 16 visual polish check
+
+- DMG (600 × 400 pt): centered geometric “HalleyMac” heading, smooth curved arrow without polygon edges, readable Finder labels against subtle light backgrounds.
+- About (700 × 420 pt): approved comet extracted to transparency, no visible square icon patch on the continuous cosmic background; static artwork, test in Light/Dark modes.
+- Perform an authorized dummy-document Word/Halley smoke test; protocol changes are not intended.
+
 ### 0.5.0 visual QA — two-panel About and drag-to-Applications DMG
 
 - **About:** information on the left, original comet within a blue/purple nebula and faint stars on the right; 700 × 420 pt window, no visible square icon frame.
