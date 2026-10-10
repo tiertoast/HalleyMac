@@ -8,11 +8,11 @@ import Foundation
 @main
 enum HalleyIconFactory {
     private static let expectedSourceSHA256 =
-        "2116f458f06a696487f46b91d65905547318ab103002437ae1282b2d67fe0af6"
+        "763e281d6b1bcb38a838545c60e52062abc33abf3a2f4bfd6fd77999f0946d98"
 
     static func main() throws {
         guard CommandLine.arguments.count == 3 else {
-            throw error("Uso: halley-icons <Resources> <AppIconApproved.webp.b64>")
+            throw error("Uso: halley-icons <Resources> <AppIconApproved_1024.webp>")
         }
         let resources = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
         let approved = try readApprovedImage(at: URL(fileURLWithPath: CommandLine.arguments[2]))
@@ -57,11 +57,9 @@ enum HalleyIconFactory {
     }
 
     private static func readApprovedImage(at source: URL) throws -> NSImage {
-        let encoded = try String(contentsOf: source, encoding: .utf8)
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let data = Data(base64Encoded: encoded) else {
-            throw error("Immagine approvata: base64 non valido")
-        }
+        // Master ad alta risoluzione: mai riespandere la vecchia miniatura
+        // WebP in base64, perché introduceva artefatti visibili nel Finder.
+        let data = try Data(contentsOf: source)
         let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
         guard digest == expectedSourceSHA256 else {
             throw error("Immagine approvata diversa dall'originale: SHA-256 non corrisponde (\(digest))")
@@ -106,30 +104,35 @@ enum HalleyIconFactory {
     }
 
     private static func drawMenu(in c: CGContext) {
+        // Sagome ricavate dalla reference approvata dall'utente:
+        // testa tonda e DUE scie scure distinte, non il vecchio simbolo.
+        // Le coordinate sono vettoriali nel riquadro 100×100.
+        let contours: [[CGPoint]] = [
+            [CGPoint(x: 25.7, y: 34.7), CGPoint(x: 15.8, y: 34.7),
+             CGPoint(x: 9.5, y: 30.2), CGPoint(x: 6.8, y: 24.8),
+             CGPoint(x: 6.8, y: 18.5), CGPoint(x: 12.2, y: 10.4),
+             CGPoint(x: 22.1, y: 8.6), CGPoint(x: 27.5, y: 10.4),
+             CGPoint(x: 32, y: 14.9), CGPoint(x: 33.8, y: 26.6),
+             CGPoint(x: 31.1, y: 31.1)],
+            [CGPoint(x: 94.1, y: 88.7), CGPoint(x: 69.8, y: 78.8),
+             CGPoint(x: 44.6, y: 64.4), CGPoint(x: 30.2, y: 53.6),
+             CGPoint(x: 14.9, y: 37.4), CGPoint(x: 17.6, y: 39.2),
+             CGPoint(x: 26.6, y: 38.3), CGPoint(x: 45.5, y: 56.3),
+             CGPoint(x: 65.3, y: 71.6)],
+            [CGPoint(x: 87.8, y: 70.7), CGPoint(x: 59.9, y: 59.0),
+             CGPoint(x: 35.6, y: 42.8), CGPoint(x: 30.2, y: 37.4),
+             CGPoint(x: 34.7, y: 33.8), CGPoint(x: 37.4, y: 26.6),
+             CGPoint(x: 59.9, y: 51.8)]
+        ]
         c.setFillColor(NSColor.black.cgColor)
-        let upper = CGMutablePath()
-        upper.move(to: CGPoint(x: 20, y: 27))
-        upper.addCurve(to: CGPoint(x: 91, y: 91),
-                       control1: CGPoint(x: 41, y: 59),
-                       control2: CGPoint(x: 71, y: 82))
-        upper.addCurve(to: CGPoint(x: 28, y: 43),
-                       control1: CGPoint(x: 66, y: 77),
-                       control2: CGPoint(x: 44, y: 54))
-        upper.closeSubpath()
-        c.addPath(upper)
-        c.fillPath()
-
-        let lower = CGMutablePath()
-        lower.move(to: CGPoint(x: 24, y: 20))
-        lower.addCurve(to: CGPoint(x: 85, y: 65),
-                       control1: CGPoint(x: 41, y: 40),
-                       control2: CGPoint(x: 63, y: 57))
-        lower.addCurve(to: CGPoint(x: 35, y: 20),
-                       control1: CGPoint(x: 61, y: 45),
-                       control2: CGPoint(x: 43, y: 25))
-        lower.closeSubpath()
-        c.addPath(lower)
-        c.fillPath()
-        c.fillEllipse(in: CGRect(x: 9, y: 9, width: 31, height: 31))
+        for points in contours {
+            guard let first = points.first else { continue }
+            let shape = CGMutablePath()
+            shape.move(to: first)
+            for p in points.dropFirst() { shape.addLine(to: p) }
+            shape.closeSubpath()
+            c.addPath(shape)
+            c.fillPath()
+        }
     }
 }
