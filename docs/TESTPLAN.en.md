@@ -5,10 +5,18 @@
 
 - Verify the Finder/About app icon matches the **approved blue/purple comet artwork**, now sourced from `Assets/AppIconApproved_1024.webp` (high-quality 1024px master with SHA-256 verification), not the previously procedurally drawn substitute.
 - Check that the Retina menu bar symbol matches the supplied reference (round head, two curved tails) and adapts to light/dark appearances.
-- Open About: explicit **white** background, readable typography, unchanged credits. Open the top-bar menu and Preferences: light appearance, aligned and readable text.
+- Open About, Preferences and the status menu: **white in Light mode**, native dark surfaces in **Dark mode**, matching macOS in **Automatic**.
 - With Word closed and no pending Halley operation, go to Preferences → «Elimina tutto…»: two warnings, exact text `ELIMINA`; the whole document directory is **moved to Trash** and recreated.
 - Confirm Delete All is blocked while Word is running or Halley has pending work. Canceling must leave files untouched.
 - Automatic cleanup and “Clean acknowledged documents” must **still preserve** unverified sessions.
+
+### Appearance verification — Build 13
+1. Check **Preferences → Appearance → Automatic (follow macOS)** is the default.
+2. Switch to Dark with About and Preferences already open: both windows and the status menu should update without a restart.
+3. Force Light while macOS is in Dark mode: all windows should be white and their text readable.
+4. Return to Automatic; change macOS appearance while HalleyMac remains open: menus and windows should track the system.
+5. Restart the app and verify the saved preference, and that the monochrome menu bar symbol still adapts correctly.
+6. Run an authorized Word/Halley smoke test to rule out regressions.
 
 ## HalleyMac 0.5.0 Beta — manual verification before merge
 
