@@ -187,10 +187,13 @@ final class HalleyDocumentStore {
 
             let file = folder.appendingPathComponent(Self.documentFilename)
             guard let fileValues = try? file.resourceValues(forKeys: [
-                .isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey
+                .isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey,
+                .contentModificationDateKey
             ]),
                   fileValues.isRegularFile == true, fileValues.isSymbolicLink != true,
                   let size = fileValues.fileSize, size > 0, size <= 25 * 1024 * 1024,
+                  let modified = fileValues.contentModificationDate,
+                  modified <= confirmedAt.addingTimeInterval(2),
                   let content = try? Data(contentsOf: file),
                   digest(content) == expectedDigest else {
                 // Se la copia è stata modificata dopo l'invio, non eliminarla.
