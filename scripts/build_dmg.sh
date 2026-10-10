@@ -32,7 +32,7 @@ python3 -m venv "$TMP_DIR/venv"
 test -s "$BG"
 
 echo "[DMG] Preparazione immagine con dmgbuild..."
-"$TMP_DIR/venv/bin/dmgbuild" -v \
+"$TMP_DIR/venv/bin/dmgbuild" \
   -s scripts/dmg_settings.py \
   -D "app=$APP" \
   -D "background=$BG" \
