@@ -15,7 +15,7 @@
 The preview is on `feature/0.5-ui`. **Use authorized dummy documents only.**
 
 1. Check the comet Finder icon and transparent monochrome menu bar symbol in light/dark appearance. HalleyMac is an `LSUIElement` agent and normally has no Dock icon.
-2. Open **About HalleyMac**: version 0.5.0 Beta, build 11, Andrea Oregioni, @tiertoast and GitHub link.
+2. Open **About HalleyMac**: version 0.5.0 Beta, build 12, Andrea Oregioni, @tiertoast and GitHub link.
 3. Open **Preferences**: select 1 / 7 / 30 days / Never; confirm persistence after reopening the window and restarting the app.
 4. Open the document directory and verify older 0.4.6 copies have not been deleted.
 5. Using an authorized draft, test `halley://`, Word open/save/close, automatic upload and the resulting contents in Halley.
