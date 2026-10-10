@@ -1,17 +1,17 @@
 # Roadmap
 
-The **0.4.6 Beta** workflow is the frozen functional reference. UI work must not change protocol behavior without dedicated regression tests.
+**[0.5.0 Beta · Build 16](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta)** is the current release on `main`. Future changes should preserve the Halley protocol and pass local automated and manual regression checks.
 
-## 0.5.0 — Identity and native macOS UX (preview)
+## 0.5.0 — Native macOS UI and document safeguards ✅ Released 2026-10-10
 - [x] Original blue/purple comet app icon and monochrome menu bar template.
 - [x] Clear menu with Ready / Editing / Uploading / Needs attention states.
 - [x] Compact static two-panel About (700 × 420 pt), author/version on the left and centered approved comet over a nebula on the right.
-- [x] Compact 600 × 400 pt DMG installer: HiDPI space background, rounded reference arrow, app/Applications aliases; user visual verification pending.
+- [x] Compact 600 × 400 pt DMG installer with HiDPI space background, rounded arrow and Applications alias.
 - [x] Preferences for document retention: 1/7/30 days or never.
 - [x] Persistent session state, safe cleanup restricted to acknowledged files, with SHA-256 verification.
 - [x] Legacy, pending and uncertain copies remain protected; cleanup paused while Word runs.
 - [x] Appearance preference: Automatic / Light / Dark (Automatic by default), menu/windows update without restart.
-- [ ] Complete manual Word / Halley regression tests on macOS.
+- [x] Manually verify the Word/Halley core flow and DMG installation before the release.
 - [ ] Review accessibility / VoiceOver behavior.
 
 
@@ -20,13 +20,13 @@ The **0.4.6 Beta** workflow is the frozen functional reference. UI work must not
 - [ ] Actionable error notifications, without confidential names or document content.
 - [ ] Keep the manual upload option.
 
-## 0.6.0 — Reliability / multi-device tests
-- [ ] Mac mini and MacBook test matrix and supported environments.
+## 0.6.0 — Compatibility and reliability
+- [ ] Document supported macOS, Word and browser combinations.
 - [ ] Handle concurrent/overlapping edit requests safely (currently Beta has one pending upload).
 - [ ] Recover from Word crash, network loss, reboot and uncertain response without duplicate uploads.
-- [ ] Temporary document lifecycle and configurable retention.
-- [ ] Safe configuration for multiple authorized Halley environments; never widen allowlists silently.
-- [ ] CI testing, developer onboarding, package/signing/notarization strategy.
+- [ ] Expand temporary-document lifecycle and recovery tests.
+- [ ] Improve management of multiple authorized Halley environments without relaxing host/path validation.
+- [ ] Improve tests, development docs and packaging; evaluate Developer ID signing and Apple notarization. Local builds remain supported.
 
 ## 0.7.x — Digital signature feasibility (research, separate module)
 - [ ] Observe original Windows signature workflow with authorized dummy documents.
