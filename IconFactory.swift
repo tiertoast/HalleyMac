@@ -121,11 +121,14 @@ enum HalleyIconFactory {
                         control1: CGPoint(x: 665, y: 613),
                         control2: CGPoint(x: 491, y: 382))
         violet.closeSubpath()
+        c.saveGState()
         c.addPath(violet)
+        c.clip()
         c.drawLinearGradient(
             gradient([color(238, 214, 255), color(164, 103, 251), color(118, 61, 232, 0.88)],
                      [0, 0.52, 1]),
             start: CGPoint(x: 300, y: 330), end: CGPoint(x: 765, y: 795), options: [])
+        c.restoreGState()
         // Scia primaria ciano: due forme nette e geometriche.
         let cyan = CGMutablePath()
         cyan.move(to: CGPoint(x: 242, y: 315))
@@ -136,11 +139,14 @@ enum HalleyIconFactory {
                       control1: CGPoint(x: 695, y: 723),
                       control2: CGPoint(x: 509, y: 552))
         cyan.closeSubpath()
+        c.saveGState()
         c.addPath(cyan)
+        c.clip()
         c.drawLinearGradient(
             gradient([color(245, 253, 255), color(145, 231, 255), color(37, 154, 255)],
                      [0, 0.45, 1]),
             start: CGPoint(x: 295, y: 350), end: CGPoint(x: 830, y: 820), options: [])
+        c.restoreGState()
         // Nucleo bianco con alone leggero.
         c.drawRadialGradient(
             gradient([color(182, 231, 255, 0.45), color(194, 178, 255, 0)], [0, 1]),
