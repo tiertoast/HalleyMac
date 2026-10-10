@@ -30,6 +30,9 @@ final class HalleyPreferencesWindow: NSObject {
     private var window: NSWindow?
     private var retentionPopup: NSPopUpButton?
     private var statisticsLabel: NSTextField?
+    // Fornita dal delegate: vieta la pulizia durante una richiesta Halley.
+    var mayRemoveAllDocuments: (() -> Bool)?
+    private var removalInProgress = false
 
     func show() {
         if let existing = window {
@@ -40,7 +43,7 @@ final class HalleyPreferencesWindow: NSObject {
             return
         }
         let width: CGFloat = 475
-        let height: CGFloat = 380
+        let height: CGFloat = 405
         let created = NSWindow(
             contentRect: CGRect(x: 0, y: 0, width: width, height: height),
             styleMask: [.titled, .closable],
@@ -116,13 +119,18 @@ final class HalleyPreferencesWindow: NSObject {
         clean.bezelStyle = .rounded
         actions.addArrangedSubview(clean)
         stack.addArrangedSubview(actions)
+        let removeAll = NSButton(title: "Elimina tutto…", target: self,
+                                 action: #selector(removeAllDocuments))
+        removeAll.bezelStyle = .rounded
+        removeAll.toolTip = "Anche copie pendenti, incerte o create da versioni precedenti"
+        stack.addArrangedSubview(removeAll)
 
-        let note = label("I documenti creati da versioni precedenti, privi di stato verificabile, non saranno rimossi automaticamente.",
+        let note = label("La pulizia automatica protegge le copie non verificate. «Elimina tutto» le sposta nel Cestino solo dopo una doppia conferma.",
                          size: 11, color: .tertiaryLabelColor)
         note.maximumNumberOfLines = 2
         note.lineBreakMode = .byWordWrapping
         note.preferredMaxLayoutWidth = width - 60
-        stack.setCustomSpacing(12, after: actions)
+        stack.setCustomSpacing(9, after: removeAll)
         stack.addArrangedSubview(note)
 
         window = created
@@ -185,6 +193,111 @@ final class HalleyPreferencesWindow: NSObject {
             "Sessioni protette o non idonee: \(result.skipped). " +
             "Errori di eliminazione: \(result.failed)."
         outcome.runModal()
+    }
+
+    @objc private func removeAllDocuments() {
+        guard !removalInProgress else { return }
+        if !NSRunningApplication.runningApplications(withBundleIdentifier: "com.microsoft.Word").isEmpty {
+            let warning = NSAlert()
+            warning.messageText = "Prima chiudi Microsoft Word"
+            warning.informativeText = "Non è possibile rimuovere le copie locali mentre Word è in esecuzione."
+            warning.alertStyle = .warning
+            warning.runModal()
+            return
+        }
+        guard mayRemoveAllDocuments?() == true else {
+            let warning = NSAlert()
+            warning.messageText = "Operazione Halley in corso"
+            warning.informativeText = "Attendi la fine dell'operazione prima di eliminare le copie locali."
+            warning.alertStyle = .warning
+            warning.runModal()
+            return
+        }
+        let root = HalleyDocumentStore.documentsRoot
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: root.path) else {
+            let info = NSAlert()
+            info.messageText = "Nessun documento da eliminare"
+            info.runModal()
+            return
+        }
+        do {
+            // Controlla che la cartella principale non sia un collegamento simbolico.
+            let attrs = try root.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+            guard attrs.isDirectory == true, attrs.isSymbolicLink != true else {
+                throw NSError(domain: "HalleyMac", code: 3,
+                              userInfo: [NSLocalizedDescriptionKey: "La cartella documenti non è una directory valida."])
+            }
+        } catch {
+            let warning = NSAlert()
+            warning.messageText = "La cartella non può essere rimossa"
+            warning.informativeText = error.localizedDescription
+            warning.runModal()
+            return
+        }
+
+        let first = NSAlert()
+        first.messageText = "Eliminare TUTTE le copie locali?"
+        first.informativeText =
+            "Questa operazione include anche i documenti non inviati, con esito incerto, " +
+            "e quelli delle versioni precedenti di HalleyMac. Potresti perdere modifiche " +
+            "non registrate su Halley. La cartella sarà spostata nel Cestino del Mac."
+        first.alertStyle = .warning
+        first.addButton(withTitle: "Continua…")
+        first.addButton(withTitle: "Annulla")
+        NSApp.activate(ignoringOtherApps: true)
+        guard first.runModal() == .alertFirstButtonReturn else { return }
+
+        let second = NSAlert()
+        second.messageText = "Conferma definitiva"
+        second.informativeText = "Per confermare, digita ELIMINA. Controlla prima che i documenti importanti siano salvati nel gestionale."
+        second.alertStyle = .warning
+        let textField = NSTextField(frame: NSRect(x: 0, y: 0, width: 280, height: 26))
+        textField.placeholderString = "Scrivi ELIMINA"
+        second.accessoryView = textField
+        second.addButton(withTitle: "Sposta tutto nel Cestino")
+        second.addButton(withTitle: "Annulla")
+        guard second.runModal() == .alertFirstButtonReturn,
+              textField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines) == "ELIMINA" else {
+            return
+        }
+        // Ricontrolla dopo i dialoghi, nel caso sia stata avviata un'operazione nel frattempo.
+        guard mayRemoveAllDocuments?() == true,
+              NSRunningApplication.runningApplications(withBundleIdentifier: "com.microsoft.Word").isEmpty else {
+            let warning = NSAlert()
+            warning.messageText = "Pulizia interrotta"
+            warning.informativeText = "Nel frattempo è iniziata un'operazione: i documenti sono rimasti intatti."
+            warning.runModal()
+            return
+        }
+        removalInProgress = true
+        NSWorkspace.shared.recycle([root]) { [weak self] _, error in
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                self.removalInProgress = false
+                if let error = error {
+                    let failure = NSAlert()
+                    failure.messageText = "Impossibile spostare i documenti nel Cestino"
+                    failure.informativeText = error.localizedDescription
+                    failure.runModal()
+                } else {
+                    do {
+                        try fm.createDirectory(at: root, withIntermediateDirectories: true)
+                        try fm.setAttributes([.posixPermissions: 0o700], ofItemAtPath: root.path)
+                        self.refreshStatistics()
+                        let success = NSAlert()
+                        success.messageText = "Copie locali spostate nel Cestino"
+                        success.informativeText = "I file possono essere recuperati dal Cestino finché non viene svuotato."
+                        success.runModal()
+                    } catch {
+                        let failure = NSAlert()
+                        failure.messageText = "Cartella documenti da ricreare"
+                        failure.informativeText = error.localizedDescription
+                        failure.runModal()
+                    }
+                }
+            }
+        }
     }
 
     @objc private func openDocuments() {
