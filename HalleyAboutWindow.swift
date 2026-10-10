@@ -29,10 +29,12 @@ final class HalleyAboutWindow: NSObject {
         created.minSize = NSSize(width: width, height: height)
         created.maxSize = created.minSize
 
-        let background = NSVisualEffectView(frame: NSRect(x: 0, y: 0, width: width, height: height))
-        background.material = .underWindowBackground
-        background.blendingMode = .behindWindow
-        background.state = .active
+        // Finestra Informazioni sempre chiara, con sfondo bianco uniforme.
+        // L'aspetto delle altre finestre continua a seguire le impostazioni macOS.
+        created.appearance = NSAppearance(named: .aqua)
+        let background = NSView(frame: NSRect(x: 0, y: 0, width: width, height: height))
+        background.wantsLayer = true
+        background.layer?.backgroundColor = NSColor.white.cgColor
         created.contentView = background
 
         let stack = NSStackView()
