@@ -9,6 +9,7 @@ The **0.4.6 Beta** workflow is the frozen functional reference. UI work must not
 - [x] Preferences for document retention: 1/7/30 days or never.
 - [x] Persistent session state, safe cleanup restricted to acknowledged files, with SHA-256 verification.
 - [x] Legacy, pending and uncertain copies remain protected; cleanup paused while Word runs.
+- [x] Appearance preference: Automatic / Light / Dark (Automatic by default), menu/windows update without restart.
 - [ ] Complete manual Word / Halley regression tests on macOS.
 - [ ] Review accessibility / VoiceOver behavior.
 
