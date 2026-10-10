@@ -57,8 +57,8 @@ test "$(readlink "$VERIFY_MOUNT/Applications")" = "/Applications"
 echo "[DMG] Configurazione Finder..."
 test -s "$VERIFY_MOUNT/.DS_Store"
 echo "[DMG] Risorse sfondo..."
-/bin/ls -lad "$VERIFY_MOUNT"/.background* || true
-test -d "$VERIFY_MOUNT/.background"
+/bin/ls -l "$VERIFY_MOUNT/.background.png"
+test -s "$VERIFY_MOUNT/.background.png"
 hdiutil detach "$VERIFY_MOUNT" -quiet
 MOUNTED=0
 
