@@ -1,27 +1,57 @@
-# Build HalleyMac using GitHub Actions
-
-## HalleyMac 0.5.0 Beta — DMG preview
-
-The development workflow [Verify HalleyMac 0.5 Beta](../.github/workflows/verify-0.5.yml) runs on Apple Silicon macOS and publishes **two artifacts**: `HalleyMac-0.5.0-beta-preview-arm64` (ZIP) and `HalleyMac-0.5.0-beta-installer-arm64` (styled DMG). Open the latest successful workflow run, download the **DMG artifact**, extract the GitHub artifact ZIP, then double-click the `.dmg` file. Drag HalleyMac to the **Applications** alias inside the Finder window.
-
-The DMG uses a Retina space-themed background and is generated through `dmgbuild` and `hdiutil`. CI mounts the output to check the app, Applications symlink, background resources and Finder metadata, but the actual Finder presentation still needs visual verification on a Mac. The app is ad-hoc signed and not Apple-notarized. Do not disable Gatekeeper globally.
+# Building and distributing HalleyMac
 
 [Italiano](BUILD_WITH_GITHUB_ACTIONS.md) · **English**
 
-You do **not** need Xcode on the destination Mac when you download a GitHub Actions build.
+## Published release
 
-1. Open **Actions → Build HalleyMac macOS** in the private repository.
-2. Select **Run workflow**, keep branch **main**, and set `version` to `v0.4.6-beta`.
-3. Start the workflow and wait for a successful run.
-4. Open the completed run and download `HalleyMac-v0.4.6-beta-macOS-arm64` under **Artifacts**.
-5. Extract the GitHub artifact archive, then extract `HalleyMac-v0.4.6-beta-macOS-arm64.zip`.
-6. Quit any running HalleyMac instances and copy `HalleyMac.app` to `/Applications`.
-7. Launch it from Applications and allow Microsoft Word automation if macOS asks.
+**HalleyMac 0.5.0 Beta · Build 16** is available from the [official GitHub Release](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta).
 
-The workflow compiles on an Apple Silicon macOS runner. The app is ad-hoc signed and **not** notarized by Apple. Gatekeeper may require an explicit approval in **System Settings → Privacy & Security**. Do not disable system-wide security protections.
+The destination Mac needs **neither Xcode nor GitHub Actions** to install it: download [`HalleyMac-0.5.0-beta-arm64.dmg`](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.0-beta/HalleyMac-0.5.0-beta-arm64.dmg), open it and drag the app to Applications. The repository is private, so an authorized GitHub account is required for download.
 
-The selected tag determines the source code used for the build; the workflow itself is stored on `main`. Keep a tag for each verified stable version.
+The app is **ad-hoc signed, not Apple-notarized**. macOS may ask for first-run approval in **System Settings → Privacy & Security**. Do not disable Gatekeeper system-wide.
 
-Do not add administrative documents, credentials, or network captures to the repository. The workflow publishes the built app and its SHA-256 checksum only. Artifacts expire after 30 days.
+## Recommended: local build
 
-**Note:** CI compilation does not test the actual Microsoft Word and Halley integration. Run the manual checks in [TESTPLAN.en.md](TESTPLAN.en.md) before relying on an update.
+With **Xcode** and an appropriate Swift toolchain:
+
+```bash
+bash ./build.sh
+# dist/HalleyMac.app
+```
+
+To compile and install the app to `/Applications` after quitting any running instance:
+
+```bash
+bash ./install.sh
+```
+
+To build and verify the custom Finder DMG:
+
+```bash
+bash ./scripts/build_dmg.sh artifacts
+# artifacts/HalleyMac-0.5.0-beta-arm64.dmg
+```
+
+The DMG script requires **Python 3.9 or later**, sets up a temporary virtual environment, and installs its dependencies from PyPI. It selects `dmgbuild 1.6.5` on Python 3.9 and `dmgbuild 1.6.7` on Python 3.10+. Packaging uses `tiffutil`, `dmgbuild`, and `hdiutil`, then mounts and validates the resulting volume.
+
+Offline tests:
+
+```bash
+xcrun swiftc HalleyCore.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests
+/tmp/halley-core-tests
+```
+
+## GitHub Actions: manual runs only
+
+**Pushes and pull requests do not trigger automatic macOS builds.** This avoids consuming macOS runner minutes on every repository change.
+
+If your GitHub Actions budget permits, two **manual-only** workflows are available:
+
+- **Verify HalleyMac 0.5 Beta**: tests, app compilation, ZIP and DMG. Start through **Actions → Verifica HalleyMac 0.5 Beta → Run workflow**.
+- **Build HalleyMac macOS**: produces a ZIP from a chosen tag. Start via **Actions → Build HalleyMac macOS → Run workflow**, specifying a tag such as `v0.5.0-beta`.
+
+Temporary Actions artifacts can expire. Distribute a verified release through **GitHub Releases** instead: attach the locally produced DMG without running a cloud build.
+
+**Compilation alone does not test the real Word/Halley round trip.** Follow the [regression checklist](TESTPLAN.en.md) before publishing updates.
+
+Do not commit or upload administrative documents, credentials, sensitive network logs, or proprietary third-party software to the repository or artifacts.
