@@ -5,7 +5,8 @@ The **0.4.6 Beta** workflow is the frozen functional reference. UI work must not
 ## 0.5.0 — Identity and native macOS UX (preview)
 - [x] Original blue/purple comet app icon and monochrome menu bar template.
 - [x] Clear menu with Ready / Editing / Uploading / Needs attention states.
-- [x] About window with version, build, GitHub and author credits.
+- [x] Two-panel About view with author/version on the left and approved comet floating over a nebula on the right; respects Reduce Motion.
+- [x] Styled DMG installer: Retina space background, drag-to-Applications alias, Finder icon layout; user visual verification pending.
 - [x] Preferences for document retention: 1/7/30 days or never.
 - [x] Persistent session state, safe cleanup restricted to acknowledged files, with SHA-256 verification.
 - [x] Legacy, pending and uncertain copies remain protected; cleanup paused while Word runs.
