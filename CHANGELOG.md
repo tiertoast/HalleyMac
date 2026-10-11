@@ -6,6 +6,7 @@
 - Messaggio neutro, senza nomi file, URL, numeri o altre informazioni amministrative. In caso di invio incerto rimangono gli avvisi precedenti e il recupero manuale.
 - Installer DMG: ripristinata l'icona standard del volume montato, lasciando invariati icona dell'app e sfondo Finder.
 - Manutenzione: separazione del servizio notifiche e del registro diagnostico da `main.swift`; correzione della registrazione dei codici AppleScript numerici, mantenendo il filtro dei dati sensibili.
+- Revisione conservativa dei sorgenti: rimossi commenti storici relativi alle build precedenti e chiarite le responsabilità dei componenti; riutilizzato il percorso documenti delle preferenze e uniformato il colore dello stato del menu nei temi chiaro/scuro.
 - **Da verificare localmente** con build, test offline, installazione, notifica e un documento fittizio su Halley. Nessuna modifica al protocollo di invio.
 
 **Italiano** · [English](CHANGELOG.en.md)
