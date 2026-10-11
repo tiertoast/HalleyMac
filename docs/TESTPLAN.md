@@ -1,5 +1,14 @@
 # Piano di verifica e regressione — HalleyMac
 
+### Verifica di manutenzione del codice
+
+- Eseguire `bash -n build.sh install.sh scripts/build_dmg.sh` per controllare la sintassi degli script shell.
+- Eseguire i test offline del protocollo e compilare la Build 17 con `bash ./build.sh`.
+- Verificare che **Apri cartella documenti temporanei** apra la stessa directory mostrata nelle Impostazioni.
+- Durante un invio, verificare la leggibilità di «Stato: Invio in corso» nei temi Chiaro e Scuro.
+- Ripetere un invio automatico confermato e uno con notifiche disattivate; confermare che la gestione dei documenti e i messaggi restino invariati.
+- Rigenerare il DMG e verificare la grafica già approvata e l'icona standard del volume.
+
 ## Collaudo 0.5.1 Beta · Build 17 (prima del merge)
 
 **Compilare localmente** sul ramo `feature/0.5.1-polish`; GitHub Actions non devono essere avviate.
