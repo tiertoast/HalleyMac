@@ -9,15 +9,15 @@
 - Re-test a confirmed automatic upload and an upload with notifications disabled; document behavior and feedback should remain unchanged.
 - Regenerate the DMG and verify the approved Finder artwork and standard mounted-volume icon.
 
-## Final checks before making 0.5.1 public
+## 0.5.1 release checks (pre-publication history)
 
-Build 17 passed local QA and its code is already merged into `main`. After embedding the licensing files, and before public release:
+Build 17 passed local QA and its code is already merged into `main`. Checks recorded before the public release and retained for future regression testing:
 
 1. Build updated `main` using `bash ./build.sh`. Confirm `dist/HalleyMac.app/Contents/Resources/LICENSE` contains the official **PolyForm Noncommercial 1.0.0** text, and `NOTICE` contains `Required Notice: Copyright (c) 2026 Andrea Oregioni.`.
 2. Run `bash ./scripts/build_dmg.sh artifacts`; the script now checks both license files inside the mounted app.
 3. Inspect the DMG in Finder, including the ad-hoc signature, standard mounted icon and approved artwork; briefly test app launch and notifications.
 4. Include the license URL and the required copyright notice in the GitHub 0.5.1 Release notes.
-5. **Do not publish the repository or Release** before checking Git history, real secrets/administrative data, rights in included assets and security settings.
+5. **Before publishing the repository or Release, check** Git history, real secrets/administrative data, rights in included assets and security settings.
 
 ## 0.5.1 Beta · Build 17 verification (record of tests performed)
 
@@ -36,7 +36,7 @@ Build 17 passed local QA and its code is already merged into `main`. After embed
 
 [Italiano](TESTPLAN.md) · **English**
 
-**Reference release: [0.5.0 Beta · Build 16](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta)**
+**Reference release: [0.5.1 Beta · Build 17](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta)**
 
 The core Microsoft Word/Halley workflow and the DMG installation were manually validated before release. This checklist is intended for repeat verification after code changes and to track additional robustness scenarios. It does not certify compatibility with every Halley environment or Word release.
 
@@ -47,7 +47,7 @@ The core Microsoft Word/Halley workflow and the DMG installation were manually v
 - Download the DMG from the **Release**, not the temporary GitHub Actions artifacts.
 - Open it in Finder: **600 × 400 pt** window, Retina cosmic background, centered HalleyMac heading, rounded arrow and Applications alias. Check that Finder labels are readable.
 - Drag HalleyMac to Applications and open it. The comet should appear in the **menu bar** (the absence of a Dock icon is intentional).
-- Check **About** (700 × 420 pt): static comet blended into a continuous space background, author, version **0.5.0**, build **16**, GitHub link and unofficial-project disclaimer.
+- Check **About** (700 × 420 pt): static comet blended into a continuous space background, author, version **0.5.1**, build **17**, GitHub link and unofficial-project disclaimer.
 - Under **Preferences → Appearance**, switch between Automatic / Light / Dark with windows open. In Automatic, change the macOS theme and verify the app follows it. The choice must survive restart.
 - The app is **ad-hoc signed, not notarized**: any first-run Gatekeeper approval must happen in Privacy & Security, without disabling system-wide protections.
 
