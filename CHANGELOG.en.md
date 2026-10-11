@@ -1,13 +1,13 @@
 # Changelog
 
-## [0.5.1-beta] — 2026-10-11 · Build 17 · Locally verified, Release pending
+## [0.5.1-beta] — 2026-10-11 · Build 17 · [Released](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta)
 
 - Silent macOS notification after the server acknowledges the upload with HTTP `200` and `OK`. Enabled by default; can be disabled in Preferences. Permission requested on first acknowledged upload or explicit opt-in.
 - Generic notification without filenames, URLs, document identifiers or administrative data. Uncertain uploads retain existing warnings and manual recovery.
 - DMG installer now uses the default mounted-volume icon; the app icon and custom Finder artwork are unchanged.
 - Maintenance: extracted notifications and the privacy-filtered event logger from `main.swift`. Sanitized numeric AppleScript diagnostic codes are now recorded.
 - Conservative source polish: removed legacy build commentary, clarified component responsibilities, reused the document-directory setting and aligned menu-status text color with Light/Dark appearance.
-- **Locally verified**: offline tests, build, DMG, notifications ON/OFF, and Word/Halley workflow. Code merged into `main`; tag and GitHub Release are not yet published. The upload protocol is unchanged.
+- **Locally verified**: offline tests, build, DMG, notifications ON/OFF, and Word/Halley workflow. Code merged into `main`; [0.5.1 pre-release published](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta). The upload protocol is unchanged.
 - Preparing public source availability under [PolyForm Noncommercial 1.0.0](LICENSE), [NOTICE](NOTICE) and bilingual documentation. LICENSE and NOTICE will ship inside the app; a new local build is required.
 - About window now displays copyright and license details and links to the official PolyForm text.
 
