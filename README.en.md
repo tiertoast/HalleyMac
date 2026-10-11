@@ -117,6 +117,8 @@ HalleyMac is not affiliated with, endorsed by, or supported by Halley. Third-par
 - [Optional GitHub Actions builds](docs/BUILD_WITH_GITHUB_ACTIONS.en.md) · [Italiano](docs/BUILD_WITH_GITHUB_ACTIONS.md)
 - [Security and vulnerability reporting](SECURITY.en.md) · [Italiano](SECURITY.md)
 - [PolyForm Noncommercial 1.0.0 License](LICENSE) · [Copyright and notices](NOTICE)
+- [Contributing](CONTRIBUTING.en.md) · [Italiano](CONTRIBUTING.md)
+- [Public repository checklist](docs/PUBLICATION_CHECKLIST.en.md) · [Italiano](docs/PUBLICATION_CHECKLIST.md)
 
 **Privacy:** temporary documents may contain sensitive administrative or personal information. Use authorized accounts and documents only. Do not upload credentials, RTF files, HAR/SAZ captures, certificates, or proprietary Halley/Bit4id components to the repository or issue reports.
 
