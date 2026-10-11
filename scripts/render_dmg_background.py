@@ -7,7 +7,6 @@ Le icone HalleyMac e Applications sono vere icone Finder, NON dipinte.
 """
 from __future__ import annotations
 
-import math
 import random
 import sys
 from pathlib import Path
@@ -93,7 +92,7 @@ def background() -> Image.Image:
     img.paste(stars, (0, 0), stars)
 
     draw = ImageDraw.Draw(img, "RGBA")
-    # Titolo sobrio, NESSUNA scritta nel footer né sottotitolo.
+    # Titolo centrato sopra le icone Finder.
     heading = "HalleyMac"
     heading_font = font(32, True)
     bounds = draw.textbbox((0, 0), heading, font=heading_font)
@@ -128,7 +127,7 @@ def background() -> Image.Image:
             points.append((pt(x), pt(y)))
         draw.line(points, fill=soft, width=stroke, joint="curve")
 
-    # Due curve incontrano la punta con un raccordo organico.
+    # Raccordo continuo sulla punta della freccia.
     cubic((327, 182), (335, 187), (344, 199), (354, 206))
     cubic((354, 206), (344, 214), (334, 225), (327, 230))
     cap(327, 182)
