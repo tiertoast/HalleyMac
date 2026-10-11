@@ -21,6 +21,7 @@ Questa checklist prepara la visibilità pubblica di HalleyMac e la pubblicazione
 - [ ] **Ricompilare** con `bash ./build.sh` perché i nuovi `LICENSE` e `NOTICE` devono essere copiati in `HalleyMac.app/Contents/Resources`.
 - [ ] Rigenerare il DMG con `bash ./scripts/build_dmg.sh artifacts`: controlla che LICENSE e NOTICE siano presenti nel bundle, oltre all'integrità del DMG.
 - [ ] Verificare firma ad-hoc, installazione, icona standard del volume, finestra Finder, notifica silenziosa e flusso Word/Halley su documento fittizio autorizzato.
+- [ ] Aprire **Informazioni su HalleyMac** e verificare che © 2026 Andrea Oregioni e **PolyForm Noncommercial 1.0.0** siano visibili, che il pulsante **Licenza** apra il testo ufficiale e che l'impaginazione rimanga corretta nei temi Chiaro/Scuro.
 
 ## Visibilità e protezioni GitHub
 
