@@ -4,9 +4,9 @@
 
 ## Versione pubblicata
 
-**HalleyMac 0.5.0 Beta · Build 16** è disponibile nella [GitHub Release ufficiale](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta).
+**HalleyMac 0.5.1 Beta · Build 17** è disponibile nella [GitHub pre-release](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta). La precedente 0.5.0 resta disponibile nella cronologia delle Release.
 
-Per installarla **non servono Xcode né GitHub Actions** sul Mac di destinazione: scaricare [`HalleyMac-0.5.0-beta-arm64.dmg`](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.0-beta/HalleyMac-0.5.0-beta-arm64.dmg), aprirlo e trascinare l'app in Applicazioni. L'accesso al download dipende dalla visibilità del repository: le Release diventano accessibili senza invito quando il progetto sarà pubblico.
+Per installarla **non servono Xcode né GitHub Actions** sul Mac di destinazione: scaricare [`HalleyMac-0.5.1-beta-arm64.dmg`](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.1-beta/HalleyMac-0.5.1-beta-arm64.dmg), aprirlo e trascinare l'app in Applicazioni. Il repository è pubblico.
 
 L'applicazione è firmata **ad-hoc**, non notarizzata; macOS può richiedere un'autorizzazione in **Impostazioni di Sistema → Privacy e sicurezza**. Non disabilitare globalmente Gatekeeper.
 
@@ -54,6 +54,6 @@ I file temporanei pubblicati come artifact dalle Actions possono scadere. Per di
 
 **La sola compilazione non verifica l'integrazione reale con Word e Halley.** Ripetere i controlli descritti nel [piano di regressione](TESTPLAN.md) prima di rilasciare modifiche.
 
-La Build 17 è già integrata in `main`; la Release 0.5.1 sarà creata dopo la preparazione legale per la pubblicazione. La compilazione locale incorpora [LICENSE](../LICENSE) e [NOTICE](../NOTICE) nell'app a beneficio di chi riceve il DMG.
+La Build 17 è integrata in `main` e la pre-release 0.5.1 è pubblicata. La compilazione locale incorpora [LICENSE](../LICENSE) e [NOTICE](../NOTICE) nell'app a beneficio di chi riceve il DMG.
 
 Non caricare nel repository o negli artifact documenti amministrativi, credenziali, log di rete riservati o software proprietario.
