@@ -2,10 +2,8 @@ import AppKit
 import Carbon
 import Foundation
 
-// HalleyMac 0.5.0 Beta — UI native, protocollo invariato.
-// Mantiene l'upload automatico anche con documento invariato.
-// Non chiude Word. AppleScript legge soltanto i percorsi dei documenti aperti.
-// Se il controllo non è disponibile, resta possibile l'invio manuale.
+// Protocollo e monitoraggio selettivo dei documenti Word invariati
+// rispetto alla versione 0.5.0 Beta.
 final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDelegate {
     private var statusItem: NSStatusItem?
     private var uploadMenuItem: NSMenuItem?
@@ -24,12 +22,8 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     private var lastDocumentFolder: URL?
     private var uploadAttempted = false
     private var working = false
-    private let logURL: URL = {
-        let folder = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Logs/HalleyMac", isDirectory: true)
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        return folder.appendingPathComponent("halley-0.5.0.log")
-    }()
+    private let eventLogger = HalleyEventLogger()
+    private var logURL: URL { eventLogger.fileURL }
 
     private lazy var session: URLSession = {
         let config = URLSessionConfiguration.ephemeral
@@ -53,6 +47,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Impostazione predefinita: seguire automaticamente macOS.
         HalleyAppearance.apply()
+        HalleyNotificationService.shared.start()
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let iconPath = Bundle.main.path(forResource: "MenuBarTemplate_256", ofType: "png"),
            let icon = NSImage(contentsOfFile: iconPath) {
@@ -204,9 +199,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         NSWorkspace.shared.open(folder)
     }
     @objc private func showLog() {
-        if !FileManager.default.fileExists(atPath: logURL.path) {
-            _ = FileManager.default.createFile(atPath: logURL.path, contents: Data())
-        }
+        eventLogger.createFileIfNeeded()
         NSWorkspace.shared.open(logURL)
     }
 
@@ -599,7 +592,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             uploadAttempted = true
             uploadMenuItem?.isEnabled = false
             log("upload.sent")
-        updateStatus("Invio in corso")
+            updateStatus("Invio in corso")
             session.dataTask(with: request) { data, response, error in
                 DispatchQueue.main.async {
                     if let error = error {
@@ -624,6 +617,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                         self.log("cache.state_save_failed")
                     }
                     self.updateStatus("Ultimo invio riuscito")
+                    HalleyNotificationService.shared.notifyAcknowledgedUpload()
                     self.pendingUpload = nil
                     self.downloadedOriginal = nil
                     self.working = false
@@ -672,30 +666,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     }
 
     private func log(_ event: String) {
-        // Eventi a vocabolario chiuso: nessun URL, documento, cookie, nrec, body o token.
-        let permitted: Set<String> = [
-            "app.started", "operation.begin", "instructions.valid", "instructions.failed",
-            "instructions.encoding_error", "instructions.invalid", "initial_post.sent",
-            "initial_post.failed", "initial_post.ok", "rtf.failed", "rtf.invalid",
-            "rtf.write_failed", "word.not_found", "word.open_failed", "word.opened",
-            "upload.sent", "upload.ok", "upload.uncertain", "upload.local_invalid",
-            "auto.enabled", "auto.disabled", "upload.auto_started", "upload.manual_started",
-            "cache.cleanup.completed", "cache.cleanup.failed", "cache.state_save_failed",
-            "word.monitor_started", "word.monitor_seen_open", "word.monitor_closed_stable",
-            "word.monitor_no_open", "word.monitor_permission_or_error",
-            "word.monitor_invalid_rtf", "word.monitor_read_failed",
-            "word.monitor_unchanged_autosend", "word.monitor_modified_autosend"
-        ]
-        guard permitted.contains(event) else { return }
-        let message = "\(ISO8601DateFormatter().string(from: Date())) \(event)\n"
-        guard let data = message.data(using: .utf8) else { return }
-        if !FileManager.default.fileExists(atPath: logURL.path) {
-            _ = FileManager.default.createFile(atPath: logURL.path, contents: Data())
-        }
-        guard let file = FileHandle(forWritingAtPath: logURL.path) else { return }
-        file.seekToEndOfFile()
-        file.write(data)
-        file.closeFile()
+        eventLogger.append(event)
     }
 }
 
