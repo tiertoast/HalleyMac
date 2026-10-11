@@ -6,13 +6,13 @@
 
 **Published release: 0.5.0 Beta · Build 16** — [Download DMG installer](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.0-beta/HalleyMac-0.5.0-beta-arm64.dmg) · [Release notes](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta)
 
-> **0.5.1 Beta development branch (Build 17):** silent native upload-acknowledgment notifications (enabled by default), standard mounted-DMG icon and code maintenance. **Not yet validated or released**; 0.5.0 remains the published baseline. See the [verification checklist](docs/TESTPLAN.en.md).
+> **0.5.1 Beta · Build 17:** the code is merged into `main` and locally validated (notifications, DMG, Word/Halley); **the corresponding GitHub Release has not yet been published**. The currently downloadable version remains 0.5.0 Beta. See the [changelog](CHANGELOG.en.md) and [verification checklist](docs/TESTPLAN.en.md).
 
 HalleyMac connects the `halley://` URL scheme to an editing workflow in **Microsoft Word for macOS**. It opens the document, watches for that document to close, and uploads the saved RTF to the Halley environment, **even if nothing was changed**.
 
-> **Unofficial project.** HalleyMac is independently developed and is neither affiliated with nor officially supported by Halley. It is a **Beta** intended for authorized environments; compatibility with every deployment is not guaranteed. This repository is private and currently grants **no redistribution license**.
+> **Unofficial project.** HalleyMac is independently developed and is neither affiliated with nor officially supported by Halley. It is a **Beta** intended for authorized environments; compatibility with every deployment is not guaranteed. The source is licensed under [PolyForm Noncommercial 1.0.0](LICENSE): public availability does not grant commercial-use rights.
 
-## What's new in 0.5.0 Beta
+## Current features (0.5.1 Beta code)
 
 ### Halley and Microsoft Word integration
 
@@ -30,7 +30,8 @@ HalleyMac connects the `halley://` URL scheme to an editing workflow in **Micros
 - Menu-bar controls for automatic upload, local document access, preferences, and event-based diagnostics.
 - Persistent **Automatic (follow macOS) / Light / Dark** appearance setting.
 - Dedicated **About** and **Preferences** windows, including credits and project link.
-- Custom **drag-to-Applications DMG** installer with a Retina space-themed Finder background.
+- Custom **drag-to-Applications DMG** installer with a Retina space-themed Finder background and the standard mounted-volume icon.
+- **Native macOS upload acknowledgment notifications**, silent and enabled by default, with an opt-out in Preferences (subject to macOS permission).
 
 ### Temporary documents and safeguards
 
@@ -100,6 +101,14 @@ xcrun swiftc HalleyCore.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o
 
 **GitHub Actions runs only when started manually:** pushes and pull requests do not trigger macOS builds. Local builds and packaging consume no GitHub Actions minutes.
 
+## License and copyright
+
+HalleyMac is **source-available**, not OSI-defined open source. The source code and original project artwork are made available under the **[PolyForm Noncommercial License 1.0.0](LICENSE)**, with a [required copyright notice](NOTICE). The license permits specified noncommercial uses, including use by government institutions, and permits modifications and distribution subject to its terms.
+
+**Commercial use is not licensed by default.** A software vendor intending to incorporate, commercialize, or commercially distribute the code needs separate written permission from the copyright holder. Making this repository visible or offering a free DMG grants no additional rights. Contributions by third parties may have their own copyright holders.
+
+HalleyMac is not affiliated with, endorsed by, or supported by Halley. Third-party names and trademarks belong to their owners. This license grants no rights to proprietary third-party software.
+
 ## Documentation
 
 - [Changelog](CHANGELOG.en.md) · [Italiano](CHANGELOG.md)
@@ -107,6 +116,7 @@ xcrun swiftc HalleyCore.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o
 - [Verification and regression checklist](docs/TESTPLAN.en.md) · [Italiano](docs/TESTPLAN.md)
 - [Optional GitHub Actions builds](docs/BUILD_WITH_GITHUB_ACTIONS.en.md) · [Italiano](docs/BUILD_WITH_GITHUB_ACTIONS.md)
 - [Security and vulnerability reporting](SECURITY.en.md) · [Italiano](SECURITY.md)
+- [PolyForm Noncommercial 1.0.0 License](LICENSE) · [Copyright and notices](NOTICE)
 
 **Privacy:** temporary documents may contain sensitive administrative or personal information. Use authorized accounts and documents only. Do not upload credentials, RTF files, HAR/SAZ captures, certificates, or proprietary Halley/Bit4id components to the repository or issue reports.
 
