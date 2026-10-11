@@ -6,13 +6,13 @@
 
 **Versione pubblicata: 0.5.0 Beta · Build 16** — [Scarica l'installer DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.0-beta/HalleyMac-0.5.0-beta-arm64.dmg) · [Note di rilascio](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta)
 
-> **Ramo di sviluppo 0.5.1 Beta (Build 17):** notifiche native di ricezione confermata (attive di default e silenziose), icona standard del volume DMG e manutenzione del codice. **Non ancora collaudato né pubblicato**; la versione stabile di riferimento rimane la 0.5.0. Consultare il [piano di verifica](docs/TESTPLAN.md).
+> **0.5.1 Beta · Build 17:** codice già integrato in `main` e collaudato localmente (notifiche, DMG, Word/Halley); **la relativa GitHub Release non è ancora pubblicata**. Il download disponibile resta la 0.5.0 Beta. Consulta la [cronologia](CHANGELOG.md) e il [piano di verifica](docs/TESTPLAN.md).
 
 HalleyMac collega il protocollo `halley://` al flusso di modifica in **Microsoft Word per macOS**. Gestisce l'apertura del documento, ne monitora la chiusura e trasmette al gestionale il file RTF salvato, anche quando non sono state apportate modifiche.
 
-> **Progetto non ufficiale.** HalleyMac è sviluppato in modo indipendente, non è affiliato né ufficialmente supportato da Halley. È distribuito come **Beta** per ambienti autorizzati; non è garantita la compatibilità con tutte le installazioni. Il repository è privato e non concede attualmente una licenza di ridistribuzione.
+> **Progetto non ufficiale.** HalleyMac è sviluppato in modo indipendente, non è affiliato né ufficialmente supportato da Halley. È distribuito come **Beta** per ambienti autorizzati; non è garantita la compatibilità con tutte le installazioni. Il sorgente è concesso secondo [PolyForm Noncommercial 1.0.0](LICENSE): la disponibilità pubblica del codice non autorizza usi commerciali.
 
-## Funzionalità della 0.5.0 Beta
+## Funzionalità attuali (codice 0.5.1 Beta)
 
 ### Integrazione con Halley e Word
 
@@ -30,7 +30,8 @@ HalleyMac collega il protocollo `halley://` al flusso di modifica in **Microsoft
 - Menu per controllare l'invio automatico, aprire la copia locale, accedere alle impostazioni e consultare il registro diagnostico.
 - Aspetto **Automatico (come macOS) / Chiaro / Scuro**, con preferenza persistente.
 - Finestre **Informazioni** e **Impostazioni** dedicate, con crediti e collegamento al progetto.
-- Installer **DMG** con sfondo spaziale Retina e trascinamento in Applicazioni.
+- Installer **DMG** con sfondo spaziale Retina, icona standard del volume e trascinamento in Applicazioni.
+- **Notifiche native macOS** di ricezione confermata, silenziose, abilitate di default e disattivabili dalle Impostazioni (previa autorizzazione di macOS).
 
 ### Documenti temporanei e sicurezza
 
@@ -100,6 +101,14 @@ xcrun swiftc HalleyCore.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o
 
 **GitHub Actions è configurato per l'avvio manuale:** i push e le Pull Request non attivano compilazioni macOS. Lo sviluppo e il packaging locale non consumano minuti Actions.
 
+## Licenza e diritti
+
+HalleyMac è un progetto **source-available**, non open source secondo la definizione OSI. Il codice sorgente e le risorse originali del progetto sono distribuiti sotto **[PolyForm Noncommercial 1.0.0](LICENSE)**, con [avviso di copyright obbligatorio](NOTICE). La licenza consente gli usi non commerciali previsti dalle sue condizioni, compreso l'uso da parte di istituzioni governative; consente modifiche e distribuzioni nei limiti previsti dalla licenza.
+
+**L'utilizzo commerciale non è autorizzato automaticamente**: una software house che intenda incorporare, commercializzare o distribuire commercialmente il codice deve ottenere un'autorizzazione scritta separata dal titolare dei diritti. Il semplice fatto che il repository sia consultabile o che il DMG sia gratuito non comporta concessioni ulteriori. Gli eventuali contributi di terzi sono soggetti ai rispettivi diritti.
+
+Il progetto non è affiliato, approvato o supportato da Halley. I nomi e i marchi di terzi appartengono ai rispettivi titolari. La licenza del progetto non attribuisce diritti sul software proprietario di terzi.
+
 ## Documentazione
 
 - [Cronologia delle versioni](CHANGELOG.md) · [English](CHANGELOG.en.md)
@@ -107,6 +116,7 @@ xcrun swiftc HalleyCore.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o
 - [Piano di verifica e regressione](docs/TESTPLAN.md) · [English](docs/TESTPLAN.en.md)
 - [Compilazione facoltativa con GitHub Actions](docs/BUILD_WITH_GITHUB_ACTIONS.md) · [English](docs/BUILD_WITH_GITHUB_ACTIONS.en.md)
 - [Sicurezza e segnalazioni](SECURITY.md) · [English](SECURITY.en.md)
+- [Licenza PolyForm Noncommercial 1.0.0](LICENSE) · [Copyright e avvisi](NOTICE)
 
 **Riservatezza:** i documenti temporanei possono contenere dati amministrativi o personali. Utilizzare soltanto account e documenti autorizzati. Non inserire nel repository o nelle segnalazioni credenziali, file RTF, catture HAR/SAZ, certificati o componenti proprietari di Halley/Bit4id.
 
