@@ -117,6 +117,8 @@ Il progetto non è affiliato, approvato o supportato da Halley. I nomi e i march
 - [Compilazione facoltativa con GitHub Actions](docs/BUILD_WITH_GITHUB_ACTIONS.md) · [English](docs/BUILD_WITH_GITHUB_ACTIONS.en.md)
 - [Sicurezza e segnalazioni](SECURITY.md) · [English](SECURITY.en.md)
 - [Licenza PolyForm Noncommercial 1.0.0](LICENSE) · [Copyright e avvisi](NOTICE)
+- [Contributi](CONTRIBUTING.md) · [English](CONTRIBUTING.en.md)
+- [Checklist per rendere pubblico il progetto](docs/PUBLICATION_CHECKLIST.md) · [English](docs/PUBLICATION_CHECKLIST.en.md)
 
 **Riservatezza:** i documenti temporanei possono contenere dati amministrativi o personali. Utilizzare soltanto account e documenti autorizzati. Non inserire nel repository o nelle segnalazioni credenziali, file RTF, catture HAR/SAZ, certificati o componenti proprietari di Halley/Bit4id.
 
