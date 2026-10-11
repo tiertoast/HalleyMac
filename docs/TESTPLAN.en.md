@@ -1,5 +1,14 @@
 # Verification and regression checklist — HalleyMac
 
+### Source-maintenance regression checks
+
+- Run `bash -n build.sh install.sh scripts/build_dmg.sh` to verify shell syntax.
+- Run the offline protocol tests and compile Build 17 using `bash ./build.sh`.
+- Confirm **Open temporary documents folder** opens the same directory as the folder button in Preferences.
+- While uploading, check the readability of the upload-status menu item in Light and Dark modes.
+- Re-test a confirmed automatic upload and an upload with notifications disabled; document behavior and feedback should remain unchanged.
+- Regenerate the DMG and verify the approved Finder artwork and standard mounted-volume icon.
+
 ## 0.5.1 Beta · Build 17 verification (before merging)
 
 **Build locally** from `feature/0.5.1-polish`; do not start GitHub Actions.
