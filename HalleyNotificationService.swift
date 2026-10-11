@@ -49,14 +49,14 @@ final class HalleyNotificationService: NSObject, UNUserNotificationCenterDelegat
     private func postAcknowledgment() {
         guard HalleySettings.uploadNotificationsEnabled else { return }
         let content = UNMutableNotificationContent()
-            content.title = "HalleyMac"
-            content.body = "Il server Halley ha confermato la ricezione del documento."
-            // Nessuna opzione .sound e nessun contenuto sensibile.
-            let request = UNNotificationRequest(
-                identifier: "it.local.halleymac.upload.\(UUID().uuidString)",
-                content: content,
-                trigger: nil
-            )
+        content.title = "HalleyMac"
+        content.body = "Il server Halley ha confermato la ricezione del documento."
+        // Nessuna opzione .sound e nessun contenuto sensibile.
+        let request = UNNotificationRequest(
+            identifier: "it.local.halleymac.upload.\(UUID().uuidString)",
+            content: content,
+            trigger: nil
+        )
         center.add(request) { _ in }
     }
 
