@@ -2,7 +2,7 @@
 
 [Italiano](PUBLICATION_CHECKLIST.md) · **English**
 
-This checklist covers making HalleyMac publicly visible and shipping **0.5.1 Beta · Build 17** without triggering GitHub Actions.
+Release record: **[0.5.1 Beta · Build 17](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta)** is public with DMG and checksum. No GitHub Actions were started.
 
 ## Before switching visibility
 
@@ -25,17 +25,17 @@ This checklist covers making HalleyMac publicly visible and shipping **0.5.1 Bet
 
 ## GitHub visibility and protections
 
-- [ ] **Settings → General → Danger Zone → Change repository visibility → Public**, only after finishing the audit.
-- [ ] In **Settings → Rules → Rulesets**, apply a `main` ruleset: require PRs, block force pushes/deletions, no required approvals for a single maintainer, and no required checks without CI.
+- [x] **Repository visibility:** Public (verified on GitHub, 2026-10-11).
+- [x] Active **`Protect main`** ruleset: PR required, force pushes and deletions blocked, 0 required approvals and no required status checks.
 - [ ] Review available security features and, where offered, enable secret scanning, push protection and **Private Vulnerability Reporting**.
 - [ ] Check public unauthenticated access to README, [LICENSE](../LICENSE), [NOTICE](../NOTICE) and the unofficial-project disclaimer.
 
 ## Tag and GitHub Release
 
-- [ ] Create annotated **`v0.5.1-beta`** on `main` **after** merging the licensing files.
-- [ ] Publish a GitHub **Pre-release** titled **HalleyMac 0.5.1 Beta — Build 17**, using the [draft release notes](RELEASE_0.5.1.md).
-- [ ] Upload the **new DMG built with the license files** and `DMG_SHA256SUMS.txt`. Never upload real administrative documents, configuration or logs.
-- [ ] Verify downloads, SHA-256 hash, source access, `Required Notice` and canonical license URL.
+- [x] Annotated **`v0.5.1-beta`** verified on the final Build 17 main commit `fd179c6af726856e45259f1b73d39eb93078e535`.
+- [x] Published [GitHub pre-release 0.5.1 Beta — Build 17](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta) with the [release notes](RELEASE_0.5.1.md).
+- [x] Both **HalleyMac-0.5.1-beta-arm64.dmg** and **DMG_SHA256SUMS.txt** are uploaded to the pre-release; no real administrative files were attached.
+- [x] GitHub reports both downloadable assets and the SHA-256 digest (`eb8df01931e99fe65dc38889d7a2f88c7dc5334ad92623f138329793fcfa4258`); local checksum validated by the author. Required Notice and canonical license URL verified in the Release notes. Direct independent download smoke test not repeated.
 - [ ] Keep the old `v0.5.0-beta` tag untouched. If needed, update only the older **release description** to point to current licensing terms.
 
 > A public repository under a noncommercial license is *source-available*, not OSI-defined open source. GitHub forking does not itself grant commercial-use permission.
