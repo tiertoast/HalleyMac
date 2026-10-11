@@ -2,8 +2,7 @@ import AppKit
 import QuartzCore
 import Foundation
 
-// Finestra Informazioni a due pannelli. La cometa usa ESATTAMENTE
-// l'artwork approvato, mentre la nebulosa estende lo sfondo nello spazio.
+// Finestra Informazioni con crediti e illustrazione spaziale a due pannelli.
 final class HalleyAboutWindow: NSObject {
     static let shared = HalleyAboutWindow()
     private var window: NSWindow?
@@ -127,8 +126,7 @@ final class HalleyAboutWindow: NSObject {
     }
 }
 
-// Disegno statico leggero: nebula CoreGraphics e cometa approvata.
-// Nessun timer, animazione o lavoro grafico continuativo.
+// Cometa statica con trasparenza sullo sfondo CoreGraphics.
 private final class HalleyCometSpaceView: NSView {
     private let comet = NSImageView(frame: .zero)
 
@@ -145,8 +143,7 @@ private final class HalleyCometSpaceView: NSView {
         comet.translatesAutoresizingMaskIntoConstraints = false
         addSubview(comet)
 
-        // Cometa di dimensione media e centrata. La maschera sfuma i bordi
-        // dell'icona senza ingrandire/tagliare il soggetto, come nella Build 14.
+        // La risorsa CometAbout.png include già la trasparenza del fondale.
         NSLayoutConstraint.activate([
             comet.widthAnchor.constraint(equalToConstant: 255),
             comet.heightAnchor.constraint(equalToConstant: 255),
@@ -208,7 +205,7 @@ private final class HalleyCometSpaceView: NSView {
         glow(at: CGPoint(x: bounds.width * 0.72, y: bounds.height * 0.13),
              radius: 240, rgb: (0.61, 0.08, 0.72), strength: 0.54)
 
-        // Distribuzione riproducibile: nessun timer di disegno né CPU in background.
+        // Le stelle sono disegnate in posizioni deterministiche.
         var state: UInt64 = 0x6a09e667f3bcc909
         func next() -> CGFloat {
             state = 6364136223846793005 &* state &+ 1442695040888963407
