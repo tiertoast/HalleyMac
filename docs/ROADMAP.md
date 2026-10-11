@@ -2,7 +2,7 @@
 
 **Italiano** · [English](ROADMAP.en.md)
 
-La **[0.5.0 Beta · Build 16](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta)** è la versione attualmente pubblicata su `main`. Manteniamo la compatibilità con il protocollo Halley e verifichiamo ogni aggiornamento con test locali e collaudo manuale.
+La **[0.5.0 Beta · Build 16](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta)** è la versione distribuita nella GitHub Release attuale. **`main` contiene già la 0.5.1 Beta · Build 17**, collaudata localmente e in attesa della relativa Release. Manteniamo la compatibilità con il protocollo Halley e verifichiamo gli aggiornamenti localmente.
 
 ## 0.5.0 — Identità grafica, interfaccia e gestione documenti ✅
 Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzato e pulizia sicura delle copie locali. Conserva le richieste non confermate, verifica l'impronta SHA-256 dei documenti inviati e blocca le operazioni distruttive durante le attività non sicure. Build e installer sono stati verificati localmente.
@@ -25,13 +25,13 @@ Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzat
 - [x] Test di recupero dopo riavvio, cancellazioni parziali e file creati da versioni precedenti.
 - [x] Nessuna cancellazione automatica dei documenti precedenti alla gestione degli stati.
 
-## 0.5.1 — Notifiche e manutenzione (Build 17, in collaudo)
+## 0.5.1 — Notifiche e manutenzione (Build 17, collaudo completato; Release in preparazione)
 - [x] Notifica nativa di ricezione confermata: attiva di default, senza suoni, testo generico e autorizzazione gestita da macOS.
 - [x] Preferenza per disattivare/riattivare le notifiche.
 - [x] Volume DMG con icona standard macOS; icona dell'app e scena Finder conservate.
 - [x] Separazione dei componenti per notifiche e registro diagnostico; filtro degli eventi e codice d'errore AppleScript verificabile.
-- [ ] Compilazione locale e collaudo manuale prima del merge; comportamento Word/Halley invariato.
-- [ ] Mantenere avvisi di errore e invio manuale, senza notifiche di successo in caso di esito incerto.
+- [x] Compilazione locale, test offline, notifiche ON/OFF, DMG e regressione Word/Halley superati; merge su `main` effettuato.
+- [x] Conservati gli avvisi di errore e l'invio manuale; nessuna notifica di successo in caso di esito incerto.
 
 ## 0.5.2 — Accessibilità
 - [ ] Verifica VoiceOver, etichette e ordine di navigazione da tastiera.

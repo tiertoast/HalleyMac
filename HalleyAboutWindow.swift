@@ -88,20 +88,39 @@ final class HalleyAboutWindow: NSObject {
                                        size: 12.5, color: .secondaryLabelColor))
         stack.setCustomSpacing(12, after: stack.arrangedSubviews.last!)
 
-        let button = NSButton(title: "Apri repository GitHub", target: self,
-                              action: #selector(openGitHub))
-        button.bezelStyle = .rounded
-        button.controlSize = .regular
-        button.toolTip = "github.com/tiertoast/HalleyMac"
-        stack.addArrangedSubview(button)
+        let links = NSStackView()
+        links.orientation = .horizontal
+        links.alignment = .centerY
+        links.spacing = 8
+
+        let githubButton = NSButton(title: "Apri repository GitHub", target: self,
+                                    action: #selector(openGitHub))
+        githubButton.bezelStyle = .rounded
+        githubButton.controlSize = .regular
+        githubButton.toolTip = "github.com/tiertoast/HalleyMac"
+        links.addArrangedSubview(githubButton)
+
+        let licenseButton = NSButton(title: "Licenza", target: self,
+                                     action: #selector(openLicense))
+        licenseButton.bezelStyle = .rounded
+        licenseButton.controlSize = .regular
+        licenseButton.toolTip = "PolyForm Noncommercial License 1.0.0"
+        links.addArrangedSubview(licenseButton)
+        stack.addArrangedSubview(links)
 
         let disclaimer = label(
             "Progetto indipendente, non affiliato né\nufficialmente supportato da Halley.",
             size: 11, color: .tertiaryLabelColor
         )
         disclaimer.maximumNumberOfLines = 2
-        stack.setCustomSpacing(16, after: button)
+        stack.setCustomSpacing(12, after: links)
         stack.addArrangedSubview(disclaimer)
+
+        let licenseNotice = label("© 2026 Andrea Oregioni\nPolyForm Noncommercial 1.0.0",
+                                  size: 10.5, color: .secondaryLabelColor)
+        licenseNotice.maximumNumberOfLines = 2
+        stack.setCustomSpacing(8, after: disclaimer)
+        stack.addArrangedSubview(licenseNotice)
 
         window = created
         NSApp.activate(ignoringOtherApps: true)
@@ -122,6 +141,13 @@ final class HalleyAboutWindow: NSObject {
 
     @objc private func openGitHub() {
         guard let url = URL(string: "https://github.com/tiertoast/HalleyMac") else { return }
+        NSWorkspace.shared.open(url)
+    }
+
+    @objc private func openLicense() {
+        guard let url = URL(string: "https://polyformproject.org/licenses/noncommercial/1.0.0") else {
+            return
+        }
         NSWorkspace.shared.open(url)
     }
 }

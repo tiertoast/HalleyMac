@@ -1,13 +1,15 @@
 # Cronologia delle versioni
 
-## [0.5.1-beta] — Build 17 · In sviluppo / collaudo
+## [0.5.1-beta] — 11 ottobre 2026 · Build 17 · Collaudata, Release da pubblicare
 
 - Notifica macOS silenziosa dopo conferma HTTP `200` + `OK` dell'invio. Attiva di default, disattivabile nelle Impostazioni; il permesso viene chiesto al primo invio riuscito o al riavvio della preferenza.
 - Messaggio neutro, senza nomi file, URL, numeri o altre informazioni amministrative. In caso di invio incerto rimangono gli avvisi precedenti e il recupero manuale.
 - Installer DMG: ripristinata l'icona standard del volume montato, lasciando invariati icona dell'app e sfondo Finder.
 - Manutenzione: separazione del servizio notifiche e del registro diagnostico da `main.swift`; correzione della registrazione dei codici AppleScript numerici, mantenendo il filtro dei dati sensibili.
 - Revisione conservativa dei sorgenti: rimossi commenti storici relativi alle build precedenti e chiarite le responsabilità dei componenti; riutilizzato il percorso documenti delle preferenze e uniformato il colore dello stato del menu nei temi chiaro/scuro.
-- **Da verificare localmente** con build, test offline, installazione, notifica e un documento fittizio su Halley. Nessuna modifica al protocollo di invio.
+- **Collaudata localmente**: test offline, compilazione, DMG, notifiche ON/OFF e flusso Word/Halley. Codice integrato in `main`; tag e GitHub Release non ancora pubblicati. Nessuna modifica al protocollo di invio.
+- Preparazione alla pubblicazione del codice con [PolyForm Noncommercial 1.0.0](LICENSE), [NOTICE](NOTICE) e documentazione bilingue. LICENSE e NOTICE saranno inclusi nell'app distribuita; richiedono una nuova build locale.
+- Finestra «Informazioni»: copyright dell'autore, nome della licenza e pulsante che apre il testo ufficiale PolyForm.
 
 **Italiano** · [English](CHANGELOG.en.md)
 

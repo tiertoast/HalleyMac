@@ -6,7 +6,7 @@
 
 **HalleyMac 0.5.0 Beta · Build 16** è disponibile nella [GitHub Release ufficiale](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta).
 
-Per installarla **non servono Xcode né GitHub Actions** sul Mac di destinazione: scaricare [`HalleyMac-0.5.0-beta-arm64.dmg`](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.0-beta/HalleyMac-0.5.0-beta-arm64.dmg), aprirlo e trascinare l'app in Applicazioni. Il repository è privato: il download richiede l'accesso autorizzato a GitHub.
+Per installarla **non servono Xcode né GitHub Actions** sul Mac di destinazione: scaricare [`HalleyMac-0.5.0-beta-arm64.dmg`](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.0-beta/HalleyMac-0.5.0-beta-arm64.dmg), aprirlo e trascinare l'app in Applicazioni. L'accesso al download dipende dalla visibilità del repository: le Release diventano accessibili senza invito quando il progetto sarà pubblico.
 
 L'applicazione è firmata **ad-hoc**, non notarizzata; macOS può richiedere un'autorizzazione in **Impostazioni di Sistema → Privacy e sicurezza**. Non disabilitare globalmente Gatekeeper.
 
@@ -47,11 +47,13 @@ xcrun swiftc HalleyCore.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o
 
 Se il budget GitHub Actions lo consente, sono disponibili due workflow **manuali**:
 
-- **Verifica HalleyMac 0.5 Beta**: test, build dell'app, ZIP e DMG. Avvio tramite **Actions → Verifica HalleyMac 0.5 Beta → Run workflow**.
+- **Verifica HalleyMac 0.5.1 Beta (manuale)**: test, build dell'app, ZIP e DMG. Avvio tramite **Actions → Verifica HalleyMac 0.5.1 Beta (manuale) → Run workflow**.
 - **Build HalleyMac macOS**: compilazione ZIP di un tag selezionato. Avvio tramite **Actions → Build HalleyMac macOS → Run workflow**, indicando ad esempio `v0.5.0-beta`.
 
 I file temporanei pubblicati come artifact dalle Actions possono scadere. Per distribuire una versione collaudata, utilizzare le **GitHub Releases** e allegare il DMG creato localmente, senza avviare una nuova compilazione cloud.
 
 **La sola compilazione non verifica l'integrazione reale con Word e Halley.** Ripetere i controlli descritti nel [piano di regressione](TESTPLAN.md) prima di rilasciare modifiche.
+
+La Build 17 è già integrata in `main`; la Release 0.5.1 sarà creata dopo la preparazione legale per la pubblicazione. La compilazione locale incorpora [LICENSE](../LICENSE) e [NOTICE](../NOTICE) nell'app a beneficio di chi riceve il DMG.
 
 Non caricare nel repository o negli artifact documenti amministrativi, credenziali, log di rete riservati o software proprietario.

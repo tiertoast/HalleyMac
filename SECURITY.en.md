@@ -1,6 +1,6 @@
 # Security and privacy
 
-HalleyMac is an **unofficial experimental client**. The initial Beta was tested on an explicitly authorized draft document, not as a general-purpose supported Halley integration.
+HalleyMac is an **unofficial Beta client**. Version 0.5.1 (Build 17) has passed offline tests and local trials in authorized environments, but it is not an officially supported Halley integration.
 
 ## Safe reporting
 
@@ -15,4 +15,8 @@ When reporting a bug, include the HalleyMac version, macOS/Word versions, and sa
 - An uncertain HTTP response is **not** a safe reason to retry blindly. Inspect the Halley record first.
 - The ad-hoc code signature is not Apple notarization. Distribution and security review are pending.
 
-Please keep security reports private to the project maintainer rather than opening issues containing sensitive evidence.
+## Private vulnerability reports and source availability
+
+When enabled, use **Security → Report a vulnerability** on GitHub for confidential reports. Otherwise, request a private contact method from the maintainer **without posting sensitive details in a public Issue**. Do not publish exploits, credentials or real session captures before establishing a private reporting channel.
+
+Public source availability does **not** authorize access to other Halley environments, extraction of data, or use of proprietary third-party components. Licensing terms for original HalleyMac code are in [LICENSE](LICENSE) and [NOTICE](NOTICE).

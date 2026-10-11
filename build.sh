@@ -8,6 +8,8 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 echo "Verifica e compilazione AppleScript per Word..."
 /usr/bin/osacompile -o "$APP/Contents/Resources/WordStatus.scpt" WordStatus.applescript
 cp Info.plist "$APP/Contents/Info.plist"
+# Mantiene licenza e avviso di copyright all'interno dell'app distribuita.
+cp LICENSE NOTICE "$APP/Contents/Resources/"
 echo "Generazione delle icone HalleyMac..."
 ICON_TOOL_DIR="$(mktemp -d)"
 trap 'rm -rf "$ICON_TOOL_DIR"' EXIT

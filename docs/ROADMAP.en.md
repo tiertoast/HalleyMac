@@ -1,6 +1,6 @@
 # Roadmap
 
-**[0.5.0 Beta · Build 16](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta)** is the current release on `main`. Future changes should preserve the Halley protocol and pass local automated and manual regression checks.
+**[0.5.0 Beta · Build 16](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta)** is the latest published GitHub Release. **`main` already includes 0.5.1 Beta · Build 17**, locally verified and awaiting publication. Future changes must preserve the Halley protocol and pass local regression checks.
 
 ## 0.5.0 — Native macOS UI and document safeguards ✅ Released 2026-10-10
 - [x] Original blue/purple comet app icon and monochrome menu bar template.
@@ -15,12 +15,12 @@
 - [ ] Comprehensive accessibility and VoiceOver review (planned for 0.5.2).
 
 
-## 0.5.1 — Notifications and maintenance (Build 17, pending QA)
+## 0.5.1 — Notifications and maintenance (Build 17, QA passed; Release pending)
 - [x] Native silent acknowledgment notification, enabled by default and subject to macOS permission, without sensitive identifiers.
 - [x] Opt-out preference and re-enable flow.
 - [x] Standard macOS mounted-DMG icon; app icon and styled Finder window unchanged.
 - [x] Separate notifications and privacy-filtered diagnostics, including valid AppleScript error-code events.
-- [ ] Local compilation and Word/Halley regression before merge; preserve existing manual upload and error warnings.
+- [x] Local build, offline tests, notifications ON/OFF, DMG, and Word/Halley regression passed; merged into `main`. Manual upload and existing error warnings preserved.
 
 ## 0.5.2 — Accessibility
 - [ ] VoiceOver labeling, keyboard focus/navigation.

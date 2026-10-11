@@ -9,9 +9,19 @@
 - Re-test a confirmed automatic upload and an upload with notifications disabled; document behavior and feedback should remain unchanged.
 - Regenerate the DMG and verify the approved Finder artwork and standard mounted-volume icon.
 
-## 0.5.1 Beta · Build 17 verification (before merging)
+## Final checks before making 0.5.1 public
 
-**Build locally** from `feature/0.5.1-polish`; do not start GitHub Actions.
+Build 17 passed local QA and its code is already merged into `main`. After embedding the licensing files, and before public release:
+
+1. Build updated `main` using `bash ./build.sh`. Confirm `dist/HalleyMac.app/Contents/Resources/LICENSE` contains the official **PolyForm Noncommercial 1.0.0** text, and `NOTICE` contains `Required Notice: Copyright (c) 2026 Andrea Oregioni.`.
+2. Run `bash ./scripts/build_dmg.sh artifacts`; the script now checks both license files inside the mounted app.
+3. Inspect the DMG in Finder, including the ad-hoc signature, standard mounted icon and approved artwork; briefly test app launch and notifications.
+4. Include the license URL and the required copyright notice in the GitHub 0.5.1 Release notes.
+5. **Do not publish the repository or Release** before checking Git history, real secrets/administrative data, rights in included assets and security settings.
+
+## 0.5.1 Beta · Build 17 verification (record of tests performed)
+
+**Locally verified** on `feature/0.5.1-polish` before merging into `main`; no GitHub Actions were started.
 
 1. Run offline tests and `bash ./build.sh`. Confirm version `0.5.1` and build `17` in the built app's Info.plist.
 2. In **Preferences**, “Notifiche di ricezione documenti” must be on by default for both existing 0.5.0 profiles and clean installs, and the setting must persist.
