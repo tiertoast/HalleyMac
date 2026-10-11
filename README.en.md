@@ -4,7 +4,9 @@
 
 **Independent macOS companion for editing RTF documents in Halley web environments.**
 
-**Current release: 0.5.0 Beta · Build 16** — [Download DMG installer](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.0-beta/HalleyMac-0.5.0-beta-arm64.dmg) · [Release notes](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta)
+**Published release: 0.5.0 Beta · Build 16** — [Download DMG installer](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.0-beta/HalleyMac-0.5.0-beta-arm64.dmg) · [Release notes](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta)
+
+> **0.5.1 Beta development branch (Build 17):** silent native upload-acknowledgment notifications (enabled by default), standard mounted-DMG icon and code maintenance. **Not yet validated or released**; 0.5.0 remains the published baseline. See the [verification checklist](docs/TESTPLAN.en.md).
 
 HalleyMac connects the `halley://` URL scheme to an editing workflow in **Microsoft Word for macOS**. It opens the document, watches for that document to close, and uploads the saved RTF to the Halley environment, **even if nothing was changed**.
 
