@@ -9,19 +9,19 @@ This checklist covers making HalleyMac publicly visible and shipping **0.5.1 Bet
 - [x] Unmodified [PolyForm Noncommercial 1.0.0](../LICENSE) official text.
 - [x] [NOTICE](../NOTICE) with `Required Notice: Copyright (c) 2026 Andrea Oregioni.`.
 - [x] Bilingual README, security policy, changelog, roadmap, contribution guidance and build documentation.
-- [ ] Personally confirm rights to publish original code/artwork, and exclude proprietary Halley code, middleware, actual documents and unauthorized third-party materials.
-- [ ] **Audit the full Git history**, including branches, tags, deleted files and earlier commits, for secrets, real tenant URLs, organizational data and confidential documents. The current file tree is not sufficient.
+- [x] The author confirmed the work is **personal, independent and not commissioned**. Current tracked files were reviewed (original code/artwork, no tracked administrative documents). The author remains responsible for clearing any third-party rights before publication.
+- [x] **Manual review of historical files, branches and tags** reported successful by the author on 2026-10-11. Gitleaks also returned “no leaks found”. Neither tool-based nor manual review guarantees zero residual risk.
 - [x] Full-history [Gitleaks](https://github.com/gitleaks/gitleaks) scan (`gitleaks git --log-opts="--all" --redact .`): **“no leaks found”**, as reported by the author on 2026-10-11. **Manual review of historical filenames/content is still required**: automated scanning cannot find every sensitive item. Never post secrets in Issues or reports.
 - [ ] Review **Settings → Actions → General** and keep workflows set to `workflow_dispatch` only; explicitly review workflow and fork Pull Request permissions.
 
 ## Prepare the final Build 17
 
-- [ ] Merge these documentation updates into `main`, then update the local clone (`git switch main && git pull --ff-only origin main`).
-- [ ] Run `bash -n build.sh install.sh scripts/build_dmg.sh` and the offline tests described in [TESTPLAN.en.md](TESTPLAN.en.md).
-- [ ] **Rebuild** using `bash ./build.sh`, which now includes `LICENSE` and `NOTICE` in `HalleyMac.app/Contents/Resources`.
-- [ ] Regenerate DMG using `bash ./scripts/build_dmg.sh artifacts`. The script verifies the licensing files in the app bundle.
-- [ ] Recheck ad-hoc signature, installation, standard mounted-volume icon, Finder design, silent notifications and an authorized dummy Word/Halley workflow.
-- [ ] Open **About HalleyMac** and confirm © 2026 Andrea Oregioni and **PolyForm Noncommercial 1.0.0** are displayed; the **Licenza** button opens the official license, and the layout works in Light/Dark modes.
+- [x] [PR #10](https://github.com/tiertoast/HalleyMac/pull/10) merged into `main`. Before tagging, update the local clone using `git switch main && git pull --ff-only origin main`.
+- [x] Offline tests, shell checks, local build and Word/Halley regression were completed and confirmed by the author. No GitHub Actions run was triggered.
+- [x] Local rebuild using `bash ./build.sh` confirmed on the licensing branch before merge; `LICENSE` and `NOTICE` included in the app.
+- [x] DMG regenerated and validated locally on the same code merged into `main`, with both license files included.
+- [x] Ad-hoc signing, installation, standard mounted-volume icon, Finder artwork, notifications ON/OFF and authorized Word/Halley workflow verified by the author.
+- [x] About HalleyMac copyright, PolyForm name, license button and Light/Dark layout were locally verified by the author.
 
 ## GitHub visibility and protections
 

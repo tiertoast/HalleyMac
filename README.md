@@ -109,6 +109,12 @@ HalleyMac è un progetto **source-available**, non open source secondo la defini
 
 Il progetto non è affiliato, approvato o supportato da Halley. I nomi e i marchi di terzi appartengono ai rispettivi titolari. La licenza del progetto non attribuisce diritti sul software proprietario di terzi.
 
+## Supporto e sviluppo
+
+Per segnalare un problema o proporre un miglioramento, usa le [GitHub Issues](https://github.com/tiertoast/HalleyMac/issues/new/choose). Consulta le [attività in corso](https://github.com/tiertoast/HalleyMac/issues) e la [roadmap](docs/ROADMAP.md) prima di aprirne una nuova. **Non pubblicare credenziali, URL Halley attivi o documenti reali.** Per problemi di sicurezza seguire le [istruzioni di segnalazione riservata](SECURITY.md).
+
+Le Pull Request seguono le [linee guida sui contributi](CONTRIBUTING.md); il progetto è *source-available* sotto licenza noncommercial, non open source OSI.
+
 ## Documentazione
 
 - [Cronologia delle versioni](CHANGELOG.md) · [English](CHANGELOG.en.md)
@@ -119,6 +125,7 @@ Il progetto non è affiliato, approvato o supportato da Halley. I nomi e i march
 - [Licenza PolyForm Noncommercial 1.0.0](LICENSE) · [Copyright e avvisi](NOTICE)
 - [Contributi](CONTRIBUTING.md) · [English](CONTRIBUTING.en.md)
 - [Checklist per rendere pubblico il progetto](docs/PUBLICATION_CHECKLIST.md) · [English](docs/PUBLICATION_CHECKLIST.en.md)
+- [Supporto](SUPPORT.md) · [Regole della comunità](CODE_OF_CONDUCT.md)
 
 **Riservatezza:** i documenti temporanei possono contenere dati amministrativi o personali. Utilizzare soltanto account e documenti autorizzati. Non inserire nel repository o nelle segnalazioni credenziali, file RTF, catture HAR/SAZ, certificati o componenti proprietari di Halley/Bit4id.
 

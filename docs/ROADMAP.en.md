@@ -15,27 +15,31 @@
 - [ ] Comprehensive accessibility and VoiceOver review (planned for 0.5.2).
 
 
-## 0.5.1 — Notifications and maintenance (Build 17, QA passed; Release pending)
+## [0.5.1 — Notifications and maintenance](https://github.com/tiertoast/HalleyMac/issues/12) (Build 17, QA passed; Release pending)
 - [x] Native silent acknowledgment notification, enabled by default and subject to macOS permission, without sensitive identifiers.
 - [x] Opt-out preference and re-enable flow.
 - [x] Standard macOS mounted-DMG icon; app icon and styled Finder window unchanged.
 - [x] Separate notifications and privacy-filtered diagnostics, including valid AppleScript error-code events.
 - [x] Local build, offline tests, notifications ON/OFF, DMG, and Word/Halley regression passed; merged into `main`. Manual upload and existing error warnings preserved.
+- [x] Merged [PR #10](https://github.com/tiertoast/HalleyMac/pull/10): PolyForm Noncommercial 1.0.0, copyright, About-window license link, LICENSE/NOTICE within the app, bilingual documentation.
+- [x] Locally validated the updated app and licensed DMG; Gitleaks reported no findings in Git history.
+- [ ] Make the repository public, enable GitHub protections, create an annotated version tag and publish 0.5.1 DMG + checksum. Track via [Issue #12](https://github.com/tiertoast/HalleyMac/issues/12).
 
-## 0.5.2 — Accessibility
+## [0.5.2 — Accessibility](https://github.com/tiertoast/HalleyMac/issues/11)
 - [ ] VoiceOver labeling, keyboard focus/navigation.
 - [ ] Contrast, readable text and accessible operational status feedback.
 - [ ] Targeted AppKit improvements without changing the approved visual design.
 
-## 0.6.0 — Compatibility and reliability
+## 0.6.0 — Compatibility and reliability ([#3](https://github.com/tiertoast/HalleyMac/issues/3), [#4](https://github.com/tiertoast/HalleyMac/issues/4))
 - [ ] Document supported macOS, Word and browser combinations.
 - [ ] Handle concurrent/overlapping edit requests safely (currently Beta has one pending upload).
 - [ ] Recover from Word crash, network loss, reboot and uncertain response without duplicate uploads.
+- [ ] Separately assess native failure notifications while retaining existing recovery alerts ([#2](https://github.com/tiertoast/HalleyMac/issues/2)).
 - [ ] Expand temporary-document lifecycle and recovery tests.
 - [ ] Improve management of multiple authorized Halley environments without relaxing host/path validation.
 - [ ] Improve tests, development docs and packaging; evaluate Developer ID signing and Apple notarization. Local builds remain supported.
 
-## 0.7.x — Digital signature feasibility (research, separate module)
+## [0.7.x — Digital signature feasibility](https://github.com/tiertoast/HalleyMac/issues/5) (research, separate module)
 - [ ] Observe original Windows signature workflow with authorized dummy documents.
 - [ ] Confirm smart-card/Bit4id middleware compatibility on the target macOS versions.
 - [ ] Determine PDF/CAdES/PAdES contracts and secure round-trip to Halley.

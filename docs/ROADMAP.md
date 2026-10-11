@@ -25,28 +25,32 @@ Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzat
 - [x] Test di recupero dopo riavvio, cancellazioni parziali e file creati da versioni precedenti.
 - [x] Nessuna cancellazione automatica dei documenti precedenti alla gestione degli stati.
 
-## 0.5.1 — Notifiche e manutenzione (Build 17, collaudo completato; Release in preparazione)
+## [0.5.1 — Notifiche e manutenzione](https://github.com/tiertoast/HalleyMac/issues/12) (Build 17, collaudo completato; Release in preparazione)
 - [x] Notifica nativa di ricezione confermata: attiva di default, senza suoni, testo generico e autorizzazione gestita da macOS.
 - [x] Preferenza per disattivare/riattivare le notifiche.
 - [x] Volume DMG con icona standard macOS; icona dell'app e scena Finder conservate.
 - [x] Separazione dei componenti per notifiche e registro diagnostico; filtro degli eventi e codice d'errore AppleScript verificabile.
 - [x] Compilazione locale, test offline, notifiche ON/OFF, DMG e regressione Word/Halley superati; merge su `main` effettuato.
 - [x] Conservati gli avvisi di errore e l'invio manuale; nessuna notifica di successo in caso di esito incerto.
+- [x] Merge della [PR #10](https://github.com/tiertoast/HalleyMac/pull/10): PolyForm Noncommercial 1.0.0, copyright, finestra Informazioni con link alla licenza, file LICENSE/NOTICE nel bundle e documentazione bilingue.
+- [x] Test locale della build e DMG con licenza e «Informazioni» superato; scansione cronologia Git con Gitleaks senza segnalazioni.
+- [ ] Passaggio a repository pubblico, protezioni GitHub, tag annotato e Release 0.5.1 con DMG e checksum. Seguono le attività della [Issue #12](https://github.com/tiertoast/HalleyMac/issues/12).
 
-## 0.5.2 — Accessibilità
+## [0.5.2 — Accessibilità](https://github.com/tiertoast/HalleyMac/issues/11)
 - [ ] Verifica VoiceOver, etichette e ordine di navigazione da tastiera.
 - [ ] Verifica contrasto e leggibilità; annunci accessibili degli stati.
 - [ ] Eventuali correzioni mirate senza ridisegnare le finestre.
 
-## 0.6.0 — Compatibilità e affidabilità
+## 0.6.0 — Compatibilità e affidabilità ([#3](https://github.com/tiertoast/HalleyMac/issues/3), [#4](https://github.com/tiertoast/HalleyMac/issues/4))
 - [ ] Verificare e documentare le combinazioni supportate di macOS, Word e browser.
 - [ ] Gestire in sicurezza richieste simultanee o sovrapposte (la Beta gestisce un solo invio in sospeso).
 - [ ] Recuperare da blocchi di Word, interruzioni di rete, riavvii e risposte incerte, senza invii duplicati.
+- [ ] Valutare separatamente le notifiche native di errore senza alterare gli avvisi di recupero esistenti ([#2](https://github.com/tiertoast/HalleyMac/issues/2)).
 - [ ] Ampliare i test e gli strumenti di recupero per il ciclo di vita dei documenti temporanei.
 - [ ] Migliorare la gestione dei diversi ambienti Halley autorizzati senza indebolire la convalida di host e percorsi.
 - [ ] Migliorare test, documentazione e packaging; valutare firma Developer ID e notarizzazione Apple. Le build locali restano supportate.
 
-## 0.7.x — Studio di fattibilità della firma digitale
+## [0.7.x — Studio di fattibilità della firma digitale](https://github.com/tiertoast/HalleyMac/issues/5)
 - [ ] Studiare il flusso Windows originale su documenti fittizi autorizzati.
 - [ ] Verificare il middleware smart card / Bit4id sulle versioni macOS previste.
 - [ ] Definire i formati PDF/CAdES/PAdES e la restituzione sicura a Halley.

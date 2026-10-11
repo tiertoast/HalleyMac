@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "Security / Sicurezza"
+    url: "https://github.com/tiertoast/HalleyMac/security"
+    about: "Do not disclose vulnerabilities or sensitive data in public issues; consult SECURITY.md."
+  - name: "Documentation / Documentazione"
+    url: "https://github.com/tiertoast/HalleyMac/blob/main/README.md"
+    about: "Read the installation, license, and privacy guidelines before posting."
