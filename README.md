@@ -4,15 +4,13 @@
 
 **Client macOS indipendente per la modifica dei documenti RTF negli ambienti web Halley.**
 
-**Versione pubblicata: 0.5.0 Beta · Build 16** — [Scarica l'installer DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.0-beta/HalleyMac-0.5.0-beta-arm64.dmg) · [Note di rilascio](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta)
-
-> **0.5.1 Beta · Build 17:** codice già integrato in `main` e collaudato localmente (notifiche, DMG, Word/Halley); **la relativa GitHub Release non è ancora pubblicata**. Il download disponibile resta la 0.5.0 Beta. Consulta la [cronologia](CHANGELOG.md) e il [piano di verifica](docs/TESTPLAN.md).
+**Versione pubblicata: 0.5.1 Beta · Build 17** — [Scarica l'installer DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.1-beta/HalleyMac-0.5.1-beta-arm64.dmg) · [Note di rilascio](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta)
 
 HalleyMac collega il protocollo `halley://` al flusso di modifica in **Microsoft Word per macOS**. Gestisce l'apertura del documento, ne monitora la chiusura e trasmette al gestionale il file RTF salvato, anche quando non sono state apportate modifiche.
 
 > **Progetto non ufficiale.** HalleyMac è sviluppato in modo indipendente, non è affiliato né ufficialmente supportato da Halley. È distribuito come **Beta** per ambienti autorizzati; non è garantita la compatibilità con tutte le installazioni. Il sorgente è concesso secondo [PolyForm Noncommercial 1.0.0](LICENSE): la disponibilità pubblica del codice non autorizza usi commerciali.
 
-## Funzionalità attuali (codice 0.5.1 Beta)
+## Funzionalità attuali (0.5.1 Beta)
 
 ### Integrazione con Halley e Word
 
@@ -52,7 +50,7 @@ HalleyMac è un'app della **barra dei menu**: normalmente non compare nel Dock. 
 
 ## Installazione
 
-1. Apri la [Release 0.5.0 Beta](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta) e scarica **`HalleyMac-0.5.0-beta-arm64.dmg`**.
+1. Apri la [Release 0.5.1 Beta](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta) e scarica **`HalleyMac-0.5.1-beta-arm64.dmg`**.
 2. Chiudi eventuali istanze di HalleyMac già aperte.
 3. Apri il DMG e trascina **HalleyMac** nella cartella **Applicazioni**; sostituisci la versione precedente se richiesto.
 4. Avvia HalleyMac da Applicazioni e autorizza il controllo di Word quando macOS lo richiede.
@@ -124,7 +122,7 @@ Le Pull Request seguono le [linee guida sui contributi](CONTRIBUTING.md); il pro
 - [Sicurezza e segnalazioni](SECURITY.md) · [English](SECURITY.en.md)
 - [Licenza PolyForm Noncommercial 1.0.0](LICENSE) · [Copyright e avvisi](NOTICE)
 - [Contributi](CONTRIBUTING.md) · [English](CONTRIBUTING.en.md)
-- [Checklist per rendere pubblico il progetto](docs/PUBLICATION_CHECKLIST.md) · [English](docs/PUBLICATION_CHECKLIST.en.md)
+- [Checklist di pubblicazione](docs/PUBLICATION_CHECKLIST.md) · [English](docs/PUBLICATION_CHECKLIST.en.md)
 - [Supporto](SUPPORT.md) · [Regole della comunità](CODE_OF_CONDUCT.md)
 
 **Riservatezza:** i documenti temporanei possono contenere dati amministrativi o personali. Utilizzare soltanto account e documenti autorizzati. Non inserire nel repository o nelle segnalazioni credenziali, file RTF, catture HAR/SAZ, certificati o componenti proprietari di Halley/Bit4id.

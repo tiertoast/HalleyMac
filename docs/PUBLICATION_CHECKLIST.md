@@ -2,7 +2,7 @@
 
 **Italiano** · [English](PUBLICATION_CHECKLIST.en.md)
 
-Questa checklist prepara la visibilità pubblica di HalleyMac e la pubblicazione della **0.5.1 Beta · Build 17**. Non avvia né richiede GitHub Actions.
+Registro di pubblicazione: **[0.5.1 Beta · Build 17](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta)** è pubblica con DMG e checksum. Non sono state avviate GitHub Actions.
 
 ## Prima di cambiare visibilità
 
@@ -25,17 +25,17 @@ Questa checklist prepara la visibilità pubblica di HalleyMac e la pubblicazione
 
 ## Visibilità e protezioni GitHub
 
-- [ ] **Settings → General → Danger Zone → Change repository visibility → Public**, solo dopo aver completato l'audit.
-- [ ] In **Settings → Rules → Rulesets**, creare un ruleset per `main`: obbligo PR, blocco force push e cancellazione, nessuna approvazione obbligatoria se l'unico manutentore è lo stesso autore; evitare required checks non disponibili senza CI.
+- [x] **Visibilità repository:** Public (verificata su GitHub l'11 ottobre 2026).
+- [x] Ruleset **`Protect main`** attivo: PR obbligatorie, force push e cancellazione bloccati, 0 approvazioni richieste e nessuno status check obbligatorio.
 - [ ] Verificare le funzionalità di sicurezza disponibili e, se possibile, abilitare secret scanning, push protection e **Private Vulnerability Reporting**.
 - [ ] Verificare da una sessione non autenticata il README pubblico, [LICENSE](../LICENSE), [NOTICE](../NOTICE) e l'avviso di indipendenza da Halley.
 
 ## Tag e Release
 
-- [ ] Creare il tag annotato **`v0.5.1-beta`** su `main` **dopo** il merge della licenza e dei file NOTICE nel commit definitivo.
-- [ ] Creare la GitHub Release **Pre-release**, titolo **HalleyMac 0.5.1 Beta — Build 17**, usando [la bozza delle note](RELEASE_0.5.1.md).
-- [ ] Caricare il DMG **ricompilato dopo l'inclusione della licenza** e `DMG_SHA256SUMS.txt`. Non caricare documenti, configurazioni o log reali.
-- [ ] Verificare download, hash SHA-256, accesso al sorgente, avviso `Required Notice` e URL ufficiale della licenza.
+- [x] Tag annotato **`v0.5.1-beta`** verificato sul commit finale Build 17 `fd179c6af726856e45259f1b73d39eb93078e535`.
+- [x] [Pre-release GitHub 0.5.1 Beta — Build 17](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta) pubblicata con le [note di rilascio](RELEASE_0.5.1.md).
+- [x] **HalleyMac-0.5.1-beta-arm64.dmg** e **DMG_SHA256SUMS.txt** allegati alla pre-release; nessun documento amministrativo allegato.
+- [x] GitHub mostra entrambi gli allegati e il digest SHA-256 (`eb8df01931e99fe65dc38889d7a2f88c7dc5334ad92623f138329793fcfa4258`); checksum locale confermato dall'autore. Required Notice e link alla licenza verificati nelle note. Non ripetuto un download indipendente.
 - [ ] Mantenere invariato il tag storico `v0.5.0-beta`. Per la Release precedente, se necessario, aggiornare soltanto le **note della Release** per rimandare alle condizioni di licenza attuali senza modificare il vecchio tag.
 
 > Una repository pubblica con licenza **noncommercial** è *source-available* e non open source secondo la definizione OSI. Il fork visibile su GitHub non è equivalente all'autorizzazione allo sfruttamento commerciale.

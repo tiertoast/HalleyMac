@@ -2,7 +2,7 @@
 
 **Italiano** · [English](ROADMAP.en.md)
 
-La **[0.5.0 Beta · Build 16](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta)** è la versione distribuita nella GitHub Release attuale. **`main` contiene già la 0.5.1 Beta · Build 17**, collaudata localmente e in attesa della relativa Release. Manteniamo la compatibilità con il protocollo Halley e verifichiamo gli aggiornamenti localmente.
+La **[0.5.1 Beta · Build 17](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta)** è la versione attualmente distribuita. La precedente [0.5.0 Beta](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta) rimane disponibile. Manteniamo la compatibilità con il protocollo Halley e verifichiamo gli aggiornamenti localmente.
 
 ## 0.5.0 — Identità grafica, interfaccia e gestione documenti ✅
 Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzato e pulizia sicura delle copie locali. Conserva le richieste non confermate, verifica l'impronta SHA-256 dei documenti inviati e blocca le operazioni distruttive durante le attività non sicure. Build e installer sono stati verificati localmente.
@@ -25,7 +25,7 @@ Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzat
 - [x] Test di recupero dopo riavvio, cancellazioni parziali e file creati da versioni precedenti.
 - [x] Nessuna cancellazione automatica dei documenti precedenti alla gestione degli stati.
 
-## [0.5.1 — Notifiche e manutenzione](https://github.com/tiertoast/HalleyMac/issues/12) (Build 17, collaudo completato; Release in preparazione)
+## [0.5.1 — Notifiche e manutenzione](https://github.com/tiertoast/HalleyMac/issues/12) (Build 17, pubblicata l'11 ottobre 2026)
 - [x] Notifica nativa di ricezione confermata: attiva di default, senza suoni, testo generico e autorizzazione gestita da macOS.
 - [x] Preferenza per disattivare/riattivare le notifiche.
 - [x] Volume DMG con icona standard macOS; icona dell'app e scena Finder conservate.
@@ -34,7 +34,7 @@ Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzat
 - [x] Conservati gli avvisi di errore e l'invio manuale; nessuna notifica di successo in caso di esito incerto.
 - [x] Merge della [PR #10](https://github.com/tiertoast/HalleyMac/pull/10): PolyForm Noncommercial 1.0.0, copyright, finestra Informazioni con link alla licenza, file LICENSE/NOTICE nel bundle e documentazione bilingue.
 - [x] Test locale della build e DMG con licenza e «Informazioni» superato; scansione cronologia Git con Gitleaks senza segnalazioni.
-- [ ] Passaggio a repository pubblico, protezioni GitHub, tag annotato e Release 0.5.1 con DMG e checksum. Seguono le attività della [Issue #12](https://github.com/tiertoast/HalleyMac/issues/12).
+- [x] Repository pubblico, ruleset `Protect main` attivo, tag annotato `v0.5.1-beta` e [pre-release con DMG e checksum](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta). [Issue #12](https://github.com/tiertoast/HalleyMac/issues/12) completata.
 
 ## [0.5.2 — Accessibilità](https://github.com/tiertoast/HalleyMac/issues/11)
 - [ ] Verifica VoiceOver, etichette e ordine di navigazione da tastiera.

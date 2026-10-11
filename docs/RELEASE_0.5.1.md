@@ -1,6 +1,6 @@
 # HalleyMac 0.5.1 Beta — Build 17
 
-> **Bozza delle note della GitHub Release — pubblicare soltanto dopo il controllo finale del DMG e del repository.**
+> **Release pubblicata:** [v0.5.1-beta](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta) — 11 ottobre 2026.
 
 **Italiano**
 
@@ -34,4 +34,3 @@ The code is **source-available** for uses permitted under the **noncommercial** 
 
 **Installazione / Installation:** DMG per Apple Silicon. Applicazione firmata ad-hoc, **non notarizzata** da Apple; su alcune versioni macOS può essere necessaria l'autorizzazione in Privacy e sicurezza. Evitare la disattivazione globale di Gatekeeper.
 
-**Prima di allegare i file / Before attaching assets:** inserire `HalleyMac-0.5.1-beta-arm64.dmg` e `DMG_SHA256SUMS.txt` **rigenerati dopo il merge della licenza**. Non allegare vecchi DMG privi dei file di licenza.
