@@ -1,6 +1,6 @@
 # Roadmap
 
-**[0.5.0 Beta · Build 16](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta)** is the latest published GitHub Release. **`main` already includes 0.5.1 Beta · Build 17**, locally verified and awaiting publication. Future changes must preserve the Halley protocol and pass local regression checks.
+**[0.5.1 Beta · Build 17](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta)** is the current published pre-release. The previous [0.5.0 Beta](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta) remains available. Future changes must preserve the Halley protocol and pass local regression checks.
 
 ## 0.5.0 — Native macOS UI and document safeguards ✅ Released 2026-10-10
 - [x] Original blue/purple comet app icon and monochrome menu bar template.
@@ -15,7 +15,7 @@
 - [ ] Comprehensive accessibility and VoiceOver review (planned for 0.5.2).
 
 
-## [0.5.1 — Notifications and maintenance](https://github.com/tiertoast/HalleyMac/issues/12) (Build 17, QA passed; Release pending)
+## [0.5.1 — Notifications and maintenance](https://github.com/tiertoast/HalleyMac/issues/12) (Build 17, released 2026-10-11)
 - [x] Native silent acknowledgment notification, enabled by default and subject to macOS permission, without sensitive identifiers.
 - [x] Opt-out preference and re-enable flow.
 - [x] Standard macOS mounted-DMG icon; app icon and styled Finder window unchanged.
@@ -23,7 +23,7 @@
 - [x] Local build, offline tests, notifications ON/OFF, DMG, and Word/Halley regression passed; merged into `main`. Manual upload and existing error warnings preserved.
 - [x] Merged [PR #10](https://github.com/tiertoast/HalleyMac/pull/10): PolyForm Noncommercial 1.0.0, copyright, About-window license link, LICENSE/NOTICE within the app, bilingual documentation.
 - [x] Locally validated the updated app and licensed DMG; Gitleaks reported no findings in Git history.
-- [ ] Make the repository public, enable GitHub protections, create an annotated version tag and publish 0.5.1 DMG + checksum. Track via [Issue #12](https://github.com/tiertoast/HalleyMac/issues/12).
+- [x] Public repository, active `Protect main` ruleset, annotated `v0.5.1-beta` tag and [pre-release with DMG and checksum](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta). [Issue #12](https://github.com/tiertoast/HalleyMac/issues/12) completed.
 
 ## [0.5.2 — Accessibility](https://github.com/tiertoast/HalleyMac/issues/11)
 - [ ] VoiceOver labeling, keyboard focus/navigation.
