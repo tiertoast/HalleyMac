@@ -1,8 +1,4 @@
-"""DMG Finder config — HalleyMac Beta.
-
-Usa dmgbuild per costruire il .DS_Store senza Finder o AppleScript GUI
-sui runner GitHub Actions. Le icone sono quelle vere del filesystem.
-"""
+"""Configurazione grafica del volume DMG; non richiede la GUI di Finder."""
 import os
 
 app = os.path.abspath(defines["app"])
@@ -21,8 +17,7 @@ format = "UDZO"
 size = "128M"
 filesystem = "HFS+"
 
-# Nessuna icona personalizzata del volume: Finder usa quella standard.
-# AppIcon.icns dentro HalleyMac.app rimane invariata.
+# Nessuna icona del volume: macOS mostra quella standard dell'immagine disco.
 
 # TIFF multi-risoluzione 600x400pt + 1200x800px per display Retina.
 background = background_path
