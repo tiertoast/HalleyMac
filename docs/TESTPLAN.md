@@ -9,15 +9,15 @@
 - Ripetere un invio automatico confermato e uno con notifiche disattivate; confermare che la gestione dei documenti e i messaggi restino invariati.
 - Rigenerare il DMG e verificare la grafica già approvata e l'icona standard del volume.
 
-## Controlli finali prima di rendere pubblica la 0.5.1
+## Controlli di rilascio 0.5.1 (storico pre-pubblicazione)
 
-La Build 17 è stata collaudata localmente e il codice è già integrato in `main`. Dopo l'aggiunta dei file di licenza al bundle, prima del rilascio pubblico:
+La Build 17 è stata collaudata localmente e il codice è già integrato in `main`. Controlli eseguiti prima del rilascio pubblico, conservati come riferimento per regressioni successive:
 
 1. Compilare dalla versione aggiornata di `main` con `bash ./build.sh`. Controllare che `dist/HalleyMac.app/Contents/Resources/LICENSE` contenga il testo ufficiale **PolyForm Noncommercial 1.0.0** e che `NOTICE` contenga la riga `Required Notice: Copyright (c) 2026 Andrea Oregioni.`.
 2. Rieseguire `bash ./scripts/build_dmg.sh artifacts`: deve verificare anche la presenza di LICENSE e NOTICE nel volume montato.
 3. Verificare nel Finder il DMG, la firma ad-hoc, l'icona standard del volume e lo sfondo approvato; effettuare un rapido test di apertura app e notifiche.
 4. Verificare che la descrizione della GitHub Release 0.5.1 includa il collegamento alla licenza e la riga di copyright obbligatoria.
-5. **Non pubblicare repository e Release** finché non sono stati verificati cronologia Git, assenza di segreti/dati reali, titolarità delle risorse e impostazioni di sicurezza.
+5. **Prima della pubblicazione erano da verificare** cronologia Git, assenza di segreti/dati reali, titolarità delle risorse e impostazioni di sicurezza.
 
 ## Collaudo 0.5.1 Beta · Build 17 (registrazione delle prove eseguite)
 
@@ -36,7 +36,7 @@ La Build 17 è stata collaudata localmente e il codice è già integrato in `mai
 
 **Italiano** · [English](TESTPLAN.en.md)
 
-**Versione di riferimento: [0.5.0 Beta · Build 16](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta)**
+**Versione di riferimento: [0.5.1 Beta · Build 17](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta)**
 
 Il flusso principale con Microsoft Word e Halley e l'installazione tramite DMG sono stati collaudati manualmente prima del rilascio. Questo piano raccoglie i controlli da ripetere dopo ogni modifica e distingue le prove di base dagli scenari ancora da approfondire. Non è una certificazione di compatibilità con tutti gli ambienti Halley o con tutte le versioni di Word.
 
@@ -47,7 +47,7 @@ Il flusso principale con Microsoft Word e Halley e l'installazione tramite DMG s
 - Scaricare il DMG dalla **Release**, non dagli artifact temporanei di GitHub Actions.
 - Aprire il DMG: finestra Finder **600 × 400 pt**, sfondo spaziale Retina, titolo HalleyMac centrato, freccia arrotondata e collegamento Applications. Verificare la leggibilità delle etichette.
 - Trascinare l'app in Applicazioni, aprirla e verificare la presenza della cometa nella **barra dei menu** (nessuna icona nel Dock, comportamento intenzionale).
-- Verificare **Informazioni** (700 × 420 pt): cometa statica su fondo spaziale continuo, autore, versione **0.5.0**, build **16**, link GitHub e avvertenza di indipendenza dal fornitore.
+- Verificare **Informazioni** (700 × 420 pt): cometa statica su fondo spaziale continuo, autore, versione **0.5.1**, build **17**, link GitHub e avvertenza di indipendenza dal fornitore.
 - In **Impostazioni → Aspetto**, passare tra Automatico / Chiaro / Scuro, anche con le finestre aperte; cambiare il tema di macOS quando è selezionato Automatico. La scelta deve persistere dopo il riavvio dell'app.
 - L'app è firmata ad-hoc, **non notarizzata**: un'eventuale autorizzazione iniziale deve avvenire nelle impostazioni Privacy e sicurezza, senza disattivare globalmente Gatekeeper.
 
