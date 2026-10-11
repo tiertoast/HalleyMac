@@ -4,9 +4,9 @@
 
 ## Published release
 
-**HalleyMac 0.5.0 Beta · Build 16** is available from the [official GitHub Release](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta).
+**HalleyMac 0.5.1 Beta · Build 17** is available from its [GitHub pre-release](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta). Version 0.5.0 remains available in release history.
 
-The destination Mac needs **neither Xcode nor GitHub Actions** to install it: download [`HalleyMac-0.5.0-beta-arm64.dmg`](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.0-beta/HalleyMac-0.5.0-beta-arm64.dmg), open it and drag the app to Applications. Release access depends on repository visibility. Once the repository is public, downloads are available without an invitation.
+The destination Mac needs **neither Xcode nor GitHub Actions** to install it: download [`HalleyMac-0.5.1-beta-arm64.dmg`](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.1-beta/HalleyMac-0.5.1-beta-arm64.dmg), open it and drag the app to Applications. The repository is public.
 
 The app is **ad-hoc signed, not Apple-notarized**. macOS may ask for first-run approval in **System Settings → Privacy & Security**. Do not disable Gatekeeper system-wide.
 
@@ -54,6 +54,6 @@ Temporary Actions artifacts can expire. Distribute a verified release through **
 
 **Compilation alone does not test the real Word/Halley round trip.** Follow the [regression checklist](TESTPLAN.en.md) before publishing updates.
 
-Build 17 is already merged into `main`; the 0.5.1 Release will follow the publication-readiness checks. Local builds embed [LICENSE](../LICENSE) and [NOTICE](../NOTICE) in the app for DMG recipients.
+Build 17 is merged into `main` and the 0.5.1 pre-release is published. Local builds embed [LICENSE](../LICENSE) and [NOTICE](../NOTICE) in the app for DMG recipients.
 
 Do not commit or upload administrative documents, credentials, sensitive network logs, or proprietary third-party software to the repository or artifacts.
