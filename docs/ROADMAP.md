@@ -12,7 +12,7 @@ Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzat
 - [x] Finestra Informazioni compatta (700 × 420 pt) a due pannelli: crediti a sinistra, cometa statica di medie dimensioni al centro dello spazio a destra.
 - [x] Installer .dmg da 600 × 400 pt con sfondo spaziale Retina, freccia arrotondata e collegamento Applicazioni.
 - [x] Preferenza Aspetto: Automatico / Chiaro / Scuro (default Automatico), aggiorna menu e finestre senza riavvio.
-- [ ] Terminologia uniforme e accessibilità, test VoiceOver.
+- [ ] Verifica approfondita dell'accessibilità e VoiceOver (programmata per la 0.5.2).
 
 ### Secondo step — Impostazioni
 - [x] Pannello Impostazioni con scelta durata: 1 / 7 / 30 giorni / Mai.
@@ -25,10 +25,18 @@ Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzat
 - [x] Test di recupero dopo riavvio, cancellazioni parziali e file creati da versioni precedenti.
 - [x] Nessuna cancellazione automatica dei documenti precedenti alla gestione degli stati.
 
-## 0.5.1 — Notifiche
-- [ ] Notifica facoltativa di invio riuscito tramite il sistema macOS.
-- [ ] Segnalazioni degli errori utili senza mostrare nomi o contenuti riservati.
-- [ ] Mantenere l'invio manuale.
+## 0.5.1 — Notifiche e manutenzione (Build 17, in collaudo)
+- [x] Notifica nativa di ricezione confermata: attiva di default, senza suoni, testo generico e autorizzazione gestita da macOS.
+- [x] Preferenza per disattivare/riattivare le notifiche.
+- [x] Volume DMG con icona standard macOS; icona dell'app e scena Finder conservate.
+- [x] Separazione dei componenti per notifiche e registro diagnostico; filtro degli eventi e codice d'errore AppleScript verificabile.
+- [ ] Compilazione locale e collaudo manuale prima del merge; comportamento Word/Halley invariato.
+- [ ] Mantenere avvisi di errore e invio manuale, senza notifiche di successo in caso di esito incerto.
+
+## 0.5.2 — Accessibilità
+- [ ] Verifica VoiceOver, etichette e ordine di navigazione da tastiera.
+- [ ] Verifica contrasto e leggibilità; annunci accessibili degli stati.
+- [ ] Eventuali correzioni mirate senza ridisegnare le finestre.
 
 ## 0.6.0 — Compatibilità e affidabilità
 - [ ] Verificare e documentare le combinazioni supportate di macOS, Word e browser.

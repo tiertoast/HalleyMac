@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.1-beta] — Build 17 · Development / QA
+
+- Silent macOS notification after the server acknowledges the upload with HTTP `200` and `OK`. Enabled by default; can be disabled in Preferences. Permission requested on first acknowledged upload or explicit opt-in.
+- Generic notification without filenames, URLs, document identifiers or administrative data. Uncertain uploads retain existing warnings and manual recovery.
+- DMG installer now uses the default mounted-volume icon; the app icon and custom Finder artwork are unchanged.
+- Maintenance: extracted notifications and the privacy-filtered event logger from `main.swift`. Sanitized numeric AppleScript diagnostic codes are now recorded.
+- Conservative source polish: removed legacy build commentary, clarified component responsibilities, reused the document-directory setting and aligned menu-status text color with Light/Dark appearance.
+- **Local build, offline tests, installer, notification and authorized dummy-document regression still required.** No changes to the Halley upload protocol.
+
 ## [0.5.0-beta] — 2026-10-10 · Build 16 · Released
 
 - Original blue/purple comet icon and monochrome menu bar symbol.

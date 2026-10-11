@@ -1,0 +1,50 @@
+import Foundation
+
+/// Registro diagnostico con eventi privi di URL, nomi di documenti e credenziali.
+final class HalleyEventLogger {
+    let fileURL: URL
+
+    private static let allowedEvents: Set<String> = [
+        "app.started", "operation.begin", "instructions.valid", "instructions.failed",
+        "instructions.encoding_error", "instructions.invalid", "initial_post.sent",
+        "initial_post.failed", "initial_post.ok", "rtf.failed", "rtf.invalid",
+        "rtf.write_failed", "word.not_found", "word.open_failed", "word.opened",
+        "upload.sent", "upload.ok", "upload.uncertain", "upload.local_invalid",
+        "auto.enabled", "auto.disabled", "upload.auto_started", "upload.manual_started",
+        "cache.cleanup.completed", "cache.cleanup.failed", "cache.state_save_failed",
+        "word.monitor_started", "word.monitor_seen_open", "word.monitor_closed_stable",
+        "word.monitor_no_open", "word.monitor_permission_or_error",
+        "word.monitor_invalid_rtf", "word.monitor_read_failed",
+        "word.monitor_unchanged_autosend", "word.monitor_modified_autosend"
+    ]
+
+    init() {
+        let folder = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Logs/HalleyMac", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        // Nome mantenuto per continuità con il registro della 0.5.0.
+        fileURL = folder.appendingPathComponent("halley-0.5.0.log")
+    }
+
+    func createFileIfNeeded() {
+        if !FileManager.default.fileExists(atPath: fileURL.path) {
+            _ = FileManager.default.createFile(atPath: fileURL.path, contents: Data())
+        }
+    }
+
+    func append(_ event: String) {
+        let errorPrefix = "word.monitor_osascript_error_code."
+        let suffix = String(event.dropFirst(errorPrefix.count))
+        let isErrorCode = event.hasPrefix(errorPrefix) &&
+            suffix.count <= 7 && Int(suffix) != nil
+        guard Self.allowedEvents.contains(event) || isErrorCode else { return }
+
+        let message = "\(ISO8601DateFormatter().string(from: Date())) \(event)\n"
+        guard let data = message.data(using: .utf8) else { return }
+        createFileIfNeeded()
+        guard let file = FileHandle(forWritingAtPath: fileURL.path) else { return }
+        file.seekToEndOfFile()
+        file.write(data)
+        file.closeFile()
+    }
+}

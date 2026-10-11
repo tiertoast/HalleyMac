@@ -1,5 +1,6 @@
 # Xcode/macOS compilation output
 dist/
+artifacts/
 .build/
 DerivedData/
 *.app/
@@ -34,6 +35,7 @@ DerivedData/
 *.crt
 *.mobileprovision
 *.zip
+*.dmg
 *.msi
 *.exe
 *.dll

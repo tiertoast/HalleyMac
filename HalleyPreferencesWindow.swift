@@ -45,6 +45,14 @@ final class HalleyAdaptiveBackgroundView: NSView {
 enum HalleySettings {
     private static let retentionKey = "HalleyMac.documentRetentionDays"
     private static let appearanceKey = "HalleyMac.appearanceMode"
+    private static let notificationsKey = "HalleyMac.uploadNotificationsEnabled"
+
+    // Gli aggiornamenti dalla 0.5.0 mantengono le notifiche abilitate
+    // finché l'utente non sceglie esplicitamente di disattivarle.
+    static var uploadNotificationsEnabled: Bool {
+        get { UserDefaults.standard.object(forKey: notificationsKey) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: notificationsKey) }
+    }
 
     static var appearanceMode: HalleyAppearanceMode {
         get {
@@ -81,6 +89,7 @@ final class HalleyPreferencesWindow: NSObject {
     private var window: NSWindow?
     private var retentionPopup: NSPopUpButton?
     private var appearancePopup: NSPopUpButton?
+    private var notificationsCheckbox: NSButton?
     var onAppearanceChanged: (() -> Void)?
     private var statisticsLabel: NSTextField?
     // Fornita dal delegate: vieta la pulizia durante una richiesta Halley.
@@ -92,13 +101,14 @@ final class HalleyPreferencesWindow: NSObject {
         if let existing = window {
             selectCurrentValue()
             selectAppearanceValue()
+            selectNotificationsValue()
             refreshStatistics()
             NSApp.activate(ignoringOtherApps: true)
             existing.makeKeyAndOrderFront(nil)
             return
         }
         let width: CGFloat = 475
-        let height: CGFloat = 465
+        let height: CGFloat = 520
         let created = NSWindow(
             contentRect: CGRect(x: 0, y: 0, width: width, height: height),
             styleMask: [.titled, .closable],
@@ -153,7 +163,24 @@ final class HalleyPreferencesWindow: NSObject {
         appearanceRow.addArrangedSubview(appearance)
         stack.addArrangedSubview(appearanceRow)
         selectAppearanceValue()
-        stack.setCustomSpacing(16, after: appearanceRow)
+        stack.setCustomSpacing(12, after: appearanceRow)
+
+        let notification = NSButton(
+            checkboxWithTitle: "Notifiche di ricezione documenti",
+            target: self, action: #selector(updateNotifications(_:))
+        )
+        notification.toolTip = "Mostra una notifica silenziosa solo dopo la conferma HTTP del server Halley."
+        notificationsCheckbox = notification
+        stack.addArrangedSubview(notification)
+        selectNotificationsValue()
+        let notificationNote = label(
+            "Attive per impostazione predefinita, senza suoni. macOS può richiedere l'autorizzazione.",
+            size: 11, color: .secondaryLabelColor
+        )
+        notificationNote.maximumNumberOfLines = 2
+        notificationNote.preferredMaxLayoutWidth = width - 60
+        stack.addArrangedSubview(notificationNote)
+        stack.setCustomSpacing(16, after: notificationNote)
 
         let row = NSStackView()
         row.orientation = .horizontal
@@ -224,6 +251,17 @@ final class HalleyPreferencesWindow: NSObject {
         case .automatic: appearancePopup?.selectItem(at: 0)
         case .light: appearancePopup?.selectItem(at: 1)
         case .dark: appearancePopup?.selectItem(at: 2)
+        }
+    }
+
+    private func selectNotificationsValue() {
+        notificationsCheckbox?.state = HalleySettings.uploadNotificationsEnabled ? .on : .off
+    }
+
+    @objc private func updateNotifications(_ sender: NSButton) {
+        HalleySettings.uploadNotificationsEnabled = (sender.state == .on)
+        if HalleySettings.uploadNotificationsEnabled {
+            HalleyNotificationService.shared.requestPermissionIfNeeded()
         }
     }
 

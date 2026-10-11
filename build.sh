@@ -13,8 +13,13 @@ ICON_TOOL_DIR="$(mktemp -d)"
 trap 'rm -rf "$ICON_TOOL_DIR"' EXIT
 xcrun swiftc -parse-as-library -O -framework AppKit IconFactory.swift -o "$ICON_TOOL_DIR/halley-icons"
 "$ICON_TOOL_DIR/halley-icons" "$APP/Contents/Resources" "Assets/AppIconApproved_1024.webp"
-xcrun swiftc -O -framework AppKit -framework Carbon HalleyCore.swift HalleyDocumentStore.swift HalleyAboutWindow.swift HalleyPreferencesWindow.swift main.swift -o "$APP/Contents/MacOS/HalleyMac"
-# Optional local ad-hoc signature; not for distribution as a notarized application.
+xcrun swiftc -O \
+  -framework AppKit -framework Carbon -framework UserNotifications \
+  HalleyCore.swift HalleyDocumentStore.swift \
+  HalleyEventLogger.swift HalleyNotificationService.swift \
+  HalleyAboutWindow.swift HalleyPreferencesWindow.swift main.swift \
+  -o "$APP/Contents/MacOS/HalleyMac"
+# Firma ad-hoc locale; per la notarizzazione occorre una firma Developer ID.
 codesign --force --deep --sign - "$APP"
 echo "App creata: $APP"
 echo "Compilazione completata. Per installare in /Applications: bash ./install.sh"

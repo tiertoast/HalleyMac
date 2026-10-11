@@ -1,4 +1,4 @@
--- Word e' presente sui Mac degli utenti, ma non sui runner GitHub.
+-- Legge solo i documenti aperti in Word per identificare la chiusura dell'RTF.
 -- Le istruzioni specifiche di Word vengono interpretate solo all'esecuzione.
 -- Gli errori vengono propagati; non trattare un errore come "CLOSED".
 on run argv

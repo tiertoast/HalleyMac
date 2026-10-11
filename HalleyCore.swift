@@ -1,6 +1,6 @@
 import Foundation
 
-// Core logic for the controlled HalleyMac test. Network activity is in main.swift.
+// Parsing e costruzione dei messaggi Halley, senza dipendenze di rete.
 enum HalleyParseError: LocalizedError {
     case malformedURI, invalidScheme, untrustedHost, unsupportedCommand
     case missingParameter(String), duplicateParameter(String), invalidInstruction(String), invalidRecordID
@@ -160,9 +160,7 @@ struct HalleyUploadMessage {
               contents.prefix(64).range(of: Data("{\\rtf".utf8)) != nil else {
             throw HalleyParseError.invalidInstruction("file RTF non valido o troppo grande")
         }
-        // Costruisce l'intestazione multipart a segmenti. La lunga concatenazione
-        // precedente portava il compilatore Swift macOS a superare il timeout
-        // durante il type-check, pur essendo sintatticamente corretta.
+        // Parti separate per semplificare il type-check Swift.
         let headerParts: [String] = [
             "--\(boundary)\r\n",
             "Content-Disposition: form-data; name=\"nrec\"\r\n\r\n",

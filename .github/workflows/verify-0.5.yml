@@ -1,4 +1,4 @@
-name: Verifica HalleyMac 0.5 Beta
+name: Verifica HalleyMac 0.5.1 Beta (manuale)
 
 # Esecuzione ESCLUSIVAMENTE manuale: evita consumo dei minuti Actions
 # su ogni push e sugli aggiornamenti della Pull Request.
@@ -39,7 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts
-          ditto -c -k --sequesterRsrc --keepParent dist/HalleyMac.app             artifacts/HalleyMac-0.5.0-beta-preview-arm64.zip
+          ditto -c -k --sequesterRsrc --keepParent dist/HalleyMac.app             artifacts/HalleyMac-0.5.1-beta-preview-arm64.zip
           (cd artifacts && shasum -a 256 *.zip > SHA256SUMS.txt)
       - name: Crea e verifica DMG con finestra Finder personalizzata
         shell: bash
@@ -49,18 +49,18 @@ jobs:
       - name: Carica app ZIP
         uses: actions/upload-artifact@v6
         with:
-          name: HalleyMac-0.5.0-beta-preview-arm64
+          name: HalleyMac-0.5.1-beta-preview-arm64
           path: |
-            artifacts/HalleyMac-0.5.0-beta-preview-arm64.zip
+            artifacts/HalleyMac-0.5.1-beta-preview-arm64.zip
             artifacts/SHA256SUMS.txt
           retention-days: 14
           if-no-files-found: error
       - name: Carica installatore DMG
         uses: actions/upload-artifact@v6
         with:
-          name: HalleyMac-0.5.0-beta-installer-arm64
+          name: HalleyMac-0.5.1-beta-installer-arm64
           path: |
-            artifacts/HalleyMac-0.5.0-beta-arm64.dmg
+            artifacts/HalleyMac-0.5.1-beta-arm64.dmg
             artifacts/DMG_SHA256SUMS.txt
           retention-days: 14
           if-no-files-found: error

@@ -1,5 +1,29 @@
 # Piano di verifica e regressione — HalleyMac
 
+### Verifica di manutenzione del codice
+
+- Eseguire `bash -n build.sh install.sh scripts/build_dmg.sh` per controllare la sintassi degli script shell.
+- Eseguire i test offline del protocollo e compilare la Build 17 con `bash ./build.sh`.
+- Verificare che **Apri cartella documenti temporanei** apra la stessa directory mostrata nelle Impostazioni.
+- Durante un invio, verificare la leggibilità di «Stato: Invio in corso» nei temi Chiaro e Scuro.
+- Ripetere un invio automatico confermato e uno con notifiche disattivate; confermare che la gestione dei documenti e i messaggi restino invariati.
+- Rigenerare il DMG e verificare la grafica già approvata e l'icona standard del volume.
+
+## Collaudo 0.5.1 Beta · Build 17 (prima del merge)
+
+**Compilare localmente** sul ramo `feature/0.5.1-polish`; GitHub Actions non devono essere avviate.
+
+1. Eseguire i test offline e `bash ./build.sh`. Verificare in `dist/HalleyMac.app/Contents/Info.plist` versione `0.5.1`, build `17`.
+2. Aprire **Impostazioni**: «Notifiche di ricezione documenti» deve essere selezionata al primo avvio di un profilo esistente della 0.5.0 e dopo il primo avvio pulito; il valore deve persistere.
+3. Eseguire un invio automatico con un documento fittizio autorizzato; **solo quando il server risponde HTTP 200 + OK** deve comparire la notifica: «Il server Halley ha confermato la ricezione del documento.» Nessun suono, nome del file, record, indirizzo o dato riservato. Al primo utilizzo macOS può richiedere il permesso.
+4. Disattivare la preferenza e ripetere un invio confermato: nessuna notifica. Riattivarla e controllare il comportamento; se macOS ha negato il permesso, rispettare le impostazioni di sistema.
+5. In caso di errore rete o risposta non confermata **non** mostrare una notifica di successo; l'RTF deve rimanere disponibile e la finestra di avviso deve mantenere il recupero manuale.
+6. Eseguire un invio manuale di recupero e verificare che l'avviso precedente rimanga funzionante.
+7. Generare il DMG con `bash ./scripts/build_dmg.sh artifacts`; aprirlo nel Finder e verificare che il volume montato abbia **l'icona standard di macOS**. L'icona di `HalleyMac.app`, sfondo spaziale, disposizione icone e trascinamento in Applicazioni devono essere invariati.
+8. Se possibile, simulare un errore del monitoraggio Word per confermare che il registro diagnostico accetti un codice AppleScript numerico senza riportare URL, nomi di documenti o contenuti.
+
+**Rimane da fare:** controllo VoiceOver/navigazione/contrasto approfondito nella 0.5.2.
+
 **Italiano** · [English](TESTPLAN.en.md)
 
 **Versione di riferimento: [0.5.0 Beta · Build 16](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta)**
