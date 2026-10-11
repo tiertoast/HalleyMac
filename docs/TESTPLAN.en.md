@@ -1,5 +1,20 @@
 # Verification and regression checklist — HalleyMac
 
+## 0.5.1 Beta · Build 17 verification (before merging)
+
+**Build locally** from `feature/0.5.1-polish`; do not start GitHub Actions.
+
+1. Run offline tests and `bash ./build.sh`. Confirm version `0.5.1` and build `17` in the built app's Info.plist.
+2. In **Preferences**, “Notifiche di ricezione documenti” must be on by default for both existing 0.5.0 profiles and clean installs, and the setting must persist.
+3. Upload an authorized dummy document automatically. Only after **HTTP 200 + OK** should a silent notification appear: “Il server Halley ha confermato la ricezione del documento.” No filename, record number, URL, or confidential data. macOS may ask for permission on first use.
+4. Disable the preference and repeat a confirmed upload: no notification. Re-enable it and check the result. A system-level denial must be respected.
+5. For a network failure or unconfirmed response, **never** show a success notification. Preserve the local RTF and existing manual recovery warning.
+6. Check that manual upload still works and retains its existing dialog.
+7. Run `bash ./scripts/build_dmg.sh artifacts`, open the image in Finder, and confirm the **standard macOS mounted-volume icon**. The HalleyMac app icon, cosmic Finder artwork and drag-to-Applications behavior must remain unchanged.
+8. If possible, trigger a Word monitoring failure and confirm a sanitized numeric AppleScript code is present in diagnostics, never document names/URLs/content.
+
+**Follow-up:** comprehensive VoiceOver, keyboard navigation, and contrast work is planned for 0.5.2.
+
 [Italiano](TESTPLAN.md) · **English**
 
 **Reference release: [0.5.0 Beta · Build 16](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta)**
