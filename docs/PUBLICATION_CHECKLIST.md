@@ -9,19 +9,19 @@ Questa checklist prepara la visibilità pubblica di HalleyMac e la pubblicazione
 - [x] Testo ufficiale [PolyForm Noncommercial 1.0.0](../LICENSE), non modificato.
 - [x] Avviso di copyright [NOTICE](../NOTICE): `Required Notice: Copyright (c) 2026 Andrea Oregioni.`.
 - [x] README, SECURITY, changelog, roadmap, politiche contributi e documentazione aggiornati in italiano e inglese.
-- [ ] Confermare personalmente di detenere i diritti sul codice e sulle risorse originali; escludere software proprietario di Halley, middleware, documenti e materiali di terzi non autorizzati.
-- [ ] **Esaminare tutta la cronologia Git**, comprese branch, tag, file eliminati e commit precedenti, cercando segreti, URL reali, documenti o dati dell'ente. Una verifica del solo albero attuale non è sufficiente.
+- [x] L'autore ha dichiarato lo sviluppo **personale e autonomo, non commissionato**; verificati i file correnti (sorgenti, documentazione, risorse originali, nessun documento amministrativo tracciato). Resta sua responsabilità verificare eventuali diritti di terzi prima della pubblicazione.
+- [x] **Revisione manuale dei file storici, branch e tag**: esito positivo comunicato dall'autore l'11 ottobre 2026. Gitleaks ha inoltre segnalato «no leaks found». Un audit manuale/automatico riduce il rischio ma non garantisce l'assenza assoluta di dati riservati.
 - [x] Scansione locale dell'intera cronologia con [Gitleaks](https://github.com/gitleaks/gitleaks) (`gitleaks git --log-opts="--all" --redact .`): **«no leaks found»**, esito comunicato dall'autore l'11 ottobre 2026. **Rimane necessario il controllo manuale dei nomi e dei contenuti storici**: gli scanner automatici non rilevano necessariamente ogni dato riservato. Non pubblicare credenziali o segnalazioni contenenti segreti.
 - [ ] Controllare la sezione **Settings → Actions → General**: lasciare i workflow con trigger `workflow_dispatch` e decidere consapevolmente le autorizzazioni ai workflow e alle Pull Request di fork.
 
 ## Preparazione della Build 17 definitiva
 
-- [ ] Dopo il merge di questa documentazione in `main`, aggiornare il clone locale (`git switch main && git pull --ff-only origin main`).
-- [ ] Eseguire `bash -n build.sh install.sh scripts/build_dmg.sh` e i test offline descritti in [TESTPLAN.md](TESTPLAN.md).
-- [ ] **Ricompilare** con `bash ./build.sh` perché i nuovi `LICENSE` e `NOTICE` devono essere copiati in `HalleyMac.app/Contents/Resources`.
-- [ ] Rigenerare il DMG con `bash ./scripts/build_dmg.sh artifacts`: controlla che LICENSE e NOTICE siano presenti nel bundle, oltre all'integrità del DMG.
-- [ ] Verificare firma ad-hoc, installazione, icona standard del volume, finestra Finder, notifica silenziosa e flusso Word/Halley su documento fittizio autorizzato.
-- [ ] Aprire **Informazioni su HalleyMac** e verificare che © 2026 Andrea Oregioni e **PolyForm Noncommercial 1.0.0** siano visibili, che il pulsante **Licenza** apra il testo ufficiale e che l'impaginazione rimanga corretta nei temi Chiaro/Scuro.
+- [x] [PR #10](https://github.com/tiertoast/HalleyMac/pull/10) integrata in `main`. Prima del tag, aggiornare comunque il clone locale con `git switch main && git pull --ff-only origin main`.
+- [x] Test offline, controllo script, compilazione e regressione Word/Halley eseguiti e confermati dall'autore. Nessuna GitHub Action utilizzata.
+- [x] Ricompilazione locale con `bash ./build.sh` eseguita e confermata sul ramo di licenza prima del merge; `LICENSE` e `NOTICE` inclusi nel bundle.
+- [x] DMG rigenerato e verificato localmente con `bash ./scripts/build_dmg.sh artifacts` sul codice testato e poi integrato in `main`.
+- [x] Firma ad-hoc, installazione, icona standard del volume, Finder, notifiche ON/OFF e flusso Word/Halley collaudati dall'autore.
+- [x] Finestra **Informazioni su HalleyMac** con © 2026 Andrea Oregioni, licenza PolyForm e pulsante «Licenza», temi Chiaro/Scuro: verifica positiva comunicata dall'autore.
 
 ## Visibilità e protezioni GitHub
 
