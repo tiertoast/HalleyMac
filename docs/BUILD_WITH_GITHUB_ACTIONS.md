@@ -29,7 +29,7 @@ Per costruire e verificare il DMG con Finder personalizzato:
 
 ```bash
 bash ./scripts/build_dmg.sh artifacts
-# artifacts/HalleyMac-0.5.0-beta-arm64.dmg
+# artifacts/HalleyMac-0.5.1-beta-arm64.dmg
 ```
 
 Lo script DMG richiede **Python 3.9 o superiore**, crea un ambiente virtuale temporaneo e installa da PyPI le dipendenze necessarie. Su Python 3.9 utilizza `dmgbuild 1.6.5`; da Python 3.10 utilizza `dmgbuild 1.6.7`. Il packaging usa `tiffutil`, `dmgbuild` e `hdiutil` e controlla l'integrità del volume creato.
