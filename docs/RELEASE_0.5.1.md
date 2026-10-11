@@ -22,7 +22,7 @@ This update refines HalleyMac's independent macOS integration with Halley web en
 
 ## License / Licenza
 
-**Required Notice: Copyright (c) 2026 Andrea Oregioni.**
+Required Notice: Copyright (c) 2026 Andrea Oregioni.
 
 **PolyForm Noncommercial License 1.0.0** — https://polyformproject.org/licenses/noncommercial/1.0.0
 
