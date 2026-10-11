@@ -145,8 +145,9 @@ final class HalleyAboutWindow: NSObject {
     }
 
     @objc private func openLicense() {
-        guard let url = URL(string: "https://polyformproject.org/licenses/noncommercial/1.0.0")
-        else { return }
+        guard let url = URL(string: "https://polyformproject.org/licenses/noncommercial/1.0.0") else {
+            return
+        }
         NSWorkspace.shared.open(url)
     }
 }
