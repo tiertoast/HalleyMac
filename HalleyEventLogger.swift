@@ -34,10 +34,9 @@ final class HalleyEventLogger {
 
     func append(_ event: String) {
         let errorPrefix = "word.monitor_osascript_error_code."
-        let isErrorCode = event.hasPrefix(errorPrefix) && {
-            let suffix = String(event.dropFirst(errorPrefix.count))
-            return suffix.count <= 7 && Int(suffix) != nil
-        }()
+        let suffix = String(event.dropFirst(errorPrefix.count))
+        let isErrorCode = event.hasPrefix(errorPrefix) &&
+            suffix.count <= 7 && Int(suffix) != nil
         guard Self.allowedEvents.contains(event) || isErrorCode else { return }
 
         let message = "\(ISO8601DateFormatter().string(from: Date())) \(event)\n"
