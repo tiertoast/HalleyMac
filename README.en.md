@@ -88,7 +88,7 @@ To build the DMG locally after compiling (requires Python **3.9+** and PyPI acce
 
 ```bash
 bash ./scripts/build_dmg.sh artifacts
-# Output: artifacts/HalleyMac-0.5.0-beta-arm64.dmg
+# Output: artifacts/HalleyMac-0.5.1-beta-arm64.dmg
 ```
 
 Run offline protocol and document-store tests:
