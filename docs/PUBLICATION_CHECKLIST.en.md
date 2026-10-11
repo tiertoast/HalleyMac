@@ -21,6 +21,7 @@ This checklist covers making HalleyMac publicly visible and shipping **0.5.1 Bet
 - [ ] **Rebuild** using `bash ./build.sh`, which now includes `LICENSE` and `NOTICE` in `HalleyMac.app/Contents/Resources`.
 - [ ] Regenerate DMG using `bash ./scripts/build_dmg.sh artifacts`. The script verifies the licensing files in the app bundle.
 - [ ] Recheck ad-hoc signature, installation, standard mounted-volume icon, Finder design, silent notifications and an authorized dummy Word/Halley workflow.
+- [ ] Open **About HalleyMac** and confirm © 2026 Andrea Oregioni and **PolyForm Noncommercial 1.0.0** are displayed; the **Licenza** button opens the official license, and the layout works in Light/Dark modes.
 
 ## GitHub visibility and protections
 
