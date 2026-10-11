@@ -13,8 +13,9 @@ final class HalleyNotificationService: NSObject, UNUserNotificationCenterDelegat
     }
 
     func start() {
+        // Non chiedere permessi all'avvio: il primo invio confermato
+        // o la riattivazione da Impostazioni costituiscono il momento opportuno.
         center.delegate = self
-        requestPermissionIfNeeded()
     }
 
     func requestPermissionIfNeeded() {
@@ -30,10 +31,24 @@ final class HalleyNotificationService: NSObject, UNUserNotificationCenterDelegat
     func notifyAcknowledgedUpload() {
         guard HalleySettings.uploadNotificationsEnabled else { return }
         center.getNotificationSettings { [weak self] settings in
-            guard settings.authorizationStatus == .authorized ||
-                  settings.authorizationStatus == .provisional else { return }
+            guard let self = self else { return }
+            switch settings.authorizationStatus {
+            case .authorized, .provisional:
+                self.postAcknowledgment()
+            case .notDetermined:
+                self.center.requestAuthorization(options: [.alert]) { [weak self] granted, _ in
+                    guard granted, HalleySettings.uploadNotificationsEnabled else { return }
+                    self?.postAcknowledgment()
+                }
+            default:
+                break // Autorizzazione negata: rispettare le preferenze macOS.
+            }
+        }
+    }
 
-            let content = UNMutableNotificationContent()
+    private func postAcknowledgment() {
+        guard HalleySettings.uploadNotificationsEnabled else { return }
+        let content = UNMutableNotificationContent()
             content.title = "HalleyMac"
             content.body = "Il server Halley ha confermato la ricezione del documento."
             // Nessuna opzione .sound e nessun contenuto sensibile.
@@ -42,8 +57,7 @@ final class HalleyNotificationService: NSObject, UNUserNotificationCenterDelegat
                 content: content,
                 trigger: nil
             )
-            self?.center.add(request) { _ in }
-        }
+        center.add(request) { _ in }
     }
 
     // Consente il banner anche se la finestra/menu di HalleyMac è attiva.
