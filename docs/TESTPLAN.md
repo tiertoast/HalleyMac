@@ -9,9 +9,19 @@
 - Ripetere un invio automatico confermato e uno con notifiche disattivate; confermare che la gestione dei documenti e i messaggi restino invariati.
 - Rigenerare il DMG e verificare la grafica già approvata e l'icona standard del volume.
 
-## Collaudo 0.5.1 Beta · Build 17 (prima del merge)
+## Controlli finali prima di rendere pubblica la 0.5.1
 
-**Compilare localmente** sul ramo `feature/0.5.1-polish`; GitHub Actions non devono essere avviate.
+La Build 17 è stata collaudata localmente e il codice è già integrato in `main`. Dopo l'aggiunta dei file di licenza al bundle, prima del rilascio pubblico:
+
+1. Compilare dalla versione aggiornata di `main` con `bash ./build.sh`. Controllare che `dist/HalleyMac.app/Contents/Resources/LICENSE` contenga il testo ufficiale **PolyForm Noncommercial 1.0.0** e che `NOTICE` contenga la riga `Required Notice: Copyright (c) 2026 Andrea Oregioni.`.
+2. Rieseguire `bash ./scripts/build_dmg.sh artifacts`: deve verificare anche la presenza di LICENSE e NOTICE nel volume montato.
+3. Verificare nel Finder il DMG, la firma ad-hoc, l'icona standard del volume e lo sfondo approvato; effettuare un rapido test di apertura app e notifiche.
+4. Verificare che la descrizione della GitHub Release 0.5.1 includa il collegamento alla licenza e la riga di copyright obbligatoria.
+5. **Non pubblicare repository e Release** finché non sono stati verificati cronologia Git, assenza di segreti/dati reali, titolarità delle risorse e impostazioni di sicurezza.
+
+## Collaudo 0.5.1 Beta · Build 17 (registrazione delle prove eseguite)
+
+**Collaudo eseguito localmente** sul ramo `feature/0.5.1-polish` prima del merge in `main`; GitHub Actions non sono state avviate.
 
 1. Eseguire i test offline e `bash ./build.sh`. Verificare in `dist/HalleyMac.app/Contents/Info.plist` versione `0.5.1`, build `17`.
 2. Aprire **Impostazioni**: «Notifiche di ricezione documenti» deve essere selezionata al primo avvio di un profilo esistente della 0.5.0 e dopo il primo avvio pulito; il valore deve persistere.
