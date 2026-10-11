@@ -3,8 +3,7 @@ import CoreGraphics
 import CryptoKit
 import Foundation
 
-// La sorgente dell'icona principale è l'immagine approvata, NON un ridisegno.
-// La cometa della barra dei menu è invece un glifo monocromatico vettoriale.
+// Icona dell'app da risorsa raster; simbolo della barra menu da tracciato vettoriale.
 @main
 enum HalleyIconFactory {
     private static let expectedSourceSHA256 =
@@ -30,14 +29,11 @@ enum HalleyIconFactory {
         }
         try render(size: 1024, approved: approved, template: false)
             .write(to: resources.appendingPathComponent("AppIconPreview.png"), options: .atomic)
-        // Versione senza il riquadro colorato, per la scena About.
-        // I pixel sono quelli della cometa APPROVATA; l'opacità elimina
-        // soltanto il fondo blu/viola dell'icona originale.
+        // Variante RGBA della cometa per il pannello Informazioni.
         try makeTransparentComet(approved)
             .write(to: resources.appendingPathComponent("CometAbout.png"), options: .atomic)
 
-        // Una versione 256 px, ridimensionata da macOS a 18 pt:
-        // evita di mostrare un PNG 22 px ingrandito sui monitor Retina.
+        // Template ad alta risoluzione per la barra dei menu Retina.
         for side in [22, 44, 256] {
             let name = side == 22 ? "MenuBarTemplate.png" :
                 (side == 44 ? "MenuBarTemplate@2x.png" : "MenuBarTemplate_256.png")
@@ -62,8 +58,7 @@ enum HalleyIconFactory {
     }
 
     private static func readApprovedImage(at source: URL) throws -> NSImage {
-        // Master ad alta risoluzione: mai riespandere la vecchia miniatura
-        // WebP in base64, perché introduceva artefatti visibili nel Finder.
+        // Mantiene la risoluzione originale del master.
         let data = try Data(contentsOf: source)
         let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
         guard digest == expectedSourceSHA256 else {
@@ -108,10 +103,7 @@ enum HalleyIconFactory {
         return data
     }
 
-    // Ricava un elemento grafico trasparente dal master originale,
-    // NON sostituisce il disegno della cometa. Le tonalità luminose del
-    // soggetto rimangono, il fondale scuro dell'icona diventa trasparente.
-    // In questo modo nella finestra Informazioni non appare un quadrato.
+    // Crea una maschera alpha per isolare il soggetto luminoso dal fondale.
     private static func makeTransparentComet(_ approved: NSImage) throws -> Data {
         let side = 1024
         guard let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil,
@@ -166,9 +158,7 @@ enum HalleyIconFactory {
     }
 
     private static func drawMenu(in c: CGContext) {
-        // Tracciato curvo ottenuto dalle sagome della reference approvata:
-        // testa piena circolare e due scie affusolate separate.
-        // Il vettore viene renderizzato a 256 pixel e ridotto da macOS.
+        // Testa circolare con due scie curve; rasterizzazione a 256 pixel.
         c.setFillColor(NSColor.black.cgColor)
 
         let upper = CGMutablePath()
