@@ -8,6 +8,7 @@
 - Maintenance: extracted notifications and the privacy-filtered event logger from `main.swift`. Sanitized numeric AppleScript diagnostic codes are now recorded.
 - Conservative source polish: removed legacy build commentary, clarified component responsibilities, reused the document-directory setting and aligned menu-status text color with Light/Dark appearance.
 - **Locally verified**: offline tests, build, DMG, notifications ON/OFF, and Word/Halley workflow. Code merged into `main`; tag and GitHub Release are not yet published. The upload protocol is unchanged.
+- Preparing public source availability under [PolyForm Noncommercial 1.0.0](LICENSE), [NOTICE](NOTICE) and bilingual documentation. LICENSE and NOTICE will ship inside the app; a new local build is required.
 
 ## [0.5.0-beta] — 2026-10-10 · Build 16 · Released
 
