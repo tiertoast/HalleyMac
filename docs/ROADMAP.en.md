@@ -12,13 +12,20 @@
 - [x] Legacy, pending and uncertain copies remain protected; cleanup paused while Word runs.
 - [x] Appearance preference: Automatic / Light / Dark (Automatic by default), menu/windows update without restart.
 - [x] Manually verify the Word/Halley core flow and DMG installation before the release.
-- [ ] Review accessibility / VoiceOver behavior.
+- [ ] Comprehensive accessibility and VoiceOver review (planned for 0.5.2).
 
 
-## 0.5.1 — Notifications
-- [ ] Optional upload-success notification using macOS notifications.
-- [ ] Actionable error notifications, without confidential names or document content.
-- [ ] Keep the manual upload option.
+## 0.5.1 — Notifications and maintenance (Build 17, pending QA)
+- [x] Native silent acknowledgment notification, enabled by default and subject to macOS permission, without sensitive identifiers.
+- [x] Opt-out preference and re-enable flow.
+- [x] Standard macOS mounted-DMG icon; app icon and styled Finder window unchanged.
+- [x] Separate notifications and privacy-filtered diagnostics, including valid AppleScript error-code events.
+- [ ] Local compilation and Word/Halley regression before merge; preserve existing manual upload and error warnings.
+
+## 0.5.2 — Accessibility
+- [ ] VoiceOver labeling, keyboard focus/navigation.
+- [ ] Contrast, readable text and accessible operational status feedback.
+- [ ] Targeted AppKit improvements without changing the approved visual design.
 
 ## 0.6.0 — Compatibility and reliability
 - [ ] Document supported macOS, Word and browser combinations.
