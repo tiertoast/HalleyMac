@@ -11,7 +11,7 @@ This checklist covers making HalleyMac publicly visible and shipping **0.5.1 Bet
 - [x] Bilingual README, security policy, changelog, roadmap, contribution guidance and build documentation.
 - [ ] Personally confirm rights to publish original code/artwork, and exclude proprietary Halley code, middleware, actual documents and unauthorized third-party materials.
 - [ ] **Audit the full Git history**, including branches, tags, deleted files and earlier commits, for secrets, real tenant URLs, organizational data and confidential documents. The current file tree is not sufficient.
-- [ ] Run a **full-history** local scan with [Gitleaks](https://github.com/gitleaks/gitleaks). With Homebrew installed: `brew install gitleaks`; from the repository root run `gitleaks git --log-opts="--all" --redact .`. Automated scanning cannot detect every confidential item; manually inspect historical filenames as well. Revoke exposed credentials and repair history **before** publishing; never paste secrets into Issues or reports.
+- [x] Full-history [Gitleaks](https://github.com/gitleaks/gitleaks) scan (`gitleaks git --log-opts="--all" --redact .`): **“no leaks found”**, as reported by the author on 2026-10-11. **Manual review of historical filenames/content is still required**: automated scanning cannot find every sensitive item. Never post secrets in Issues or reports.
 - [ ] Review **Settings → Actions → General** and keep workflows set to `workflow_dispatch` only; explicitly review workflow and fork Pull Request permissions.
 
 ## Prepare the final Build 17
