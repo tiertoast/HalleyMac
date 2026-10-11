@@ -109,6 +109,12 @@ HalleyMac is **source-available**, not OSI-defined open source. The source code 
 
 HalleyMac is not affiliated with, endorsed by, or supported by Halley. Third-party names and trademarks belong to their owners. This license grants no rights to proprietary third-party software.
 
+## Support and development
+
+To report a problem or propose an improvement, use [GitHub Issues](https://github.com/tiertoast/HalleyMac/issues/new/choose). Review the [open tasks](https://github.com/tiertoast/HalleyMac/issues) and [roadmap](docs/ROADMAP.en.md) before filing a new request. **Never publish credentials, live Halley URLs or actual documents.** Report security concerns through the [private reporting guidance](SECURITY.en.md).
+
+Pull Requests follow the [contribution policy](CONTRIBUTING.en.md); the project is *source-available* under a noncommercial license, not OSI-defined open source.
+
 ## Documentation
 
 - [Changelog](CHANGELOG.en.md) · [Italiano](CHANGELOG.md)
@@ -119,6 +125,7 @@ HalleyMac is not affiliated with, endorsed by, or supported by Halley. Third-par
 - [PolyForm Noncommercial 1.0.0 License](LICENSE) · [Copyright and notices](NOTICE)
 - [Contributing](CONTRIBUTING.en.md) · [Italiano](CONTRIBUTING.md)
 - [Public repository checklist](docs/PUBLICATION_CHECKLIST.en.md) · [Italiano](docs/PUBLICATION_CHECKLIST.md)
+- [Support](SUPPORT.md) · [Community conduct](CODE_OF_CONDUCT.md)
 
 **Privacy:** temporary documents may contain sensitive administrative or personal information. Use authorized accounts and documents only. Do not upload credentials, RTF files, HAR/SAZ captures, certificates, or proprietary Halley/Bit4id components to the repository or issue reports.
 
