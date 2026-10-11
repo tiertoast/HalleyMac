@@ -2,8 +2,7 @@ import AppKit
 import Carbon
 import Foundation
 
-// Protocollo e monitoraggio selettivo dei documenti Word invariati
-// rispetto alla versione 0.5.0 Beta.
+// Client menu-bar: coordina protocollo Halley, Word e interfaccia macOS.
 final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDelegate {
     private var statusItem: NSStatusItem?
     private var uploadMenuItem: NSMenuItem?
@@ -45,15 +44,13 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Impostazione predefinita: seguire automaticamente macOS.
         HalleyAppearance.apply()
         HalleyNotificationService.shared.start()
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let iconPath = Bundle.main.path(forResource: "MenuBarTemplate_256", ofType: "png"),
            let icon = NSImage(contentsOfFile: iconPath) {
             icon.isTemplate = true
-            // L'originale è un glifo vettoriale rasterizzato a 256 px,
-            // ridotto a 18 pt: resta nitido anche in Retina.
+            // Risoluzione elevata per un simbolo nitido anche in Retina.
             icon.size = NSSize(width: 18, height: 18)
             item.button?.image = icon
             item.button?.imagePosition = .imageOnly
@@ -62,7 +59,6 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             item.button?.title = "Halley"
         }
         let menu = NSMenu()
-        // Senza preferenza specifica, l'aspetto del menu segue macOS.
         menu.appearance = HalleySettings.appearanceMode.nativeAppearance
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
         let heading = NSMenuItem(title: "HalleyMac \(version) Beta", action: nil, keyEquivalent: "")
@@ -156,9 +152,10 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         statusMenuItem?.attributedTitle = NSAttributedString(
             string: title,
             attributes: [.font: NSFont.systemFont(ofSize: 12),
-                         .foregroundColor: NSColor.darkGray]
+                         .foregroundColor: NSColor.secondaryLabelColor]
         )
     }
+
     @objc private func showPreferencesWindow() {
         HalleyPreferencesWindow.shared.onAppearanceChanged = { [weak self] in
             guard let self = self else { return }
@@ -174,8 +171,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         HalleyAboutWindow.shared.show()
     }
     @objc private func showAllDocuments() {
-        let root = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Application Support/HalleyMac/Documenti", isDirectory: true)
+        let root = HalleySettings.documentsRoot
         do {
             try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
             NSWorkspace.shared.open(root)
@@ -194,10 +190,12 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             stopWordMonitor()
         }
     }
+
     @objc private func showDocumentFolder() {
         guard let folder = lastDocumentFolder else { return }
         NSWorkspace.shared.open(folder)
     }
+
     @objc private func showLog() {
         eventLogger.createFileIfNeeded()
         NSWorkspace.shared.open(logURL)
