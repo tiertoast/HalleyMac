@@ -22,7 +22,6 @@ cleanup() {
     hdiutil detach "$VERIFY_MOUNT" -quiet || true
   fi
   rm -rf "$TMP_DIR"
-
 }
 trap cleanup EXIT
 
