@@ -88,7 +88,7 @@ Per creare localmente il DMG dopo la compilazione (richiede Python **3.9+** e ac
 
 ```bash
 bash ./scripts/build_dmg.sh artifacts
-# Installer: artifacts/HalleyMac-0.5.0-beta-arm64.dmg
+# Installer: artifacts/HalleyMac-0.5.1-beta-arm64.dmg
 ```
 
 Test offline del protocollo e della gestione dei documenti:
