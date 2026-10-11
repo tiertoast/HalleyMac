@@ -9,6 +9,7 @@
 - Revisione conservativa dei sorgenti: rimossi commenti storici relativi alle build precedenti e chiarite le responsabilità dei componenti; riutilizzato il percorso documenti delle preferenze e uniformato il colore dello stato del menu nei temi chiaro/scuro.
 - **Collaudata localmente**: test offline, compilazione, DMG, notifiche ON/OFF e flusso Word/Halley. Codice integrato in `main`; tag e GitHub Release non ancora pubblicati. Nessuna modifica al protocollo di invio.
 - Preparazione alla pubblicazione del codice con [PolyForm Noncommercial 1.0.0](LICENSE), [NOTICE](NOTICE) e documentazione bilingue. LICENSE e NOTICE saranno inclusi nell'app distribuita; richiedono una nuova build locale.
+- Finestra «Informazioni»: copyright dell'autore, nome della licenza e pulsante che apre il testo ufficiale PolyForm.
 
 **Italiano** · [English](CHANGELOG.en.md)
 
