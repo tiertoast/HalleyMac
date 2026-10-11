@@ -4,7 +4,9 @@
 
 **Client macOS indipendente per la modifica dei documenti RTF negli ambienti web Halley.**
 
-**Versione attuale: 0.5.0 Beta · Build 16** — [Scarica l'installer DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.0-beta/HalleyMac-0.5.0-beta-arm64.dmg) · [Note di rilascio](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta)
+**Versione pubblicata: 0.5.0 Beta · Build 16** — [Scarica l'installer DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.0-beta/HalleyMac-0.5.0-beta-arm64.dmg) · [Note di rilascio](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta)
+
+> **Ramo di sviluppo 0.5.1 Beta (Build 17):** notifiche native di ricezione confermata (attive di default e silenziose), icona standard del volume DMG e manutenzione del codice. **Non ancora collaudato né pubblicato**; la versione stabile di riferimento rimane la 0.5.0. Consultare il [piano di verifica](docs/TESTPLAN.md).
 
 HalleyMac collega il protocollo `halley://` al flusso di modifica in **Microsoft Word per macOS**. Gestisce l'apertura del documento, ne monitora la chiusura e trasmette al gestionale il file RTF salvato, anche quando non sono state apportate modifiche.
 
