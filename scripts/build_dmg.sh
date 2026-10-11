@@ -1,6 +1,5 @@
 #!/bin/bash
-# Installa dipendenze Python isolate e produce il .dmg macOS con Finder
-# personalizzato. Non richiede un'interazione grafica con Finder (CI-safe).
+# Genera un DMG con finestra Finder personalizzata e verifica il volume.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -23,7 +22,7 @@ cleanup() {
     hdiutil detach "$VERIFY_MOUNT" -quiet || true
   fi
   rm -rf "$TMP_DIR"
-  # Tutte le immagini temporanee sono già rimosse con TMP_DIR.
+
 }
 trap cleanup EXIT
 
