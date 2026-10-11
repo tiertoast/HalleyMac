@@ -8,7 +8,7 @@ OUTPUT_DIR="${1:-artifacts}"
 mkdir -p "$OUTPUT_DIR"
 OUTPUT_DIR="$(cd "$OUTPUT_DIR" && pwd)"
 APP="$PWD/dist/HalleyMac.app"
-DMG="$OUTPUT_DIR/HalleyMac-0.5.0-beta-arm64.dmg"
+DMG="$OUTPUT_DIR/HalleyMac-0.5.1-beta-arm64.dmg"
 BG=""
 
 test -x "$APP/Contents/MacOS/HalleyMac"
@@ -77,6 +77,10 @@ test -L "$VERIFY_MOUNT/Applications"
 test "$(readlink "$VERIFY_MOUNT/Applications")" = "/Applications"
 echo "[DMG] Configurazione Finder..."
 test -s "$VERIFY_MOUNT/.DS_Store"
+if test -e "$VERIFY_MOUNT/.VolumeIcon.icns"; then
+  echo "ERRORE: icona personalizzata del volume ancora presente."
+  exit 1
+fi
 echo "[DMG] Risorse sfondo..."
 /bin/ls -l "$VERIFY_MOUNT/.background.tiff"
 test -s "$VERIFY_MOUNT/.background.tiff"
