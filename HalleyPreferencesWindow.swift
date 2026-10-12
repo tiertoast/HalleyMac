@@ -159,6 +159,8 @@ final class HalleyPreferencesWindow: NSObject {
         ])
         appearance.target = self
         appearance.action = #selector(updateAppearance(_:))
+        appearance.setAccessibilityLabel("Aspetto dell'applicazione")
+        appearance.setAccessibilityHelp("Automatico segue l'aspetto di macOS; Chiaro e Scuro lo impostano per HalleyMac")
         appearancePopup = appearance
         appearanceRow.addArrangedSubview(appearance)
         stack.addArrangedSubview(appearanceRow)
@@ -170,6 +172,7 @@ final class HalleyPreferencesWindow: NSObject {
             target: self, action: #selector(updateNotifications(_:))
         )
         notification.toolTip = "Mostra una notifica silenziosa solo dopo la conferma HTTP del server Halley."
+        notification.setAccessibilityHelp("Le notifiche sono mostrate soltanto dopo la conferma di ricezione del server")
         notificationsCheckbox = notification
         stack.addArrangedSubview(notification)
         selectNotificationsValue()
@@ -192,6 +195,8 @@ final class HalleyPreferencesWindow: NSObject {
         popup.addItems(withTitles: ["1 giorno", "7 giorni (consigliato)", "30 giorni", "Mai"])
         popup.target = self
         popup.action = #selector(updateRetention(_:))
+        popup.setAccessibilityLabel("Conservazione dei documenti temporanei")
+        popup.setAccessibilityHelp("Seleziona dopo quanti giorni eliminare solo le copie con ricezione confermata")
         retentionPopup = popup
         row.addArrangedSubview(popup)
         stack.addArrangedSubview(row)
@@ -207,6 +212,7 @@ final class HalleyPreferencesWindow: NSObject {
         let statistics = label("", size: 12, weight: .medium,
                                color: .secondaryLabelColor)
         statisticsLabel = statistics
+        statistics.setAccessibilityLabel("Statistiche dei documenti temporanei")
         stack.addArrangedSubview(statistics)
         refreshStatistics()
         let actions = NSStackView()
@@ -216,25 +222,37 @@ final class HalleyPreferencesWindow: NSObject {
         let folder = NSButton(title: "Apri cartella", target: self,
                               action: #selector(openDocuments))
         folder.bezelStyle = .rounded
+        folder.setAccessibilityHelp("Apre la cartella locale protetta dei documenti HalleyMac")
         actions.addArrangedSubview(folder)
         let clean = NSButton(title: "Pulisci documenti già inviati…", target: self,
                              action: #selector(cleanAcknowledgedDocuments))
         clean.bezelStyle = .rounded
+        clean.setAccessibilityHelp("Elimina soltanto le copie locali già inviate e verificate, dopo conferma")
         actions.addArrangedSubview(clean)
         stack.addArrangedSubview(actions)
         let removeAll = NSButton(title: "Elimina tutto…", target: self,
                                  action: #selector(removeAllDocuments))
         removeAll.bezelStyle = .rounded
         removeAll.toolTip = "Anche copie pendenti, incerte o create da versioni precedenti"
+        removeAll.setAccessibilityHelp("Operazione distruttiva: sposta tutte le copie locali nel Cestino dopo due conferme")
         stack.addArrangedSubview(removeAll)
 
         let note = label("La pulizia automatica protegge le copie non verificate. «Elimina tutto» le sposta nel Cestino solo dopo una doppia conferma.",
-                         size: 11, color: .tertiaryLabelColor)
+                         size: 11, color: .secondaryLabelColor)
         note.maximumNumberOfLines = 2
         note.lineBreakMode = .byWordWrapping
         note.preferredMaxLayoutWidth = width - 60
         stack.setCustomSpacing(9, after: removeAll)
         stack.addArrangedSubview(note)
+
+        // Navigazione coerente con Tab e Shift-Tab, senza modificare il layout.
+        appearance.nextKeyView = notification
+        notification.nextKeyView = popup
+        popup.nextKeyView = folder
+        folder.nextKeyView = clean
+        clean.nextKeyView = removeAll
+        removeAll.nextKeyView = appearance
+        created.initialFirstResponder = appearance
 
         window = created
         NSApp.activate(ignoringOtherApps: true)
