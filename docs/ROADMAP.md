@@ -2,7 +2,7 @@
 
 **Italiano** · [English](ROADMAP.en.md)
 
-La **[0.5.1 Beta · Build 17](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta)** è la versione attualmente distribuita. La precedente [0.5.0 Beta](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta) rimane disponibile. Manteniamo la compatibilità con il protocollo Halley e verifichiamo gli aggiornamenti localmente.
+La **[0.5.1 Beta · Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1)** è la versione attualmente consigliata. Sostituisce la Build 17, il cui eseguibile richiedeva macOS 27.2 per errore. Le versioni precedenti restano riferimenti storici, non consigliati per nuove installazioni. Manteniamo la compatibilità con il protocollo Halley e verifichiamo gli aggiornamenti localmente.
 
 ## 0.5.0 — Identità grafica, interfaccia e gestione documenti ✅
 Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzato e pulizia sicura delle copie locali. Conserva le richieste non confermate, verifica l'impronta SHA-256 dei documenti inviati e blocca le operazioni distruttive durante le attività non sicure. Build e installer sono stati verificati localmente.
@@ -35,6 +35,12 @@ Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzat
 - [x] Merge della [PR #10](https://github.com/tiertoast/HalleyMac/pull/10): PolyForm Noncommercial 1.0.0, copyright, finestra Informazioni con link alla licenza, file LICENSE/NOTICE nel bundle e documentazione bilingue.
 - [x] Test locale della build e DMG con licenza e «Informazioni» superato; scansione cronologia Git con Gitleaks senza segnalazioni.
 - [x] Repository pubblico, ruleset `Protect main` attivo, tag annotato `v0.5.1-beta` e [pre-release con DMG e checksum](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta). [Issue #12](https://github.com/tiertoast/HalleyMac/issues/12) completata.
+
+### Build 18 — Correzione compatibilità macOS ✅ (12 ottobre 2026)
+- [x] Target Swift esplicito `arm64-apple-macosx12.0` e verifica del requisito Mach-O prima di firmare e creare il DMG.
+- [x] Versione 0.5.1, numero build 18, tag `v0.5.1-beta.1`, DMG con nome distinto e checksum SHA-256.
+- [x] Installazione reale dal DMG e flusso Word/Halley verificati su Mac mini Apple Silicon con macOS 27.0.1.
+- [x] [Release Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1) pubblicata; [note di rilascio](RELEASE_0.5.1_BUILD18.md) disponibili in italiano e inglese. Il funzionamento su tutte le versioni macOS 12+ resta da verificare.
 
 ## [0.5.2 — Accessibilità](https://github.com/tiertoast/HalleyMac/issues/11)
 - [ ] Verifica VoiceOver, etichette e ordine di navigazione da tastiera.
