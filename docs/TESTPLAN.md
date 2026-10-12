@@ -1,21 +1,21 @@
 # Piano di verifica e regressione — HalleyMac
 
-## Verifiche per la release candidata 0.5.2 Beta — Build 19
+## Collaudo concluso — 0.5.2 Beta Build 19 (12 ottobre 2026)
 
-L'autore ha già confermato cinque verifiche manuali sulla prima tranche di accessibilità della [PR #17](https://github.com/tiertoast/HalleyMac/pull/17): Informazioni, tastiera, VoiceOver, temi e flusso Word/Halley. **Rimane obbligatorio verificare il bundle definitivo 0.5.2 Build 19 e il relativo installer.**
+L'autore ha confermato i cinque test di accessibilità sulla [PR #17](https://github.com/tiertoast/HalleyMac/pull/17) e il collaudo definitivo della Build 19 (compilazione, avvio, installazione dal DMG e flusso Word/Halley). La [Release v0.5.2-beta](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) risulta pubblicata con checksum SHA-256. I controlli seguenti restano ripetibili nelle successive release; non rappresentano una certificazione di tutte le versioni macOS.
 
-1. Dal branch `release/0.5.2-beta-build19` eseguire `bash ./build.sh`, i test offline e `codesign --verify --deep --strict --verbose=2 dist/HalleyMac.app`.
+1. Dal codice sorgente di `v0.5.2-beta` (o dalla revisione definitiva del rilascio) eseguire `bash ./build.sh`, i test offline e `codesign --verify --deep --strict --verbose=2 dist/HalleyMac.app`.
 2. Controllare `CFBundleShortVersionString=0.5.2`, `CFBundleVersion=19`, binario `arm64` e `LC_BUILD_VERSION minos 12.0`.
 3. Avviare l'app definitiva e verificare nuovamente cometa, finestre, VoiceOver e navigazione da tastiera; verificare Word/Halley soltanto con un documento di prova autorizzato.
 4. Generare `artifacts/HalleyMac-0.5.2-beta-build19-arm64.dmg`, confermare `shasum -a 256 -c artifacts/DMG_SHA256SUMS.txt` dalla directory corretta e installare **il DMG** sul Mac mini per il collaudo conclusivo.
-5. Pubblicare tag e GitHub pre-release **solo dopo** le verifiche. Non sovrascrivere `v0.5.1-beta.1` né avviare GitHub Actions.
+5. Tag e pre-release `v0.5.2-beta` sono stati pubblicati dopo il collaudo. Mantenere invariato il tag `v0.5.1-beta.1` e non avviare GitHub Actions senza richiesta.
 
 
 
 
-## Collaudo candidato 0.5.2 — accessibilità (non ancora rilasciato)
+## Collaudo accessibilità 0.5.2 — registro dei controlli eseguiti
 
-Questa sezione accompagna la PR di sviluppo, **senza sostituire la versione pubblicata 0.5.1 Beta Build 18**. Eseguire i controlli sul Mac prima del merge.
+Questa sezione conserva il piano di prova della PR di sviluppo. L'autore ha dichiarato **5 test su 5 superati**; la 0.5.2 Beta Build 19 è oggi la versione pubblicata.
 
 1. Compilare sul Mac Apple Silicon con `bash ./build.sh`; verificare compilazione, firma e `LC_BUILD_VERSION minos 12.0`. **Non produrre né pubblicare un nuovo DMG** prima del collaudo.
 2. Attivare VoiceOver (`Comando-F5`, ove disponibile) e navigare nella finestra **Informazioni**: collegamenti GitHub e Licenza devono essere riconosciuti come pulsanti con scopo chiaro. La cometa decorativa non deve interrompere la lettura.
@@ -25,7 +25,7 @@ Questa sezione accompagna la PR di sviluppo, **senza sostituire la versione pubb
 6. Confrontare i temi Automatico, Chiaro e Scuro, il contrasto dei testi secondari e l'ingrandimento/testo previsto da macOS; annotare eventuali troncamenti nelle finestre non ridimensionabili.
 7. Ripetere un flusso Word/Halley autorizzato e il recupero manuale: questa PR **non modifica** il protocollo, il ciclo dei documenti o l'invio automatico. Nessuna verifica di richieste simultanee in questa milestone.
 
-**Registrare esiti e screenshot privi di dati amministrativi; non considerare completata l'accessibilità senza prova manuale su macOS.**
+**Accessibilità base verificata manualmente dall'autore.** Per futuri collaudi conservare soltanto esiti e screenshot privi di dati amministrativi.
 
 
 ## Regressione correttiva 0.5.1 Beta · Build 18 (12 ottobre 2026)
@@ -44,7 +44,7 @@ La Build 17 distribuita incorporava **`LC_BUILD_VERSION minos 27.2`**, mentre il
 ### Verifica di manutenzione del codice
 
 - Eseguire `bash -n build.sh install.sh scripts/build_dmg.sh` per controllare la sintassi degli script shell.
-- Eseguire i test offline del protocollo e compilare la versione corrente (Build 18) con `bash ./build.sh`.
+- Eseguire i test offline del protocollo e compilare la versione corrente (Build 19) con `bash ./build.sh`.
 - Verificare che **Apri cartella documenti temporanei** apra la stessa directory mostrata nelle Impostazioni.
 - Durante un invio, verificare la leggibilità di «Stato: Invio in corso» nei temi Chiaro e Scuro.
 - Ripetere un invio automatico confermato e uno con notifiche disattivate; confermare che la gestione dei documenti e i messaggi restino invariati.
@@ -77,7 +77,7 @@ La Build 17 è stata collaudata localmente e il codice è già integrato in `mai
 
 **Italiano** · [English](TESTPLAN.en.md)
 
-**Versione di riferimento: [0.5.1 Beta · Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1)**
+**Versione di riferimento: [0.5.2 Beta · Build 19](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta)**
 
 Il flusso principale con Microsoft Word e Halley e l'installazione tramite DMG sono stati collaudati manualmente prima del rilascio. Questo piano raccoglie i controlli da ripetere dopo ogni modifica e distingue le prove di base dagli scenari ancora da approfondire. Non è una certificazione di compatibilità con tutti gli ambienti Halley o con tutte le versioni di Word.
 
@@ -88,7 +88,7 @@ Il flusso principale con Microsoft Word e Halley e l'installazione tramite DMG s
 - Scaricare il DMG dalla **Release**, non dagli artifact temporanei di GitHub Actions.
 - Aprire il DMG: finestra Finder **600 × 400 pt**, sfondo spaziale Retina, titolo HalleyMac centrato, freccia arrotondata e collegamento Applications. Verificare la leggibilità delle etichette.
 - Trascinare l'app in Applicazioni, aprirla e verificare la presenza della cometa nella **barra dei menu** (nessuna icona nel Dock, comportamento intenzionale).
-- Verificare **Informazioni** (700 × 420 pt): cometa statica su fondo spaziale continuo, autore, versione **0.5.1**, build **18**, link GitHub e avvertenza di indipendenza dal fornitore.
+- Verificare **Informazioni** (700 × 420 pt): cometa statica su fondo spaziale continuo, autore, versione **0.5.2**, build **19**, link GitHub e avvertenza di indipendenza dal fornitore.
 - In **Impostazioni → Aspetto**, passare tra Automatico / Chiaro / Scuro, anche con le finestre aperte; cambiare il tema di macOS quando è selezionato Automatico. La scelta deve persistere dopo il riavvio dell'app.
 - L'app è firmata ad-hoc, **non notarizzata**: un'eventuale autorizzazione iniziale deve avvenire nelle impostazioni Privacy e sicurezza, senza disattivare globalmente Gatekeeper.
 
