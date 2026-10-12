@@ -1,5 +1,13 @@
 # Cronologia delle versioni
 
+## [0.5.1-beta.1] — 12 ottobre 2026 · Build 18 · Correzione compatibilità in verifica
+
+- Impostato esplicitamente il target Swift `arm64-apple-macosx12.0`; il controllo Mach-O impedisce la compilazione e il packaging con `minos` incompatibile con `Info.plist`.
+- Corretta l'incompatibilità della Build 17, il cui binario richiedeva macOS 27.2: la build di prova corretta si avvia su Mac mini Apple Silicon con macOS 27.0.1.
+- Numero di build incrementato a 18 e nome DMG distinto da quello storico; protocollo Halley, gestione documenti, interfaccia e licensing invariati.
+- **Non ancora pubblicata:** attendere validazione della build definitiva e del DMG, poi creare un nuovo tag `v0.5.1-beta.1` senza riscrivere `v0.5.1-beta`.
+
+
 ## [0.5.1-beta] — 11 ottobre 2026 · Build 17 · [Pubblicata](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta)
 
 - Notifica macOS silenziosa dopo conferma HTTP `200` + `OK` dell'invio. Attiva di default, disattivabile nelle Impostazioni; il permesso viene chiesto al primo invio riuscito o al riavvio della preferenza.
