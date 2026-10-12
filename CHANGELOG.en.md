@@ -1,14 +1,14 @@
 # Changelog
 
-## [0.5.1-beta.1] — 2026-10-12 · Build 18 · Compatibility fix under validation
+## [0.5.1-beta.1] — 2026-10-12 · Build 18 · [Released](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1)
 
 - Explicit Swift `arm64-apple-macosx12.0` deployment target, with Mach-O checks that prevent builds and packaging when `minos` disagrees with `Info.plist`.
 - Addresses the Build 17 executable's erroneous macOS 27.2 requirement. The corrected test app launches on an Apple Silicon Mac mini running macOS 27.0.1.
 - Build number increased to 18, with a distinct DMG filename. Halley protocol, document handling, UI, and licensing remain unchanged.
-- **Not released yet:** verify the final app and DMG, then create tag `v0.5.1-beta.1` without modifying `v0.5.1-beta`.
+- **Released:** [Build 18 DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.1-beta.1/HalleyMac-0.5.1-beta-build18-arm64.dmg), SHA-256 checksum, and [bilingual release notes](docs/RELEASE_0.5.1_BUILD18.md). DMG-based installation and the Word/Halley workflow passed on the Mac mini.
 
 
-## [0.5.1-beta] — 2026-10-11 · Build 17 · [Released](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta)
+## [0.5.1-beta] — 2026-10-11 · Build 17 · [Historical release, superseded by Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta)
 
 - Silent macOS notification after the server acknowledges the upload with HTTP `200` and `OK`. Enabled by default; can be disabled in Preferences. Permission requested on first acknowledged upload or explicit opt-in.
 - Generic notification without filenames, URLs, document identifiers or administrative data. Uncertain uploads retain existing warnings and manual recovery.
