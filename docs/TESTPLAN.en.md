@@ -1,5 +1,18 @@
 # Verification and regression checklist — HalleyMac
 
+## 0.5.1 Beta Build 18 compatibility regression (2026-10-12)
+
+The published Build 17 executable carried **`LC_BUILD_VERSION minos 27.2`**, despite declaring macOS 12.0 in its plist. It was blocked on an Apple Silicon Mac mini running macOS 27.0.1. Before publishing Build 18:
+
+1. Compile the definitive source with `bash ./build.sh`; verify `otool -l dist/HalleyMac.app/Contents/MacOS/HalleyMac | grep -A 6 LC_BUILD_VERSION` reports **`minos 12.0`** and `file` reports `arm64`.
+2. Verify app version `0.5.1`, bundle build `18`, and ad-hoc signature via `codesign --verify --deep --strict --verbose=2 dist/HalleyMac.app`.
+3. Launch on the macOS 27.0.1 Mac mini; check menu-bar comet, About, and Preferences.
+4. Verify an authorized Word/Halley round trip (edited and unmodified documents) and recovery behavior without retrying uncertain uploads blindly.
+5. Package `HalleyMac-0.5.1-beta-build18-arm64.dmg` and `DMG_SHA256SUMS.txt`; check SHA-256, LICENSE/NOTICE, and executable Mach-O requirements inside the mounted DMG.
+6. Test **the app installed from the actual DMG** on the Mac mini before publishing the new `v0.5.1-beta.1` tag and pre-release. The `minos 12.0` field alone does not guarantee runtime compatibility with every macOS 12+ release.
+
+
+
 ### Source-maintenance regression checks
 
 - Run `bash -n build.sh install.sh scripts/build_dmg.sh` to verify shell syntax.
