@@ -39,6 +39,18 @@
 - [x] [Release v0.5.2-beta](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) published with installer, SHA-256 digest and [bilingual release notes](RELEASE_0.5.2.md). Older macOS 12+ versions still need practical compatibility testing.
 
 ## 0.6.0 — Compatibility and reliability ([#3](https://github.com/tiertoast/HalleyMac/issues/3), [#4](https://github.com/tiertoast/HalleyMac/issues/4))
+
+### 0.6.0 kickoff — independent sessions (first tranche, under review)
+- [x] Added a **Foundation-only** registry for up to **3 independent sessions**, each with a UUID and explicit preparing, editing, uploading, needs-attention and uncertain phases.
+- [x] Prevented duplicate invocations/operations within the same Halley tenant; separate tenants remain isolated. No automatic repeat POST after an uncertain upload.
+- [x] Added offline checks for capacity, duplicates, multi-tenant isolation, invalid transitions and out-of-order completion.
+- [ ] **Wire the registry into the macOS controller** to replace the current single global request, Word monitor and upload state in `main.swift`.
+- [ ] Add accessible per-document menu actions and manual recovery without disclosing URLs or administrative identifiers.
+- [ ] Verify the authorized Halley portal can handle overlapping handshakes/uploads; separately investigate browser/plugin timeout messages.
+- [ ] Test two/three documents, two tenants, out-of-order close, uncertain upload, unexpected Word termination and single-document regressions on macOS.
+
+**Current scope:** the initial tranche adds only the session model and tests. The released **0.5.2 Beta Build 19 still handles one document at a time**; concurrent editing is not available until the controller integration and end-to-end QA pass.
+
 - [ ] Document supported macOS, Word and browser combinations.
 - [ ] Handle concurrent/overlapping edit requests safely (currently Beta has one pending upload).
 - [ ] Recover from Word crash, network loss, reboot and uncertain response without duplicate uploads.
