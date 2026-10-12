@@ -4,9 +4,9 @@
 
 **Client macOS indipendente per la modifica dei documenti RTF negli ambienti web Halley.**
 
-**Versione pubblicata: 0.5.1 Beta · Build 17** — [Scarica l'installer DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.1-beta/HalleyMac-0.5.1-beta-arm64.dmg) · [Note di rilascio](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta)
+**Versione pubblicata: 0.5.1 Beta · Build 18** — [Scarica l'installer DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.1-beta.1/HalleyMac-0.5.1-beta-build18-arm64.dmg) · [Note di rilascio](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1)
 
-> **Avviso di compatibilità (Build 17):** il DMG pubblicato richiede effettivamente macOS 27.2 nel binario, nonostante il requisito 12.0 dichiarato. L'avvio è stato rifiutato su macOS 27.0.1. **Sospendere nuove installazioni della Build 17** in attesa della [Build 18 correttiva](https://github.com/tiertoast/HalleyMac/pull/15), attualmente in verifica. Non disattivare Gatekeeper.
+> **Compatibilità:** la Build 18 corregge il requisito macOS errato della precedente Build 17 e si avvia su Mac mini Apple Silicon con macOS 27.0.1. Il target dichiarato è macOS 12.0; versioni precedenti a 27.0.1 non sono ancora state collaudate. **Usare la Build 18 per nuove installazioni.**
 
 
 HalleyMac collega il protocollo `halley://` al flusso di modifica in **Microsoft Word per macOS**. Gestisce l'apertura del documento, ne monitora la chiusura e trasmette al gestionale il file RTF salvato, anche quando non sono state apportate modifiche.
@@ -53,7 +53,7 @@ HalleyMac è un'app della **barra dei menu**: normalmente non compare nel Dock. 
 
 ## Installazione
 
-1. Apri la [Release 0.5.1 Beta](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta) e scarica **`HalleyMac-0.5.1-beta-arm64.dmg`**.
+1. Apri la [Release 0.5.1 Beta — Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1) e scarica **`HalleyMac-0.5.1-beta-build18-arm64.dmg`**.
 2. Chiudi eventuali istanze di HalleyMac già aperte.
 3. Apri il DMG e trascina **HalleyMac** nella cartella **Applicazioni**; sostituisci la versione precedente se richiesto.
 4. Avvia HalleyMac da Applicazioni e autorizza il controllo di Word quando macOS lo richiede.
@@ -90,7 +90,7 @@ Per creare localmente il DMG dopo la compilazione (richiede Python **3.9+** e ac
 
 ```bash
 bash ./scripts/build_dmg.sh artifacts
-# Installer: artifacts/HalleyMac-0.5.1-beta-arm64.dmg
+# Installer: artifacts/HalleyMac-0.5.1-beta-build18-arm64.dmg
 ```
 
 Test offline del protocollo e della gestione dei documenti:
@@ -118,6 +118,7 @@ Le Pull Request seguono le [linee guida sui contributi](CONTRIBUTING.md); il pro
 
 ## Documentazione
 
+- [Note di rilascio Build 18](docs/RELEASE_0.5.1_BUILD18.md)
 - [Cronologia delle versioni](CHANGELOG.md) · [English](CHANGELOG.en.md)
 - [Roadmap](docs/ROADMAP.md) · [English](docs/ROADMAP.en.md)
 - [Piano di verifica e regressione](docs/TESTPLAN.md) · [English](docs/TESTPLAN.en.md)
