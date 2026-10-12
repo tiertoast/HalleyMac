@@ -1,8 +1,17 @@
-# Pubblicazione pubblica e Release 0.5.1 — Checklist
+# Pubblicazione pubblica e Release HalleyMac — Checklist
 
 **Italiano** · [English](PUBLICATION_CHECKLIST.en.md)
 
-**Versione attuale: [0.5.1 Beta · Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1)**, disponibile con DMG e checksum. La Build 17 resta documentata come precedente versione con un requisito macOS errato. Non sono state avviate GitHub Actions.
+**Versione attuale: [0.5.2 Beta · Build 19](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta)**, disponibile con DMG e checksum SHA-256. La 0.5.1 Beta Build 18 resta disponibile come versione precedente. Non sono state avviate GitHub Actions.
+
+## 0.5.2 Beta — Build 19 (12 ottobre 2026)
+
+- [x] [PR #17](https://github.com/tiertoast/HalleyMac/pull/17) integrata: accessibilità VoiceOver, navigazione da tastiera e miglioramenti di contrasto. Cinque controlli manuali confermati dall'autore.
+- [x] [PR #18](https://github.com/tiertoast/HalleyMac/pull/18) integrata: `CFBundleShortVersionString=0.5.2`, `CFBundleVersion=19`, DMG dedicato, requisito arm64/macOS `minos 12.0` verificato dallo script.
+- [x] Compilazione e installazione definitiva da DMG, accessibilità e flusso Word/Halley collaudati dall'autore sul Mac mini Apple Silicon con macOS 27.0.1.
+- [x] [Release v0.5.2-beta](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) pubblicata con [note bilingui](RELEASE_0.5.2.md), `HalleyMac-0.5.2-beta-build19-arm64.dmg` e `DMG_SHA256SUMS.txt`.
+- [x] Digest SHA-256 del DMG verificato nei metadati GitHub: `4b1d5a3237ef2351e1ed13f167311471be1305192952dfa996eea556f491b19b`. Integrità della copia locale confermata dall'autore; nessun download indipendente ripetuto.
+- [ ] Verifica pratica di ulteriori versioni macOS/Word/browser rinviata alla 0.6.0; il target dichiarato 12.0 non garantisce collaudi su tutte le release precedenti.
 
 ## Build 18 correttiva — pubblicazione del 12 ottobre 2026
 
@@ -11,7 +20,7 @@
 - [x] Compilazione, firma ad-hoc, installazione da DMG e flusso Word/Halley verificati su Mac mini Apple Silicon con **macOS 27.0.1**; requisito binario `minos 12.0`.
 - [x] [Pre-release v0.5.1-beta.1](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1) pubblicata con DMG Build 18 e checksum. Digest GitHub DMG: `6cfc016db76de293b4a64279a8f74658ace7978f72381869083722e31840d7be`.
 - [x] [Note di rilascio bilingue della Build 18](RELEASE_0.5.1_BUILD18.md) preparate per il corpo della Release GitHub.
-- [ ] Sostituire il testo breve della Release GitHub con le note formattate; ritirare le Release 0.5.0 e Build 17 preservandone i tag, secondo la decisione dell'autore.
+- [x] La Release Build 18 usa le note bilingui complete; le Release precedenti 0.5.0 e Build 17 sono state ritirate preservando i tag storici.
 
 ## Prima di cambiare visibilità
 
