@@ -4,16 +4,16 @@
 
 **Independent macOS companion for editing RTF documents in Halley web environments.**
 
-**Published release: 0.5.1 Beta · Build 18** — [Download DMG installer](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.1-beta.1/HalleyMac-0.5.1-beta-build18-arm64.dmg) · [Release notes](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1)
+**Published release: 0.5.2 Beta · Build 19** — [Download DMG installer](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.2-beta/HalleyMac-0.5.2-beta-build19-arm64.dmg) · [Release notes](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta)
 
-> **Compatibility:** Build 18 corrects the previous Build 17 executable's erroneous minimum macOS version and launches on an Apple Silicon Mac mini running macOS 27.0.1. The declared target is macOS 12.0; earlier macOS versions have not yet been validated. **Use Build 18 for new installations.**
+> **Compatibility:** Build 19 has been tested on an Apple Silicon Mac mini running macOS 27.0.1. The declared minimum is macOS 12.0; runtime compatibility across all macOS 12+ versions has not been verified. [Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1) remains available as a previous version.
 
 
 HalleyMac connects the `halley://` URL scheme to an editing workflow in **Microsoft Word for macOS**. It opens the document, watches for that document to close, and uploads the saved RTF to the Halley environment, **even if nothing was changed**.
 
 > **Unofficial project.** HalleyMac is independently developed and is neither affiliated with nor officially supported by Halley. It is a **Beta** intended for authorized environments; compatibility with every deployment is not guaranteed. The source is licensed under [PolyForm Noncommercial 1.0.0](LICENSE): public availability does not grant commercial-use rights.
 
-## Current features (0.5.1 Beta)
+## Current features (0.5.2 Beta)
 
 ### Halley and Microsoft Word integration
 
@@ -31,6 +31,7 @@ HalleyMac connects the `halley://` URL scheme to an editing workflow in **Micros
 - Menu-bar controls for automatic upload, local document access, preferences, and event-based diagnostics.
 - Persistent **Automatic (follow macOS) / Light / Dark** appearance setting.
 - Dedicated **About** and **Preferences** windows, including credits and project link.
+- **Improved accessibility:** VoiceOver labels/help, Tab/Shift-Tab focus order, accessible menu-bar status and improved contrast for selected secondary text.
 - Custom **drag-to-Applications DMG** installer with a Retina space-themed Finder background and the standard mounted-volume icon.
 - **Native macOS upload acknowledgment notifications**, silent and enabled by default, with an opt-out in Preferences (subject to macOS permission).
 
@@ -53,7 +54,7 @@ HalleyMac is a **menu-bar app** and normally has no Dock icon. Concurrent edit r
 
 ## Installation
 
-1. Open the [0.5.1 Beta — Build 18 release](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1) and download **`HalleyMac-0.5.1-beta-build18-arm64.dmg`**.
+1. Open the [0.5.2 Beta — Build 19 release](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) and download **`HalleyMac-0.5.2-beta-build19-arm64.dmg`**.
 2. Quit any existing HalleyMac instance.
 3. Open the DMG and drag **HalleyMac** to **Applications**. Replace the previous version if macOS asks.
 4. Launch HalleyMac from Applications and allow Word automation when prompted.
@@ -90,7 +91,7 @@ To build the DMG locally after compiling (requires Python **3.9+** and PyPI acce
 
 ```bash
 bash ./scripts/build_dmg.sh artifacts
-# Output: artifacts/HalleyMac-0.5.1-beta-build18-arm64.dmg
+# Output: artifacts/HalleyMac-0.5.2-beta-build19-arm64.dmg
 ```
 
 Run offline protocol and document-store tests:
@@ -118,6 +119,7 @@ Pull Requests follow the [contribution policy](CONTRIBUTING.en.md); the project 
 
 ## Documentation
 
+- [Build 19 release notes](docs/RELEASE_0.5.2.md)
 - [Build 18 release notes](docs/RELEASE_0.5.1_BUILD18.md)
 - [Changelog](CHANGELOG.en.md) · [Italiano](CHANGELOG.md)
 - [Roadmap](docs/ROADMAP.en.md) · [Italiano](docs/ROADMAP.md)
