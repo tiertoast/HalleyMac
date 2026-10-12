@@ -1,6 +1,6 @@
 # Roadmap
 
-**[0.5.1 Beta · Build 17](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta)** is the current published pre-release. The previous [0.5.0 Beta](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.0-beta) remains available. Future changes must preserve the Halley protocol and pass local regression checks.
+**[0.5.1 Beta · Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1)** is the recommended published pre-release. It supersedes Build 17, whose executable mistakenly required macOS 27.2. Earlier versions are historical references, not recommended for new installations. Future changes must preserve the Halley protocol and pass local regression checks.
 
 ## 0.5.0 — Native macOS UI and document safeguards ✅ Released 2026-10-10
 - [x] Original blue/purple comet app icon and monochrome menu bar template.
@@ -24,6 +24,12 @@
 - [x] Merged [PR #10](https://github.com/tiertoast/HalleyMac/pull/10): PolyForm Noncommercial 1.0.0, copyright, About-window license link, LICENSE/NOTICE within the app, bilingual documentation.
 - [x] Locally validated the updated app and licensed DMG; Gitleaks reported no findings in Git history.
 - [x] Public repository, active `Protect main` ruleset, annotated `v0.5.1-beta` tag and [pre-release with DMG and checksum](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta). [Issue #12](https://github.com/tiertoast/HalleyMac/issues/12) completed.
+
+### Build 18 — macOS compatibility fix ✅ (2026-10-12)
+- [x] Explicit Swift `arm64-apple-macosx12.0` target and Mach-O requirement checks before signing and DMG creation.
+- [x] App version 0.5.1, build 18, tag `v0.5.1-beta.1`, separate DMG filename and SHA-256 checksum.
+- [x] Installation from the actual DMG and Word/Halley workflow verified on an Apple Silicon Mac mini running macOS 27.0.1.
+- [x] [Build 18 release](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1) published with [bilingual release notes](RELEASE_0.5.1_BUILD18.md). Runtime compatibility with all macOS 12+ versions has not been established.
 
 ## [0.5.2 — Accessibility](https://github.com/tiertoast/HalleyMac/issues/11)
 - [ ] VoiceOver labeling, keyboard focus/navigation.
