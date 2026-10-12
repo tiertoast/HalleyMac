@@ -1,5 +1,23 @@
 # Piano di verifica e regressione — HalleyMac
 
+## Sviluppo 0.6.0 — prima tranche, test del registro sessioni
+
+Il registro `HalleySessionRegistry.swift` è indipendente da AppKit e **non è ancora collegato al flusso Word/Halley**; il comportamento della 0.5.2 distribuita rimane invariato.
+
+Eseguire i test offline su un Mac con Swift:
+
+```bash
+xcrun swiftc HalleyCore.swift HalleySessionRegistry.swift Tests/ConcurrentSessionTests.swift -o /tmp/halley-session-tests
+/tmp/halley-session-tests
+```
+
+I test coprono tre sessioni contemporanee, rifiuto della quarta, invocazioni duplicate, stesso numero `nrec` in host distinti, conflitti sullo stesso documento, ordine di chiusura indipendente, transizioni non valide e divieto di nuovo invio dopo un esito incerto.
+
+Compilare anche l'app con `bash ./build.sh` e ripetere la normale regressione Word/Halley **a documento singolo**: questa tranche non autorizza ancora lo stress test di due modifiche attive.
+
+Per la tranche di integrazione saranno necessari test reali su due o tre documenti di prova, almeno due enti autorizzati, chiusure fuori ordine, annullamenti e timeout del portale; mantenere protette le copie locali in caso di invio dubbio.
+
+
 ## Collaudo concluso — 0.5.2 Beta Build 19 (12 ottobre 2026)
 
 L'autore ha confermato i cinque test di accessibilità sulla [PR #17](https://github.com/tiertoast/HalleyMac/pull/17) e il collaudo definitivo della Build 19 (compilazione, avvio, installazione dal DMG e flusso Word/Halley). La [Release v0.5.2-beta](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) risulta pubblicata con checksum SHA-256. I controlli seguenti restano ripetibili nelle successive release; non rappresentano una certificazione di tutte le versioni macOS.
