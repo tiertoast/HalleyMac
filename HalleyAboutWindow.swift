@@ -32,6 +32,7 @@ final class HalleyAboutWindow: NSObject {
         let container = NSView(frame: NSRect(x: 0, y: 0, width: width, height: height))
         container.wantsLayer = true
         created.contentView = container
+        container.setAccessibilityLabel("Informazioni su HalleyMac")
 
         // Pannello informativo: in chiaro è bianco; in scuro segue macOS.
         let details = HalleyAdaptiveBackgroundView(frame: .zero)
@@ -98,6 +99,8 @@ final class HalleyAboutWindow: NSObject {
         githubButton.bezelStyle = .rounded
         githubButton.controlSize = .regular
         githubButton.toolTip = "github.com/tiertoast/HalleyMac"
+        githubButton.setAccessibilityLabel("Apri il repository GitHub di HalleyMac")
+        githubButton.setAccessibilityHelp("Apre la pagina pubblica del progetto nel browser")
         links.addArrangedSubview(githubButton)
 
         let licenseButton = NSButton(title: "Licenza", target: self,
@@ -105,12 +108,17 @@ final class HalleyAboutWindow: NSObject {
         licenseButton.bezelStyle = .rounded
         licenseButton.controlSize = .regular
         licenseButton.toolTip = "PolyForm Noncommercial License 1.0.0"
+        licenseButton.setAccessibilityLabel("Apri la licenza PolyForm Noncommercial 1.0.0")
+        licenseButton.setAccessibilityHelp("Apre il testo ufficiale della licenza nel browser")
+        githubButton.nextKeyView = licenseButton
+        licenseButton.nextKeyView = githubButton
+        created.initialFirstResponder = githubButton
         links.addArrangedSubview(licenseButton)
         stack.addArrangedSubview(links)
 
         let disclaimer = label(
             "Progetto indipendente, non affiliato né\nufficialmente supportato da Halley.",
-            size: 11, color: .tertiaryLabelColor
+            size: 11, color: .secondaryLabelColor
         )
         disclaimer.maximumNumberOfLines = 2
         stack.setCustomSpacing(12, after: links)
@@ -165,6 +173,8 @@ private final class HalleyCometSpaceView: NSView {
             comet.image = NSImage(contentsOfFile: filename)
         }
         comet.imageScaling = .scaleProportionallyUpOrDown
+        // Immagine decorativa: le informazioni sono già nel pannello testuale.
+        comet.setAccessibilityElement(false)
         comet.wantsLayer = true
         comet.translatesAutoresizingMaskIntoConstraints = false
         addSubview(comet)
