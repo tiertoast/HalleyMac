@@ -31,11 +31,11 @@
 - [x] Installation from the actual DMG and Word/Halley workflow verified on an Apple Silicon Mac mini running macOS 27.0.1.
 - [x] [Build 18 release](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1) published with [bilingual release notes](RELEASE_0.5.1_BUILD18.md). Runtime compatibility with all macOS 12+ versions has not been established.
 
-## [0.5.2 — Accessibility](https://github.com/tiertoast/HalleyMac/issues/11) — in development
-- [x] Initial AppKit improvements: VoiceOver names/help for controls, menu-bar state, and focus order in About/Preferences (PR under review).
-- [ ] Compile and manually validate VoiceOver, Tab/Shift-Tab, buttons, checkbox, popups, and operational status changes.
-- [ ] Check contrast and legibility in Automatic/Light/Dark and with macOS accessibility settings.
-- [ ] Follow up on real-world test findings without redesigning approved windows; rerun Word/Halley and packaging checks before release.
+## [0.5.2 — Accessibility](https://github.com/tiertoast/HalleyMac/issues/11) — merged, Build 19 in preparation
+- [x] [PR #17](https://github.com/tiertoast/HalleyMac/pull/17) merged to `main`: VoiceOver names/help, accessible menu-bar status and keyboard focus order in About/Preferences.
+- [x] Author confirmed all five manual tests: UI, Tab/Shift-Tab, VoiceOver, contrast/themes and Word/Halley regression.
+- [ ] Rebuild and validate the actual **0.5.2 Beta Build 19**, including bundle version, signature and `minos 12.0`.
+- [ ] Install/test the Build 19 DMG and SHA-256 checksum; publish only after QA on a fresh tag, preserving 0.5.1 Build 18.
 
 ## 0.6.0 — Compatibility and reliability ([#3](https://github.com/tiertoast/HalleyMac/issues/3), [#4](https://github.com/tiertoast/HalleyMac/issues/4))
 - [ ] Document supported macOS, Word and browser combinations.

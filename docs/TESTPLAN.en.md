@@ -1,5 +1,17 @@
 # Verification and regression checklist — HalleyMac
 
+## 0.5.2 Beta Build 19 release candidate acceptance
+
+The author has already confirmed all five accessibility checks on [PR #17](https://github.com/tiertoast/HalleyMac/pull/17): About, keyboard, VoiceOver, themes and Word/Halley workflow. **The definitive 0.5.2 Build 19 bundle and installer still require QA.**
+
+1. Build from `release/0.5.2-beta-build19` using `bash ./build.sh`, offline tests and `codesign --verify --deep --strict --verbose=2 dist/HalleyMac.app`.
+2. Check `CFBundleShortVersionString=0.5.2`, `CFBundleVersion=19`, architecture `arm64` and `LC_BUILD_VERSION minos 12.0`.
+3. Launch the definitive app, check the comet, windows, VoiceOver and keyboard navigation; use authorized dummy documents only for Word/Halley checks.
+4. Build `artifacts/HalleyMac-0.5.2-beta-build19-arm64.dmg`, validate its SHA-256 checksum from the correct directory and install **the actual DMG** on the Mac mini for final acceptance.
+5. Create tag and GitHub pre-release **only after** QA. Do not overwrite `v0.5.1-beta.1` or trigger GitHub Actions.
+
+
+
 
 ## 0.5.2 accessibility candidate QA (not released)
 
