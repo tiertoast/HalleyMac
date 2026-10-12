@@ -15,12 +15,27 @@ ICON_TOOL_DIR="$(mktemp -d)"
 trap 'rm -rf "$ICON_TOOL_DIR"' EXIT
 xcrun swiftc -parse-as-library -O -framework AppKit IconFactory.swift -o "$ICON_TOOL_DIR/halley-icons"
 "$ICON_TOOL_DIR/halley-icons" "$APP/Contents/Resources" "Assets/AppIconApproved_1024.webp"
-xcrun swiftc -O \
+# Il tool IconFactory viene eseguito solo sul Mac di build: non è distribuito nel DMG.
+# L’eseguibile distribuito deve invece avere un deployment target esplicito.
+MIN_MACOS="12.0"
+PLIST_MIN_MACOS="$(/usr/libexec/PlistBuddy -c "Print :LSMinimumSystemVersion" "$APP/Contents/Info.plist")"
+if [ "$PLIST_MIN_MACOS" != "$MIN_MACOS" ]; then
+  echo "ERRORE: LSMinimumSystemVersion ($PLIST_MIN_MACOS) diverso dal target ($MIN_MACOS)."
+  exit 1
+fi
+xcrun swiftc -target "arm64-apple-macosx${MIN_MACOS}" -O \
   -framework AppKit -framework Carbon -framework UserNotifications \
   HalleyCore.swift HalleyDocumentStore.swift \
   HalleyEventLogger.swift HalleyNotificationService.swift \
   HalleyAboutWindow.swift HalleyPreferencesWindow.swift main.swift \
   -o "$APP/Contents/MacOS/HalleyMac"
+# Verifica il requisito del Mach-O reale, non soltanto quello dichiarato nel plist.
+BUILT_MIN_MACOS="$(/usr/bin/otool -l "$APP/Contents/MacOS/HalleyMac" | /usr/bin/awk '/cmd LC_BUILD_VERSION/ { found=1; next } found && $1=="minos" { print $2; exit }')"
+if [ "$BUILT_MIN_MACOS" != "$MIN_MACOS" ]; then
+  echo "ERRORE: il binario richiede macOS ${BUILT_MIN_MACOS:-sconosciuto} invece di $MIN_MACOS."
+  exit 1
+fi
+echo "Compatibilità Mach-O verificata: arm64, macOS >= $BUILT_MIN_MACOS."
 # Firma ad-hoc locale; per la notarizzazione occorre una firma Developer ID.
 codesign --force --deep --sign - "$APP"
 echo "App creata: $APP"
