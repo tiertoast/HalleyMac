@@ -1,11 +1,11 @@
 # Changelog
 
-## [0.5.2-beta] — 2026-10-12 · Build 19 · Release candidate (not published)
+## [0.5.2-beta] — 2026-10-12 · Build 19 · [Released](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta)
 
 - **Accessibility (PR #17):** VoiceOver names and help for About/Preferences controls, explicit Tab/Shift-Tab focus order, accessible menu-bar comet status and improved contrast for selected secondary text.
 - **Initial QA:** author confirmed successful compilation/launch, VoiceOver, keyboard navigation, Light/Dark themes and Word/Halley regression checks; the code is merged into `main`.
 - **Build 19 preparation:** bundle version 0.5.2, build 19, separately named DMG with arm64 macOS 12.0 deployment target checks.
-- **Still required:** compile/test the actual Build 19, test DMG-based installation and SHA-256, then publish on a fresh tag. **Published version remains 0.5.1 Beta Build 18.**
+- **Release published:** [Build 19 DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.2-beta/HalleyMac-0.5.2-beta-build19-arm64.dmg), SHA-256 checksum and [bilingual release notes](docs/RELEASE_0.5.2.md). Author-reported build, installer and Word/Halley tests passed; GitHub Release assets and SHA-256 digests verified.
 
 
 ## [0.5.1-beta.1] — 2026-10-12 · Build 18 · [Released](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1)

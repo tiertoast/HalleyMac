@@ -2,7 +2,7 @@
 
 **Italiano** · [English](ROADMAP.en.md)
 
-La **[0.5.1 Beta · Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1)** è la versione attualmente consigliata. Sostituisce la Build 17, il cui eseguibile richiedeva macOS 27.2 per errore. Le versioni precedenti restano riferimenti storici, non consigliati per nuove installazioni. Manteniamo la compatibilità con il protocollo Halley e verifichiamo gli aggiornamenti localmente.
+La **[0.5.2 Beta · Build 19](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta)** è la versione attualmente consigliata, dedicata all'accessibilità VoiceOver e alla navigazione da tastiera. La [0.5.1 Beta Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1) resta disponibile come versione precedente. Manteniamo la compatibilità con il protocollo Halley e verifichiamo gli aggiornamenti localmente.
 
 ## 0.5.0 — Identità grafica, interfaccia e gestione documenti ✅
 Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzato e pulizia sicura delle copie locali. Conserva le richieste non confermate, verifica l'impronta SHA-256 dei documenti inviati e blocca le operazioni distruttive durante le attività non sicure. Build e installer sono stati verificati localmente.
@@ -12,7 +12,7 @@ Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzat
 - [x] Finestra Informazioni compatta (700 × 420 pt) a due pannelli: crediti a sinistra, cometa statica di medie dimensioni al centro dello spazio a destra.
 - [x] Installer .dmg da 600 × 400 pt con sfondo spaziale Retina, freccia arrotondata e collegamento Applicazioni.
 - [x] Preferenza Aspetto: Automatico / Chiaro / Scuro (default Automatico), aggiorna menu e finestre senza riavvio.
-- [ ] Verifica approfondita dell'accessibilità e VoiceOver (programmata per la 0.5.2).
+- [x] Primo collaudo di accessibilità e VoiceOver completato nella 0.5.2; ulteriori verifiche di compatibilità sono previste per la 0.6.0.
 
 ### Secondo step — Impostazioni
 - [x] Pannello Impostazioni con scelta durata: 1 / 7 / 30 giorni / Mai.
@@ -42,11 +42,12 @@ Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzat
 - [x] Installazione reale dal DMG e flusso Word/Halley verificati su Mac mini Apple Silicon con macOS 27.0.1.
 - [x] [Release Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1) pubblicata; [note di rilascio](RELEASE_0.5.1_BUILD18.md) disponibili in italiano e inglese. Il funzionamento su tutte le versioni macOS 12+ resta da verificare.
 
-## [0.5.2 — Accessibilità](https://github.com/tiertoast/HalleyMac/issues/11) — codice integrato, Build 19 in preparazione
+## [0.5.2 — Accessibilità](https://github.com/tiertoast/HalleyMac/issues/11) — Build 19 pubblicata il 12 ottobre 2026 ✅
 - [x] [PR #17](https://github.com/tiertoast/HalleyMac/pull/17) integrata in `main`: nomi/suggerimenti VoiceOver, stato della barra dei menu, ordine focus nelle finestre Informazioni e Impostazioni.
 - [x] L'autore ha confermato i cinque test manuali: interfaccia, Tab/Shift-Tab, VoiceOver, contrasto/temi e flusso Word/Halley.
-- [ ] Ricompilare e collaudare la **0.5.2 Beta Build 19** effettiva, verificando la versione bundle, firma e `minos 12.0`.
-- [ ] Collaudare l'installazione dal DMG Build 19 e confrontare SHA-256; pubblicare solo dopo QA sul nuovo tag, preservando la 0.5.1 Build 18.
+- [x] [PR #18](https://github.com/tiertoast/HalleyMac/pull/18) integrata: **0.5.2 Beta Build 19**, requisito binario macOS 12.0 verificato e packaging DMG dedicato.
+- [x] Installazione dal DMG Build 19, compilazione e flusso Word/Halley collaudati dall'autore; checksum locale riferito come verificato.
+- [x] [Release v0.5.2-beta](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) pubblicata con installer, digest SHA-256 e [note bilingui](RELEASE_0.5.2.md). Compatibilità pratica con tutte le versioni macOS 12+ ancora da documentare.
 
 ## 0.6.0 — Compatibilità e affidabilità ([#3](https://github.com/tiertoast/HalleyMac/issues/3), [#4](https://github.com/tiertoast/HalleyMac/issues/4))
 - [ ] Verificare e documentare le combinazioni supportate di macOS, Word e browser.

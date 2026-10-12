@@ -1,6 +1,6 @@
 # Roadmap
 
-**[0.5.1 Beta · Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1)** is the recommended published pre-release. It supersedes Build 17, whose executable mistakenly required macOS 27.2. Earlier versions are historical references, not recommended for new installations. Future changes must preserve the Halley protocol and pass local regression checks.
+**[0.5.2 Beta · Build 19](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta)** is the recommended published pre-release, improving VoiceOver and keyboard navigation. [0.5.1 Beta Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1) remains available as the previous build. Future changes must preserve the Halley protocol and pass local regression checks.
 
 ## 0.5.0 — Native macOS UI and document safeguards ✅ Released 2026-10-10
 - [x] Original blue/purple comet app icon and monochrome menu bar template.
@@ -12,7 +12,7 @@
 - [x] Legacy, pending and uncertain copies remain protected; cleanup paused while Word runs.
 - [x] Appearance preference: Automatic / Light / Dark (Automatic by default), menu/windows update without restart.
 - [x] Manually verify the Word/Halley core flow and DMG installation before the release.
-- [ ] Comprehensive accessibility and VoiceOver review (planned for 0.5.2).
+- [x] Initial accessibility and VoiceOver review completed in 0.5.2; extended compatibility testing remains planned for 0.6.0.
 
 
 ## [0.5.1 — Notifications and maintenance](https://github.com/tiertoast/HalleyMac/issues/12) (Build 17, released 2026-10-11)
@@ -31,11 +31,12 @@
 - [x] Installation from the actual DMG and Word/Halley workflow verified on an Apple Silicon Mac mini running macOS 27.0.1.
 - [x] [Build 18 release](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1) published with [bilingual release notes](RELEASE_0.5.1_BUILD18.md). Runtime compatibility with all macOS 12+ versions has not been established.
 
-## [0.5.2 — Accessibility](https://github.com/tiertoast/HalleyMac/issues/11) — merged, Build 19 in preparation
+## [0.5.2 — Accessibility](https://github.com/tiertoast/HalleyMac/issues/11) — Build 19 released 2026-10-12 ✅
 - [x] [PR #17](https://github.com/tiertoast/HalleyMac/pull/17) merged to `main`: VoiceOver names/help, accessible menu-bar status and keyboard focus order in About/Preferences.
 - [x] Author confirmed all five manual tests: UI, Tab/Shift-Tab, VoiceOver, contrast/themes and Word/Halley regression.
-- [ ] Rebuild and validate the actual **0.5.2 Beta Build 19**, including bundle version, signature and `minos 12.0`.
-- [ ] Install/test the Build 19 DMG and SHA-256 checksum; publish only after QA on a fresh tag, preserving 0.5.1 Build 18.
+- [x] [PR #18](https://github.com/tiertoast/HalleyMac/pull/18) merged: **0.5.2 Beta Build 19**, macOS 12.0 Mach-O minimum check and separately named DMG.
+- [x] Author-validated DMG installation, compilation and Word/Halley round trip; local checksum validation reported.
+- [x] [Release v0.5.2-beta](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) published with installer, SHA-256 digest and [bilingual release notes](RELEASE_0.5.2.md). Older macOS 12+ versions still need practical compatibility testing.
 
 ## 0.6.0 — Compatibility and reliability ([#3](https://github.com/tiertoast/HalleyMac/issues/3), [#4](https://github.com/tiertoast/HalleyMac/issues/4))
 - [ ] Document supported macOS, Word and browser combinations.

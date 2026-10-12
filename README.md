@@ -4,16 +4,16 @@
 
 **Client macOS indipendente per la modifica dei documenti RTF negli ambienti web Halley.**
 
-**Versione pubblicata: 0.5.1 Beta · Build 18** — [Scarica l'installer DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.1-beta.1/HalleyMac-0.5.1-beta-build18-arm64.dmg) · [Note di rilascio](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1)
+**Versione pubblicata: 0.5.2 Beta · Build 19** — [Scarica l'installer DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.2-beta/HalleyMac-0.5.2-beta-build19-arm64.dmg) · [Note di rilascio](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta)
 
-> **Compatibilità:** la Build 18 corregge il requisito macOS errato della precedente Build 17 e si avvia su Mac mini Apple Silicon con macOS 27.0.1. Il target dichiarato è macOS 12.0; versioni precedenti a 27.0.1 non sono ancora state collaudate. **Usare la Build 18 per nuove installazioni.**
+> **Compatibilità:** la Build 19 è stata collaudata su Mac mini Apple Silicon con macOS 27.0.1. Il target dichiarato è macOS 12.0; la compatibilità con ogni versione macOS 12+ non è stata verificata. La [Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1) resta disponibile per riferimento e ripristino.
 
 
 HalleyMac collega il protocollo `halley://` al flusso di modifica in **Microsoft Word per macOS**. Gestisce l'apertura del documento, ne monitora la chiusura e trasmette al gestionale il file RTF salvato, anche quando non sono state apportate modifiche.
 
 > **Progetto non ufficiale.** HalleyMac è sviluppato in modo indipendente, non è affiliato né ufficialmente supportato da Halley. È distribuito come **Beta** per ambienti autorizzati; non è garantita la compatibilità con tutte le installazioni. Il sorgente è concesso secondo [PolyForm Noncommercial 1.0.0](LICENSE): la disponibilità pubblica del codice non autorizza usi commerciali.
 
-## Funzionalità attuali (0.5.1 Beta)
+## Funzionalità attuali (0.5.2 Beta)
 
 ### Integrazione con Halley e Word
 
@@ -31,6 +31,7 @@ HalleyMac collega il protocollo `halley://` al flusso di modifica in **Microsoft
 - Menu per controllare l'invio automatico, aprire la copia locale, accedere alle impostazioni e consultare il registro diagnostico.
 - Aspetto **Automatico (come macOS) / Chiaro / Scuro**, con preferenza persistente.
 - Finestre **Informazioni** e **Impostazioni** dedicate, con crediti e collegamento al progetto.
+- **Accessibilità migliorata:** nomi/suggerimenti VoiceOver per i controlli, focus da tastiera Tab/Maiusc-Tab, stato accessibile della cometa e contrasto migliorato dei testi secondari.
 - Installer **DMG** con sfondo spaziale Retina, icona standard del volume e trascinamento in Applicazioni.
 - **Notifiche native macOS** di ricezione confermata, silenziose, abilitate di default e disattivabili dalle Impostazioni (previa autorizzazione di macOS).
 
@@ -53,7 +54,7 @@ HalleyMac è un'app della **barra dei menu**: normalmente non compare nel Dock. 
 
 ## Installazione
 
-1. Apri la [Release 0.5.1 Beta — Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1) e scarica **`HalleyMac-0.5.1-beta-build18-arm64.dmg`**.
+1. Apri la [Release 0.5.2 Beta — Build 19](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) e scarica **`HalleyMac-0.5.2-beta-build19-arm64.dmg`**.
 2. Chiudi eventuali istanze di HalleyMac già aperte.
 3. Apri il DMG e trascina **HalleyMac** nella cartella **Applicazioni**; sostituisci la versione precedente se richiesto.
 4. Avvia HalleyMac da Applicazioni e autorizza il controllo di Word quando macOS lo richiede.
@@ -90,7 +91,7 @@ Per creare localmente il DMG dopo la compilazione (richiede Python **3.9+** e ac
 
 ```bash
 bash ./scripts/build_dmg.sh artifacts
-# Installer: artifacts/HalleyMac-0.5.1-beta-build18-arm64.dmg
+# Installer: artifacts/HalleyMac-0.5.2-beta-build19-arm64.dmg
 ```
 
 Test offline del protocollo e della gestione dei documenti:
@@ -118,6 +119,7 @@ Le Pull Request seguono le [linee guida sui contributi](CONTRIBUTING.md); il pro
 
 ## Documentazione
 
+- [Note di rilascio Build 19](docs/RELEASE_0.5.2.md)
 - [Note di rilascio Build 18](docs/RELEASE_0.5.1_BUILD18.md)
 - [Cronologia delle versioni](CHANGELOG.md) · [English](CHANGELOG.en.md)
 - [Roadmap](docs/ROADMAP.md) · [English](docs/ROADMAP.en.md)
