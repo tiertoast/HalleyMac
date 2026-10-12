@@ -55,8 +55,12 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             item.button?.image = icon
             item.button?.imagePosition = .imageOnly
             item.button?.toolTip = "HalleyMac"
+            item.button?.setAccessibilityLabel("HalleyMac, stato: Pronto")
+            item.button?.setAccessibilityHelp("Apri il menu di HalleyMac per conoscere lo stato delle operazioni")
         } else {
             item.button?.title = "Halley"
+            item.button?.setAccessibilityLabel("HalleyMac, stato: Pronto")
+            item.button?.setAccessibilityHelp("Apri il menu di HalleyMac per conoscere lo stato delle operazioni")
         }
         let menu = NSMenu()
         menu.appearance = HalleySettings.appearanceMode.nativeAppearance
@@ -149,6 +153,11 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     private func updateStatus(_ label: String) {
         let title = "Stato: \(label)"
         statusMenuItem?.title = title
+        // L’elemento della barra dei menu espone lo stato anche a VoiceOver.
+        if let button = statusItem?.button {
+            button.setAccessibilityLabel("HalleyMac, stato: \(label)")
+            NSAccessibility.post(element: button, notification: .valueChanged)
+        }
         statusMenuItem?.attributedTitle = NSAttributedString(
             string: title,
             attributes: [.font: NSFont.systemFont(ofSize: 12),
