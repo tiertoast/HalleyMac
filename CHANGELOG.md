@@ -1,11 +1,11 @@
 # Cronologia delle versioni
 
-## [0.5.2-beta] — 12 ottobre 2026 · Build 19 · Candidata al rilascio (non pubblicata)
+## [0.5.2-beta] — 12 ottobre 2026 · Build 19 · [Pubblicata](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta)
 
 - **Accessibilità (PR #17):** nomi e suggerimenti VoiceOver per i controlli di Informazioni e Impostazioni, ordine di navigazione Tab/Shift-Tab, stato accessibile della cometa nella barra dei menu e aumento del contrasto di alcuni testi secondari.
 - **Collaudo della prima tranche:** compilazione, apertura app, controlli VoiceOver, tastiera, temi Chiaro/Scuro e regressione Word/Halley riferiti dall'autore come superati; codice già integrato in `main`.
 - **Preparazione Build 19:** versione bundle 0.5.2, build 19, DMG distinto con verifica del deployment target arm64 macOS 12.0.
-- **Ancora da fare:** compilazione e test dell'app Build 19, test del DMG installato, checksum SHA-256 e pubblicazione su un nuovo tag. **La versione pubblicata resta 0.5.1 Beta Build 18.**
+- **Pubblicazione completata:** [DMG Build 19](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.2-beta/HalleyMac-0.5.2-beta-build19-arm64.dmg), checksum SHA-256 e [note di rilascio bilingui](docs/RELEASE_0.5.2.md) disponibili. Compilazione, installer e flusso Word/Halley collaudati dall'autore; asset e digest SHA-256 verificati sulla Release GitHub.
 
 
 ## [0.5.1-beta.1] — 12 ottobre 2026 · Build 18 · [Pubblicata](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1)
