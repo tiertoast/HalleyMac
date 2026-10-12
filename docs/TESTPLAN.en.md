@@ -2,7 +2,7 @@
 
 ## 0.5.1 Beta Build 18 compatibility regression (2026-10-12)
 
-The published Build 17 executable carried **`LC_BUILD_VERSION minos 27.2`**, despite declaring macOS 12.0 in its plist. It was blocked on an Apple Silicon Mac mini running macOS 27.0.1. Before publishing Build 18:
+The published Build 17 executable carried **`LC_BUILD_VERSION minos 27.2`**, despite declaring macOS 12.0 in its plist. It was blocked on an Apple Silicon Mac mini running macOS 27.0.1. **Build 18 was validated and released on 2026-10-12**; retain these checks for future builds:
 
 1. Compile the definitive source with `bash ./build.sh`; verify `otool -l dist/HalleyMac.app/Contents/MacOS/HalleyMac | grep -A 6 LC_BUILD_VERSION` reports **`minos 12.0`** and `file` reports `arm64`.
 2. Verify app version `0.5.1`, bundle build `18`, and ad-hoc signature via `codesign --verify --deep --strict --verbose=2 dist/HalleyMac.app`.
@@ -16,7 +16,7 @@ The published Build 17 executable carried **`LC_BUILD_VERSION minos 27.2`**, des
 ### Source-maintenance regression checks
 
 - Run `bash -n build.sh install.sh scripts/build_dmg.sh` to verify shell syntax.
-- Run the offline protocol tests and compile Build 17 using `bash ./build.sh`.
+- Run offline protocol tests and compile the current Build 18 using `bash ./build.sh`.
 - Confirm **Open temporary documents folder** opens the same directory as the folder button in Preferences.
 - While uploading, check the readability of the upload-status menu item in Light and Dark modes.
 - Re-test a confirmed automatic upload and an upload with notifications disabled; document behavior and feedback should remain unchanged.
@@ -49,7 +49,7 @@ Build 17 passed local QA and its code is already merged into `main`. Checks reco
 
 [Italiano](TESTPLAN.md) · **English**
 
-**Reference release: [0.5.1 Beta · Build 17](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta)**
+**Reference release: [0.5.1 Beta · Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1)**
 
 The core Microsoft Word/Halley workflow and the DMG installation were manually validated before release. This checklist is intended for repeat verification after code changes and to track additional robustness scenarios. It does not certify compatibility with every Halley environment or Word release.
 
@@ -60,7 +60,7 @@ The core Microsoft Word/Halley workflow and the DMG installation were manually v
 - Download the DMG from the **Release**, not the temporary GitHub Actions artifacts.
 - Open it in Finder: **600 × 400 pt** window, Retina cosmic background, centered HalleyMac heading, rounded arrow and Applications alias. Check that Finder labels are readable.
 - Drag HalleyMac to Applications and open it. The comet should appear in the **menu bar** (the absence of a Dock icon is intentional).
-- Check **About** (700 × 420 pt): static comet blended into a continuous space background, author, version **0.5.1**, build **17**, GitHub link and unofficial-project disclaimer.
+- Check **About** (700 × 420 pt): static comet blended into a continuous space background, author, version **0.5.1**, build **18**, GitHub link and unofficial-project disclaimer.
 - Under **Preferences → Appearance**, switch between Automatic / Light / Dark with windows open. In Automatic, change the macOS theme and verify the app follows it. The choice must survive restart.
 - The app is **ad-hoc signed, not notarized**: any first-run Gatekeeper approval must happen in Privacy & Security, without disabling system-wide protections.
 
