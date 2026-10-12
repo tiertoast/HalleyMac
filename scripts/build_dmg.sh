@@ -11,6 +11,15 @@ DMG="$OUTPUT_DIR/HalleyMac-0.5.1-beta-arm64.dmg"
 BG=""
 
 test -x "$APP/Contents/MacOS/HalleyMac"
+# Evita di pubblicare un DMG contenente un binario costruito con il target
+# della toolchain beta, anche quando Info.plist dichiara macOS 12.0.
+PLIST_MIN_MACOS="$(/usr/libexec/PlistBuddy -c "Print :LSMinimumSystemVersion" "$APP/Contents/Info.plist")"
+BIN_MIN_MACOS="$(/usr/bin/otool -l "$APP/Contents/MacOS/HalleyMac" | /usr/bin/awk '/cmd LC_BUILD_VERSION/ { found=1; next } found && $1=="minos" { print $2; exit }')"
+if [ "$PLIST_MIN_MACOS" != "12.0" ] || [ "$BIN_MIN_MACOS" != "$PLIST_MIN_MACOS" ]; then
+  echo "ERRORE: DMG bloccato: Info.plist macOS ${PLIST_MIN_MACOS:-?}, binario macOS ${BIN_MIN_MACOS:-?} (atteso 12.0)."
+  exit 1
+fi
+echo "[DMG] Requisito macOS verificato: $BIN_MIN_MACOS."
 test -s "$APP/Contents/Resources/AppIcon.icns"
 test -s "$APP/Contents/Resources/LICENSE"
 grep -Fq "PolyForm Noncommercial License 1.0.0" "$APP/Contents/Resources/LICENSE"
