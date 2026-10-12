@@ -42,10 +42,11 @@ Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzat
 - [x] Installazione reale dal DMG e flusso Word/Halley verificati su Mac mini Apple Silicon con macOS 27.0.1.
 - [x] [Release Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1) pubblicata; [note di rilascio](RELEASE_0.5.1_BUILD18.md) disponibili in italiano e inglese. Il funzionamento su tutte le versioni macOS 12+ resta da verificare.
 
-## [0.5.2 — Accessibilità](https://github.com/tiertoast/HalleyMac/issues/11)
-- [ ] Verifica VoiceOver, etichette e ordine di navigazione da tastiera.
-- [ ] Verifica contrasto e leggibilità; annunci accessibili degli stati.
-- [ ] Eventuali correzioni mirate senza ridisegnare le finestre.
+## [0.5.2 — Accessibilità](https://github.com/tiertoast/HalleyMac/issues/11) — in sviluppo
+- [x] Prima revisione AppKit: etichette e suggerimenti VoiceOver per i controlli, stato della barra dei menu e ordine di navigazione nelle finestre Informazioni/Impostazioni (PR in revisione).
+- [ ] Compilazione e collaudo manuale di VoiceOver, Tab/Shift-Tab, pulsanti, checkbox, popup e annunci di stato.
+- [ ] Verifica contrasto e leggibilità nei temi Automatico, Chiaro e Scuro e con le preferenze di accessibilità macOS.
+- [ ] Correzioni successive in base ai test reali, senza ridisegnare le finestre; regressione Word/Halley e controlli di packaging prima del rilascio.
 
 ## 0.6.0 — Compatibilità e affidabilità ([#3](https://github.com/tiertoast/HalleyMac/issues/3), [#4](https://github.com/tiertoast/HalleyMac/issues/4))
 - [ ] Verificare e documentare le combinazioni supportate di macOS, Word e browser.

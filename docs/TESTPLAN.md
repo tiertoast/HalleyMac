@@ -1,5 +1,21 @@
 # Piano di verifica e regressione — HalleyMac
 
+
+## Collaudo candidato 0.5.2 — accessibilità (non ancora rilasciato)
+
+Questa sezione accompagna la PR di sviluppo, **senza sostituire la versione pubblicata 0.5.1 Beta Build 18**. Eseguire i controlli sul Mac prima del merge.
+
+1. Compilare sul Mac Apple Silicon con `bash ./build.sh`; verificare compilazione, firma e `LC_BUILD_VERSION minos 12.0`. **Non produrre né pubblicare un nuovo DMG** prima del collaudo.
+2. Attivare VoiceOver (`Comando-F5`, ove disponibile) e navigare nella finestra **Informazioni**: collegamenti GitHub e Licenza devono essere riconosciuti come pulsanti con scopo chiaro. La cometa decorativa non deve interrompere la lettura.
+3. In **Impostazioni**, verificare le etichette dei popup Aspetto e Conservazione, checkbox notifiche, statistiche documenti e azioni Apri cartella / Pulisci / Elimina tutto. Nessuna azione distruttiva deve partire senza le conferme esistenti.
+4. Con la navigazione da tastiera abilitata in macOS, usare `Tab` e `Shift-Tab`: attraversare i controlli nell'ordine previsto e attivarli con la tastiera, senza modificare accidentalmente le impostazioni.
+5. Aprire il menu della cometa con VoiceOver e verificare che lo stato «Pronto / Apertura documento / Modifica / Invio / Attenzione richiesta» sia percepibile quando cambia, senza esporre nomi documenti o URL.
+6. Confrontare i temi Automatico, Chiaro e Scuro, il contrasto dei testi secondari e l'ingrandimento/testo previsto da macOS; annotare eventuali troncamenti nelle finestre non ridimensionabili.
+7. Ripetere un flusso Word/Halley autorizzato e il recupero manuale: questa PR **non modifica** il protocollo, il ciclo dei documenti o l'invio automatico. Nessuna verifica di richieste simultanee in questa milestone.
+
+**Registrare esiti e screenshot privi di dati amministrativi; non considerare completata l'accessibilità senza prova manuale su macOS.**
+
+
 ## Regressione correttiva 0.5.1 Beta · Build 18 (12 ottobre 2026)
 
 La Build 17 distribuita incorporava **`LC_BUILD_VERSION minos 27.2`**, mentre il plist dichiarava macOS 12.0. Su Mac mini Apple Silicon con macOS 27.0.1 l'app non si avviava. **La Build 18 è stata collaudata e pubblicata il 12 ottobre 2026**; conserviamo i seguenti controlli come riferimento per le build future:
