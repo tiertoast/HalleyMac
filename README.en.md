@@ -6,6 +6,9 @@
 
 **Published release: 0.5.1 Beta · Build 17** — [Download DMG installer](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.1-beta/HalleyMac-0.5.1-beta-arm64.dmg) · [Release notes](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta)
 
+> **Build 17 compatibility notice:** the published DMG's actual executable requires macOS 27.2 even though the declared minimum is 12.0. Launch was blocked on macOS 27.0.1. **Please defer new Build 17 installations** until the corrected [Build 18](https://github.com/tiertoast/HalleyMac/pull/15) has been validated and released. Do not disable Gatekeeper.
+
+
 HalleyMac connects the `halley://` URL scheme to an editing workflow in **Microsoft Word for macOS**. It opens the document, watches for that document to close, and uploads the saved RTF to the Halley environment, **even if nothing was changed**.
 
 > **Unofficial project.** HalleyMac is independently developed and is neither affiliated with nor officially supported by Halley. It is a **Beta** intended for authorized environments; compatibility with every deployment is not guaranteed. The source is licensed under [PolyForm Noncommercial 1.0.0](LICENSE): public availability does not grant commercial-use rights.
