@@ -2,7 +2,7 @@
 
 ## Regressione correttiva 0.5.1 Beta · Build 18 (12 ottobre 2026)
 
-La Build 17 distribuita incorporava **`LC_BUILD_VERSION minos 27.2`**, mentre il plist dichiarava macOS 12.0. Su Mac mini Apple Silicon con macOS 27.0.1 l'app non si avviava. Prima di pubblicare la Build 18:
+La Build 17 distribuita incorporava **`LC_BUILD_VERSION minos 27.2`**, mentre il plist dichiarava macOS 12.0. Su Mac mini Apple Silicon con macOS 27.0.1 l'app non si avviava. **La Build 18 è stata collaudata e pubblicata il 12 ottobre 2026**; conserviamo i seguenti controlli come riferimento per le build future:
 
 1. Compilare dalla revisione definitiva con `bash ./build.sh` su macOS 27.0.1 o toolchain autorizzata; confermare con `otool -l dist/HalleyMac.app/Contents/MacOS/HalleyMac | grep -A 6 LC_BUILD_VERSION` che `minos` sia **12.0** e con `file` che l'architettura sia `arm64`.
 2. Verificare `CFBundleShortVersionString=0.5.1` e `CFBundleVersion=18`; eseguire `codesign --verify --deep --strict --verbose=2 dist/HalleyMac.app`.
@@ -16,7 +16,7 @@ La Build 17 distribuita incorporava **`LC_BUILD_VERSION minos 27.2`**, mentre il
 ### Verifica di manutenzione del codice
 
 - Eseguire `bash -n build.sh install.sh scripts/build_dmg.sh` per controllare la sintassi degli script shell.
-- Eseguire i test offline del protocollo e compilare la Build 17 con `bash ./build.sh`.
+- Eseguire i test offline del protocollo e compilare la versione corrente (Build 18) con `bash ./build.sh`.
 - Verificare che **Apri cartella documenti temporanei** apra la stessa directory mostrata nelle Impostazioni.
 - Durante un invio, verificare la leggibilità di «Stato: Invio in corso» nei temi Chiaro e Scuro.
 - Ripetere un invio automatico confermato e uno con notifiche disattivate; confermare che la gestione dei documenti e i messaggi restino invariati.
@@ -49,7 +49,7 @@ La Build 17 è stata collaudata localmente e il codice è già integrato in `mai
 
 **Italiano** · [English](TESTPLAN.en.md)
 
-**Versione di riferimento: [0.5.1 Beta · Build 17](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta)**
+**Versione di riferimento: [0.5.1 Beta · Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1)**
 
 Il flusso principale con Microsoft Word e Halley e l'installazione tramite DMG sono stati collaudati manualmente prima del rilascio. Questo piano raccoglie i controlli da ripetere dopo ogni modifica e distingue le prove di base dagli scenari ancora da approfondire. Non è una certificazione di compatibilità con tutti gli ambienti Halley o con tutte le versioni di Word.
 
@@ -60,7 +60,7 @@ Il flusso principale con Microsoft Word e Halley e l'installazione tramite DMG s
 - Scaricare il DMG dalla **Release**, non dagli artifact temporanei di GitHub Actions.
 - Aprire il DMG: finestra Finder **600 × 400 pt**, sfondo spaziale Retina, titolo HalleyMac centrato, freccia arrotondata e collegamento Applications. Verificare la leggibilità delle etichette.
 - Trascinare l'app in Applicazioni, aprirla e verificare la presenza della cometa nella **barra dei menu** (nessuna icona nel Dock, comportamento intenzionale).
-- Verificare **Informazioni** (700 × 420 pt): cometa statica su fondo spaziale continuo, autore, versione **0.5.1**, build **17**, link GitHub e avvertenza di indipendenza dal fornitore.
+- Verificare **Informazioni** (700 × 420 pt): cometa statica su fondo spaziale continuo, autore, versione **0.5.1**, build **18**, link GitHub e avvertenza di indipendenza dal fornitore.
 - In **Impostazioni → Aspetto**, passare tra Automatico / Chiaro / Scuro, anche con le finestre aperte; cambiare il tema di macOS quando è selezionato Automatico. La scelta deve persistere dopo il riavvio dell'app.
 - L'app è firmata ad-hoc, **non notarizzata**: un'eventuale autorizzazione iniziale deve avvenire nelle impostazioni Privacy e sicurezza, senza disattivare globalmente Gatekeeper.
 
