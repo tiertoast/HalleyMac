@@ -1,21 +1,21 @@
 # Verification and regression checklist — HalleyMac
 
-## 0.5.2 Beta Build 19 release candidate acceptance
+## Completed acceptance — 0.5.2 Beta Build 19 (2026-10-12)
 
-The author has already confirmed all five accessibility checks on [PR #17](https://github.com/tiertoast/HalleyMac/pull/17): About, keyboard, VoiceOver, themes and Word/Halley workflow. **The definitive 0.5.2 Build 19 bundle and installer still require QA.**
+The author confirmed all five accessibility tests on [PR #17](https://github.com/tiertoast/HalleyMac/pull/17) and final Build 19 testing (compilation, launch, DMG installation and Word/Halley workflow). The [v0.5.2-beta Release](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) has been published with SHA-256 checksums. Keep the following steps for regression testing; they do not certify all macOS versions.
 
-1. Build from `release/0.5.2-beta-build19` using `bash ./build.sh`, offline tests and `codesign --verify --deep --strict --verbose=2 dist/HalleyMac.app`.
+1. Build from `v0.5.2-beta` (or the exact released source revision) using `bash ./build.sh`, offline tests and `codesign --verify --deep --strict --verbose=2 dist/HalleyMac.app`.
 2. Check `CFBundleShortVersionString=0.5.2`, `CFBundleVersion=19`, architecture `arm64` and `LC_BUILD_VERSION minos 12.0`.
 3. Launch the definitive app, check the comet, windows, VoiceOver and keyboard navigation; use authorized dummy documents only for Word/Halley checks.
 4. Build `artifacts/HalleyMac-0.5.2-beta-build19-arm64.dmg`, validate its SHA-256 checksum from the correct directory and install **the actual DMG** on the Mac mini for final acceptance.
-5. Create tag and GitHub pre-release **only after** QA. Do not overwrite `v0.5.1-beta.1` or trigger GitHub Actions.
+5. Tag and GitHub pre-release `v0.5.2-beta` were published after QA. Preserve `v0.5.1-beta.1`; do not trigger GitHub Actions without explicit request.
 
 
 
 
-## 0.5.2 accessibility candidate QA (not released)
+## 0.5.2 accessibility QA — historical test record
 
-This section accompanies the development PR and **does not supersede the published 0.5.1 Beta Build 18**. Complete on-device checks before merging.
+This section retains the development PR's verification plan. The author reported **all five tests passed**, and 0.5.2 Beta Build 19 is now the published release.
 
 1. Compile on Apple Silicon with `bash ./build.sh`; verify compilation, signing and `LC_BUILD_VERSION minos 12.0`. **Do not build or publish a new DMG** before validation.
 2. Enable VoiceOver (`Command-F5`, where available) and inspect **About**: GitHub and License must be clear actionable buttons; the decorative comet must not interrupt reading.
@@ -25,7 +25,7 @@ This section accompanies the development PR and **does not supersede the publish
 6. Review Automatic, Light, and Dark themes, secondary text contrast and macOS text/accessibility preferences; note clipping in fixed-size windows.
 7. Repeat an authorized Word/Halley round trip and manual recovery check: this PR **does not change** the protocol, document lifecycle or auto-upload. Concurrent requests are outside this milestone.
 
-**Record test outcomes without administrative content. Accessibility is not considered validated until on-device manual testing passes.**
+**Initial accessibility tests passed according to the author's on-device report.** Keep all future screenshots and results free of administrative information.
 
 
 ## 0.5.1 Beta Build 18 compatibility regression (2026-10-12)
@@ -44,7 +44,7 @@ The published Build 17 executable carried **`LC_BUILD_VERSION minos 27.2`**, des
 ### Source-maintenance regression checks
 
 - Run `bash -n build.sh install.sh scripts/build_dmg.sh` to verify shell syntax.
-- Run offline protocol tests and compile the current Build 18 using `bash ./build.sh`.
+- Run offline protocol tests and compile the current Build 19 using `bash ./build.sh`.
 - Confirm **Open temporary documents folder** opens the same directory as the folder button in Preferences.
 - While uploading, check the readability of the upload-status menu item in Light and Dark modes.
 - Re-test a confirmed automatic upload and an upload with notifications disabled; document behavior and feedback should remain unchanged.
@@ -77,7 +77,7 @@ Build 17 passed local QA and its code is already merged into `main`. Checks reco
 
 [Italiano](TESTPLAN.md) · **English**
 
-**Reference release: [0.5.1 Beta · Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1)**
+**Reference release: [0.5.2 Beta · Build 19](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta)**
 
 The core Microsoft Word/Halley workflow and the DMG installation were manually validated before release. This checklist is intended for repeat verification after code changes and to track additional robustness scenarios. It does not certify compatibility with every Halley environment or Word release.
 
@@ -88,7 +88,7 @@ The core Microsoft Word/Halley workflow and the DMG installation were manually v
 - Download the DMG from the **Release**, not the temporary GitHub Actions artifacts.
 - Open it in Finder: **600 × 400 pt** window, Retina cosmic background, centered HalleyMac heading, rounded arrow and Applications alias. Check that Finder labels are readable.
 - Drag HalleyMac to Applications and open it. The comet should appear in the **menu bar** (the absence of a Dock icon is intentional).
-- Check **About** (700 × 420 pt): static comet blended into a continuous space background, author, version **0.5.1**, build **18**, GitHub link and unofficial-project disclaimer.
+- Check **About** (700 × 420 pt): static comet blended into a continuous space background, author, version **0.5.2**, build **19**, GitHub link and unofficial-project disclaimer.
 - Under **Preferences → Appearance**, switch between Automatic / Light / Dark with windows open. In Automatic, change the macOS theme and verify the app follows it. The choice must survive restart.
 - The app is **ad-hoc signed, not notarized**: any first-run Gatekeeper approval must happen in Privacy & Security, without disabling system-wide protections.
 
