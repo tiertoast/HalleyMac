@@ -1,5 +1,17 @@
 # Piano di verifica e regressione — HalleyMac
 
+## Verifiche per la release candidata 0.5.2 Beta — Build 19
+
+L'autore ha già confermato cinque verifiche manuali sulla prima tranche di accessibilità della [PR #17](https://github.com/tiertoast/HalleyMac/pull/17): Informazioni, tastiera, VoiceOver, temi e flusso Word/Halley. **Rimane obbligatorio verificare il bundle definitivo 0.5.2 Build 19 e il relativo installer.**
+
+1. Dal branch `release/0.5.2-beta-build19` eseguire `bash ./build.sh`, i test offline e `codesign --verify --deep --strict --verbose=2 dist/HalleyMac.app`.
+2. Controllare `CFBundleShortVersionString=0.5.2`, `CFBundleVersion=19`, binario `arm64` e `LC_BUILD_VERSION minos 12.0`.
+3. Avviare l'app definitiva e verificare nuovamente cometa, finestre, VoiceOver e navigazione da tastiera; verificare Word/Halley soltanto con un documento di prova autorizzato.
+4. Generare `artifacts/HalleyMac-0.5.2-beta-build19-arm64.dmg`, confermare `shasum -a 256 -c artifacts/DMG_SHA256SUMS.txt` dalla directory corretta e installare **il DMG** sul Mac mini per il collaudo conclusivo.
+5. Pubblicare tag e GitHub pre-release **solo dopo** le verifiche. Non sovrascrivere `v0.5.1-beta.1` né avviare GitHub Actions.
+
+
+
 
 ## Collaudo candidato 0.5.2 — accessibilità (non ancora rilasciato)
 
