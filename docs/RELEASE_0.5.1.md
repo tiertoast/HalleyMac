@@ -1,5 +1,9 @@
 # HalleyMac 0.5.1 Beta — Build 17
 
+> **Release storica, non consigliata per nuove installazioni.** Il binario della Build 17 richiede macOS 27.2 per errore, nonostante il target dichiarato 12.0. Usare la [Build 18 correttiva](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1) e leggere le [note Build 18](RELEASE_0.5.1_BUILD18.md).
+>
+> **Historical release, not recommended for new installations.** Build 17 accidentally requires macOS 27.2. Use the [corrected Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1).
+
 > **Release pubblicata:** [v0.5.1-beta](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta) — 11 ottobre 2026.
 
 **Italiano**

@@ -2,7 +2,16 @@
 
 [Italiano](PUBLICATION_CHECKLIST.md) · **English**
 
-Release record: **[0.5.1 Beta · Build 17](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta)** is public with DMG and checksum. No GitHub Actions were started.
+**Current release: [0.5.1 Beta · Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1)**, published with DMG and checksum. Build 17 remains documented as a former build with an erroneous macOS minimum. No GitHub Actions were started.
+
+## Build 18 corrective release — 2026-10-12
+
+- [x] [PR #15](https://github.com/tiertoast/HalleyMac/pull/15) merged to `main`, commit `46777b2fe3ba9c2d8d8ac593dff35b6ad5d8c998`: explicit arm64 macOS 12.0 target with Mach-O build and packaging guards.
+- [x] App remains version **0.5.1**, with `CFBundleVersion` **18**.
+- [x] Build, ad-hoc signature, installation from DMG and Word/Halley workflow verified on Apple Silicon Mac mini running **macOS 27.0.1**, with Mach-O `minos 12.0`.
+- [x] [GitHub pre-release v0.5.1-beta.1](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1) published with Build 18 DMG and checksum. GitHub DMG SHA-256: `6cfc016db76de293b4a64279a8f74658ace7978f72381869083722e31840d7be`.
+- [x] [Bilingual formatted Build 18 release notes](RELEASE_0.5.1_BUILD18.md) prepared for the GitHub Release description.
+- [ ] Replace the short GitHub Release body with formatted notes; retire 0.5.0 and Build 17 Release pages while keeping their Git tags as requested.
 
 ## Before switching visibility
 
