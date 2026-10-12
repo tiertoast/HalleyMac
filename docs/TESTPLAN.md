@@ -1,5 +1,18 @@
 # Piano di verifica e regressione — HalleyMac
 
+## Regressione correttiva 0.5.1 Beta · Build 18 (12 ottobre 2026)
+
+La Build 17 distribuita incorporava **`LC_BUILD_VERSION minos 27.2`**, mentre il plist dichiarava macOS 12.0. Su Mac mini Apple Silicon con macOS 27.0.1 l'app non si avviava. Prima di pubblicare la Build 18:
+
+1. Compilare dalla revisione definitiva con `bash ./build.sh` su macOS 27.0.1 o toolchain autorizzata; confermare con `otool -l dist/HalleyMac.app/Contents/MacOS/HalleyMac | grep -A 6 LC_BUILD_VERSION` che `minos` sia **12.0** e con `file` che l'architettura sia `arm64`.
+2. Verificare `CFBundleShortVersionString=0.5.1` e `CFBundleVersion=18`; eseguire `codesign --verify --deep --strict --verbose=2 dist/HalleyMac.app`.
+3. Avviare l'app su Mac mini macOS 27.0.1, verificando menu cometa, Informazioni e Impostazioni.
+4. Eseguire un test autorizzato di modifica/chiusura/invio Word/Halley, includendo documento non modificato e gestione degli esiti incerti, senza duplicare invii.
+5. Generare `HalleyMac-0.5.1-beta-build18-arm64.dmg` e `DMG_SHA256SUMS.txt`; confermare `shasum -a 256 -c DMG_SHA256SUMS.txt` nella cartella `artifacts`, contenuti LICENSE/NOTICE e requisiti Mach-O dal bundle montato.
+6. Testare **l'app installata dal DMG** su Mac mini prima di pubblicare tag `v0.5.1-beta.1` e nuova pre-release. Il valore `minos 12.0` da solo non dimostra compatibilità con ogni release macOS 12+.
+
+
+
 ### Verifica di manutenzione del codice
 
 - Eseguire `bash -n build.sh install.sh scripts/build_dmg.sh` per controllare la sintassi degli script shell.

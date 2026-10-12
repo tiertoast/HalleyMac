@@ -6,6 +6,9 @@
 
 **Versione pubblicata: 0.5.1 Beta · Build 17** — [Scarica l'installer DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.1-beta/HalleyMac-0.5.1-beta-arm64.dmg) · [Note di rilascio](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta)
 
+> **Avviso di compatibilità (Build 17):** il DMG pubblicato richiede effettivamente macOS 27.2 nel binario, nonostante il requisito 12.0 dichiarato. L'avvio è stato rifiutato su macOS 27.0.1. **Sospendere nuove installazioni della Build 17** in attesa della [Build 18 correttiva](https://github.com/tiertoast/HalleyMac/pull/15), attualmente in verifica. Non disattivare Gatekeeper.
+
+
 HalleyMac collega il protocollo `halley://` al flusso di modifica in **Microsoft Word per macOS**. Gestisce l'apertura del documento, ne monitora la chiusura e trasmette al gestionale il file RTF salvato, anche quando non sono state apportate modifiche.
 
 > **Progetto non ufficiale.** HalleyMac è sviluppato in modo indipendente, non è affiliato né ufficialmente supportato da Halley. È distribuito come **Beta** per ambienti autorizzati; non è garantita la compatibilità con tutte le installazioni. Il sorgente è concesso secondo [PolyForm Noncommercial 1.0.0](LICENSE): la disponibilità pubblica del codice non autorizza usi commerciali.
