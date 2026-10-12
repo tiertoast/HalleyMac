@@ -1,5 +1,21 @@
 # Verification and regression checklist — HalleyMac
 
+
+## 0.5.2 accessibility candidate QA (not released)
+
+This section accompanies the development PR and **does not supersede the published 0.5.1 Beta Build 18**. Complete on-device checks before merging.
+
+1. Compile on Apple Silicon with `bash ./build.sh`; verify compilation, signing and `LC_BUILD_VERSION minos 12.0`. **Do not build or publish a new DMG** before validation.
+2. Enable VoiceOver (`Command-F5`, where available) and inspect **About**: GitHub and License must be clear actionable buttons; the decorative comet must not interrupt reading.
+3. In **Preferences**, test accessible names for Appearance and Retention popups, notification checkbox, document statistics and Open folder / Clean / Delete all actions. Existing destructive confirmation steps must remain intact.
+4. With macOS keyboard navigation enabled, use `Tab` and `Shift-Tab` to traverse and activate controls without unintended settings changes.
+5. Use VoiceOver on the comet menu-bar item and verify operational status changes remain discoverable without exposing document names or tenant URLs.
+6. Review Automatic, Light, and Dark themes, secondary text contrast and macOS text/accessibility preferences; note clipping in fixed-size windows.
+7. Repeat an authorized Word/Halley round trip and manual recovery check: this PR **does not change** the protocol, document lifecycle or auto-upload. Concurrent requests are outside this milestone.
+
+**Record test outcomes without administrative content. Accessibility is not considered validated until on-device manual testing passes.**
+
+
 ## 0.5.1 Beta Build 18 compatibility regression (2026-10-12)
 
 The published Build 17 executable carried **`LC_BUILD_VERSION minos 27.2`**, despite declaring macOS 12.0 in its plist. It was blocked on an Apple Silicon Mac mini running macOS 27.0.1. **Build 18 was validated and released on 2026-10-12**; retain these checks for future builds:
