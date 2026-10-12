@@ -1,8 +1,17 @@
-# Public repository and 0.5.1 Release — Checklist
+# Public repository and HalleyMac Releases — Checklist
 
 [Italiano](PUBLICATION_CHECKLIST.md) · **English**
 
-**Current release: [0.5.1 Beta · Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1)**, published with DMG and checksum. Build 17 remains documented as a former build with an erroneous macOS minimum. No GitHub Actions were started.
+**Current release: [0.5.2 Beta · Build 19](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta)**, published with DMG and SHA-256 checksum. 0.5.1 Beta Build 18 remains available as the prior release. No GitHub Actions were started.
+
+## 0.5.2 Beta — Build 19 (2026-10-12)
+
+- [x] [PR #17](https://github.com/tiertoast/HalleyMac/pull/17) merged: VoiceOver accessibility, keyboard focus and contrast improvements. Five manual checks confirmed by the author.
+- [x] [PR #18](https://github.com/tiertoast/HalleyMac/pull/18) merged: `CFBundleShortVersionString=0.5.2`, `CFBundleVersion=19`, distinct DMG and arm64/macOS `minos 12.0` packaging guard.
+- [x] Author-reported final build, DMG installation, accessibility and Word/Halley workflow QA on an Apple Silicon Mac mini with macOS 27.0.1.
+- [x] [Release v0.5.2-beta](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) published with [bilingual notes](RELEASE_0.5.2.md), `HalleyMac-0.5.2-beta-build19-arm64.dmg` and `DMG_SHA256SUMS.txt`.
+- [x] GitHub asset metadata confirms DMG SHA-256 `4b1d5a3237ef2351e1ed13f167311471be1305192952dfa996eea556f491b19b`; author confirmed local checks. No independent second download was made.
+- [ ] Practical macOS/Word/browser coverage beyond the tested environment remains in scope for 0.6.0.
 
 ## Build 18 corrective release — 2026-10-12
 
@@ -11,7 +20,7 @@
 - [x] Build, ad-hoc signature, installation from DMG and Word/Halley workflow verified on Apple Silicon Mac mini running **macOS 27.0.1**, with Mach-O `minos 12.0`.
 - [x] [GitHub pre-release v0.5.1-beta.1](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1) published with Build 18 DMG and checksum. GitHub DMG SHA-256: `6cfc016db76de293b4a64279a8f74658ace7978f72381869083722e31840d7be`.
 - [x] [Bilingual formatted Build 18 release notes](RELEASE_0.5.1_BUILD18.md) prepared for the GitHub Release description.
-- [ ] Replace the short GitHub Release body with formatted notes; retire 0.5.0 and Build 17 Release pages while keeping their Git tags as requested.
+- [x] Build 18 GitHub Release uses the complete bilingual notes; earlier 0.5.0 and Build 17 Release pages were retired while retaining historical Git tags.
 
 ## Before switching visibility
 
