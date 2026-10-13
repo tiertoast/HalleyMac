@@ -70,6 +70,19 @@ La revisione 0.6.1 organizza la finestra in tre sezioni **Aspetto**, **Notifiche
 - **Da controllare visivamente:** sezioni distinte, nessuna nota troncata, stessa larghezza dei due pulsanti sopra e di «Elimina tutto…», allineamento del margine sinistro, testo rosso semibold leggibile in Chiaro/Scuro, Tab/Shift-Tab/VoiceOver e contrasto aumentato. Verificare che **non compaia più il contenitore di vetro**.
 - **Regressione:** i pulsanti Apri cartella, Pulisci copie inviate (solo ACK) ed Elimina tutto (doppia conferma) devono conservare azioni e salvaguardie esistenti. L'avviso delle 23:50 si controlla con date simulate, **senza** cambiare l'ora del Mac.
 
+### Correzione apertura Impostazioni (dopo allineamento dei pulsanti)
+
+La prima revisione che allineava `Elimina tutto…` ai due pulsanti superiori ha attivato un vincolo Auto Layout **prima** di inserire entrambi i controlli nella stessa gerarchia. AppKit può sollevare un'eccezione alla pressione di `Impostazioni…`, dando l'impressione che il comando non risponda.
+
+**Correzione su PR #29:** prima `stack.addArrangedSubview(removeAll)`, poi `NSLayoutConstraint.activate` per larghezza e allineamento sinistro rispetto a `actions`. Il pulsante resta 340 pt, testo rosso semibold, nessun vetro o modifica alle azioni di cancellazione.
+
+**Regressione da confermare sul Mac mini:**
+- [ ] Apertura di `Impostazioni…` dalla barra dei menu senza arresti o eccezioni.
+- [ ] Riapertura dopo aver chiuso la finestra; opzioni e statistiche correttamente conservate.
+- [ ] I tre pulsanti sono visibili, allineati e rispondono; non è necessario eseguire `Elimina tutto…` sui documenti reali.
+- [ ] Modalità Chiara/Scura, passaggio con Tab e doppia conferma distruttiva senza eliminare file.
+- [ ] `bash ./scripts/test_0.6.1.sh` e `bash ./build.sh` superati dopo `git pull`.
+
 ## Collaudi su Mac — solo documenti fittizi e ambiente autorizzato
 
 1. **Regressione funzionale:** un documento, poi tre contemporanei con chiusura fuori ordine; nessuna regressione dell'invio confermato, notifica silenziosa solo dopo HTTP 200 + OK.
