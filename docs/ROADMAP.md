@@ -70,6 +70,8 @@ La 0.6.0 introduce **fino a tre documenti Halley in lavorazione simultanea**, ci
 Attività aperte nelle [issue #4](https://github.com/tiertoast/HalleyMac/issues/4) (affidabilità), [#3](https://github.com/tiertoast/HalleyMac/issues/3) (compatibilità) e [#2](https://github.com/tiertoast/HalleyMac/issues/2) (valutazione notifiche negative).
 
 ### Priorità alta — 0.6.1
+
+**Prima tranche in corso sul branch `feature/0.6.1-upload-outcomes`:** classificazione degli esiti incerti condivisa dagli invii ordinari e recuperati, test offline su rete/timeout/host/status/ACK e divieto esplicito di una seconda POST quando il Portachiavi è già `attempted` o non corrisponde all'ente. **Non ancora compilata e collaudata sul Mac mini.** Vedi [piano di verifica 0.6.1](TESTPLAN_0.6.1.md).
 - [ ] **Perdita di rete durante la POST e risposte incerte:** simulare timeout/connessione persa; preservare copia e `attempted`, evitare reinvii non verificati e documentare la procedura utente.
 - [ ] **Portachiavi negato, bloccato o non disponibile:** niente POST non protette; RTF sempre recuperabile, controlli su record Keychain obsoleti.
 - [ ] **Riavvio o crash nelle fasi critiche** (prima e dopo `attempted`): nessuna duplicazione, nessuna falsa conferma di invio.
