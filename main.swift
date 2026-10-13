@@ -317,6 +317,9 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             } catch HalleySessionRegistryError.duplicateInvocation {
                 alert("Questo documento Halley è già stato richiesto. Non verrà aperta una seconda copia.")
                 return
+            } catch {
+                alert("Impossibile avviare una nuova sessione Halley.")
+                return
             }
             refreshSessionMenu()
             log("operation.begin")
