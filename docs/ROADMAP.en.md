@@ -58,7 +58,8 @@
 - [x] Duplicate-operation protection and no repeat POST following uncertain responses; local document safeguards preserved.
 - [x] Author-built and installed on the Mac mini; up to 3 simultaneous RTFs, out-of-order and rapid saves/closes, unrelated open Word files; documents returned to the correct acts. The -1700 fault was not reproduced after the mitigation despite repeated stress testing.
 - [x] Fourth request rejected, and manual recovery succeeded during the initial -1700 incident. Halley web itself blocked duplicate edits of the same act; app-level duplicate rejection remains covered by offline tests only.
-- [ ] Remaining failure-mode QA: network/uncertain POST, unexpected Word termination or permissions failure, two distinct tenants, restart during editing and portal timeouts.
+- [x] Force-quit Word with two active Halley documents: two independent alerts, local copies preserved and manual recovery uploads succeeded for both acts (author-tested 2026-10-13).
+- [ ] Remaining failure-mode QA: network/uncertain POST, denied automation permissions, two distinct tenants, HalleyMac restart during editing and portal timeouts.
 - [ ] Post-restart recovery and persistent-session presentation; validate overlapping Halley portal requests separately.
 
 **Published release unchanged:** 0.5.2 Beta Build 19. Core concurrent editing passed on-device QA, while resilience and recovery acceptance remains outstanding.
