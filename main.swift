@@ -298,7 +298,8 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         sessionMenuItem?.submenu = submenu
 
         let state: String
-        if list.isEmpty { state = "Pronto" }
+        if !recoveredUploadsInProgress.isEmpty { state = "Verifica o invio recuperato in corso" }
+        else if list.isEmpty { state = "Pronto" }
         else if list.contains(where: { $0.phase == .uncertain || $0.phase == .needsAttention }) {
             state = "Intervento necessario · \(list.count) documenti"
         } else if list.contains(where: { $0.phase == .uploading }) {
@@ -380,7 +381,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
 
     private func endRecoveredTransfer(_ id: UUID, notice: String?) {
         recoveredUploadsInProgress.remove(id)
-        refreshRecoveryMenu()
+        refreshSessionMenu()
         if let notice = notice { alert(notice) }
     }
 
@@ -403,7 +404,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         }
 
         recoveredUploadsInProgress.insert(id)
-        refreshRecoveryMenu()
+        refreshSessionMenu()
         let confirm = NSAlert()
         confirm.alertStyle = .warning
         confirm.messageText = "Completare l'operazione Halley originale?"
@@ -455,6 +456,9 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             guard let key = try HalleyOperationKeychain.shared.load(copy.id),
                   latest.allowsExplicitResume(with: key),
                   key.host == operation.host, key.recordID == operation.recordID,
+                  !registry.sessionsInAdmissionOrder.contains(where: {
+                      $0.instruction?.host == key.host && $0.instruction?.recordID == key.recordID
+                  }),
                   HalleyHostPolicy.accepts(key.host),
                   let endpoint = URL(string: "https://" + key.host + HalleyStartMessage.endpointPath) else {
                 endRecoveredTransfer(copy.id, notice:
