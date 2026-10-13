@@ -60,6 +60,16 @@ La suite verifica:
 
 Integrazione UI da verificare visivamente sul Mac mini: impaginazione delle Impostazioni (tema Chiaro/Scuro), checkbox e navigazione VoiceOver/Tab, permesso notifiche negato, banner silenzioso e nessun avviso con zero documenti. **Non modificare l'orologio di sistema della postazione di lavoro** per il test: la verifica di fasce orarie avviene offline tramite date simulate.
 
+## Rifinitura Impostazioni e Liquid Glass — da verificare sul Mac mini
+
+La revisione 0.6.1 organizza la finestra in tre sezioni **Aspetto**, **Notifiche**, **Documenti temporanei**, mantenendo invariati i controlli effettivi e la logica distruttiva delle pulizie.
+
+- **Notifiche:** ora la breve nota di ricezione deve essere interamente visibile; l'opzione delle 23:50 spiega che l'autore ha osservato il reset delle sessioni Halley web a mezzanotte. Riguarda solo documenti Word ancora da inviare, non causa trasferimenti programmati.
+- **Documenti:** testo descrittivo su più righe (senza troncamento) e pulsante più corto **«Pulisci copie inviate…»**. `Elimina tutto…` resta separato e soggetto alle due conferme già esistenti.
+- **Liquid Glass:** su **macOS 26+**, solo la fascia di comandi non distruttivi `Apri cartella` / `Pulisci copie inviate…` è ospitata da `NSGlassEffectView`. **Su macOS 12–25** rimane un normale `NSStackView`. Il target del binario resta macOS 12.0; l'effetto non deve sovrapporsi ai testi, né ai pulsanti distruttivi. API verificata sulla documentazione AppKit Apple; **compilazione e resa grafica macOS da collaudare**.
+- **Da controllare visivamente:** sezioni distinte e bilanciate, nessuna nota troncata, pulsanti interamente leggibili, altezza finestra appropriata, dimensioni delle icone, tema Chiaro e Scuro, Tab/Shift-Tab/VoiceOver, riduzione trasparenza e contrasto aumentato.
+- **Regressione:** i pulsanti Apri cartella, Pulisci copie inviate (solo ACK) ed Elimina tutto (doppia conferma) devono conservare azioni e salvaguardie esistenti. L'avviso delle 23:50 si controlla con date simulate, **senza** cambiare l'ora del Mac.
+
 ## Collaudi su Mac — solo documenti fittizi e ambiente autorizzato
 
 1. **Regressione funzionale:** un documento, poi tre contemporanei con chiusura fuori ordine; nessuna regressione dell'invio confermato, notifica silenziosa solo dopo HTTP 200 + OK.
@@ -78,7 +88,7 @@ Per ogni prova annotare solo build, pass/fail, tipo di errore e presenza della c
 - [x] Verifica pre-invio del Portachiavi per sessione e tenant; menu manuale disabilitato quando `attempted`.
 - [x] **Tutte e cinque le suite offline superate sul Mac mini (13/10/2026):** UploadOutcome, ProtectedOperation, ConcurrentSession, MidnightReminder e CoreTests. L'autore conferma anche `bash ./build.sh` superato sulla revisione con promemoria delle 23:50, compresi AppleScript, icone, verifica Mach-O arm64/macOS 12.0 e firma ad hoc.
 - [x] **Avviso 23:50 — test offline Mac mini superato (13/10/2026):** quinto gruppo `MidnightReminderTests` passato, inclusi fascia 23:50–23:59, nessuna sessione, deduplicazione giornaliera e sessioni già in POST.
-- [ ] **Avviso 23:50 — verifica visiva Mac mini:** nuova opzione nelle Impostazioni in Chiaro/Scuro, navigazione Tab/VoiceOver e corretto rispetto dei permessi macOS; banner reale con Word aperto ancora da verificare.
+- [ ] **Impostazioni riorganizzate e Liquid Glass — compilazione e verifica visiva Mac mini:** sezioni Aspetto/Notifiche/Documenti temporanei, spiegazione dell'avviso delle 23:50, etichette complete, layout Chiaro/Scuro, navigazione Tab/VoiceOver e permessi macOS; banner reale con Word aperto ancora da verificare.
 - [ ] **Prova end-to-end di rete interrotta** su dati fittizi.
 - [ ] **Prova Portachiavi negato/bloccato** e crash/riavvio post-`attempted`.
 - [ ] Conferma della regressione funzionale su documenti 1/3 e della separazione di due tenant.
