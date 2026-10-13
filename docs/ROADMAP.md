@@ -78,6 +78,21 @@ Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzat
 **Versione pubblica invariata:** 0.5.2 Beta Build 19. Il flusso simultaneo principale è stato collaudato su Mac mini; prima della Release 0.6.0 restano da completare i test di recupero e guasto.
 
 
+### Quarta tranche 0.6.0 — Ripresa manuale dell'operazione originale (PR sperimentale)
+- [x] Associazione protetta `UUID + host Halley + nrec` nel **Portachiavi macOS**, senza credenziali, URL del file, testo RTF o dati di atti nel manifest locale.
+- [x] Stato di invio monotono `prepared → attempted` persistito **prima** di qualunque POST del documento; se il processo termina, un esito dubbio non puo' autorizzare un secondo upload.
+- [x] Per le sole copie pendenti con operazione valida mai tentata, nuovo comando «Dopo verifica: completa invio originale…», conferma esplicita dell'utente e doppio controllo CLOSED di Word.
+- [x] Manifest locale segnato `uncertain` prima del trasferimento, ACK locale soltanto con risposta HTTP 200 + OK, nessun retry se rete o server non confermano.
+- [x] Test offline di validazione, serializzazione e stato tentato non reversibile; controlli esistenti mantenuti.
+- [ ] **Collegamento end-to-end ancora non dimostrato**: Mac mini, due schede Halley nuove ancora in attesa, uscita e riavvio app, conferma Word chiuso, completamento manuale distinto, **verifica che il portale esca dall'attesa** e mostri il contenuto giusto.
+- [ ] Collaudi di guasto (perdita rete durante POST, Portachiavi negato, crash dopo `attempted`, due tenant, sessione Halley scaduta) prima del merge e della Release 0.6.0.
+- [ ] Le copie create con le versioni precedenti **non** contengono host/nrec nel Portachiavi, quindi non sono recuperabili con questo nuovo comando; si conserva solo il RTF locale.
+
+**Non pubblicato:** la PR di ripresa e' sperimentale. La versione ufficiale rimane 0.5.2 Beta Build 19.
+
+
+
+
 
 - [ ] Verificare e documentare le combinazioni supportate di macOS, Word e browser.
 - [ ] Gestire in sicurezza richieste simultanee o sovrapposte (la Beta gestisce un solo invio in sospeso).
