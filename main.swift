@@ -8,6 +8,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     private var statusMenuItem: NSMenuItem?
     private var sessionMenuItem: NSMenuItem?
     private var recoveredMenuItem: NSMenuItem?
+    private var recoveredUploadsInProgress: Set<UUID> = []
     private var autoUploadMenuItem: NSMenuItem?
     private var autoUploadEnabled = true
     private var cleanupTimer: Timer?
@@ -147,7 +148,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         if !registry.isEmpty {
             let confirm = NSAlert()
             confirm.messageText = "È in corso un'operazione Halley"
-            confirm.informativeText = "Il documento potrebbe non essere stato registrato. La copia locale rimarrà disponibile nella cartella dei documenti temporanei."
+            confirm.informativeText = "ATTENZIONE: Halley web potrebbe restare in attesa della risposta del plugin anche dopo la chiusura. I documenti locali resteranno protetti, ma gli invii non saranno ripresi automaticamente. Completa prima le modifiche e gli invii, quando possibile."
             confirm.alertStyle = .warning
             confirm.addButton(withTitle: "Rimani in HalleyMac")
             confirm.addButton(withTitle: "Esci comunque")
@@ -180,7 +181,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         }
         HalleyPreferencesWindow.shared.mayRemoveAllDocuments = { [weak self] in
             guard let self = self else { return false }
-            return self.registry.isEmpty
+            return self.registry.isEmpty && self.recoveredUploadsInProgress.isEmpty
         }
         HalleyPreferencesWindow.shared.show()
     }
@@ -558,6 +559,11 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             let rtf = folder.appendingPathComponent(HalleyDocumentStore.documentFilename)
             try data.write(to: rtf, options: .atomic)
             try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: rtf.path)
+            // Prima di consegnare il file a Word: persistiamo la destinazione
+            // originale. In caso di errore la copia RTF resta protetta.
+            guard let instruction = record.instruction else { return }
+            try HalleyOperationKeychain.shared.savePrepared(
+                id: id, host: instruction.host, recordID: instruction.recordID)
             // Associa la copia anche se l'apertura di Word fallisce: recupero per sessione.
             try registry.beginEditing(id, localDocumentURL: rtf)
             refreshSessionMenu()
@@ -826,6 +832,10 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             request.setValue("*/*", forHTTPHeaderField: "Accept")
             request.httpBody = body
 
+            // Scrittura persistente PRIMA della POST: dopo un crash non
+            // consentire alcun secondo tentativo automatico o manuale.
+            try HalleyOperationKeychain.shared.markAttempted(id)
+            try HalleyDocumentStore.shared.markUncertain(documentURL: documentURL)
             if automatic { try registry.beginUpload(id) }
             else { try registry.beginManualUpload(id) }
             wordMonitors.removeValue(forKey: id)
@@ -853,6 +863,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                     do {
                         try HalleyDocumentStore.shared.markAcknowledged(
                             documentURL: documentURL, uploadedContents: bytes)
+                        try HalleyOperationKeychain.shared.forgetAfterAcknowledgment(id)
                     } catch {
                         // Manifest non aggiornato: copia locale rimane protetta
                         // e nessun nuovo invio viene tentato.
@@ -876,7 +887,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                 try? registry.markNeedsAttention(id)
             }
             refreshSessionMenu()
-            alert("Il documento non è pronto o non è un RTF valido: \(error.localizedDescription). Nessun POST è stato effettuato. Verifica e salva la copia locale prima del recupero.")
+            alert("L'invio non è stato avviato: \(error.localizedDescription). Nessun POST è stato effettuato. Se il Portachiavi ha registrato il tentativo, verifica prima Halley per evitare duplicazioni. La copia locale resta protetta.")
         }
     }
 
