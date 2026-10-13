@@ -51,6 +51,18 @@
 
 **Current scope:** the initial tranche adds only the session model and tests. The released **0.5.2 Beta Build 19 still handles one document at a time**; concurrent editing is not available until the controller integration and end-to-end QA pass.
 
+### 0.6.0 second tranche — Concurrent document controller (experimental PR)
+- [x] Wired the registry into the macOS controller: independent `halley://` request, private RTF and UUID for each operation, up to 3 documents.
+- [x] Per-document OPEN/CLOSED trackers, serialized Word AppleScript queries and independent uploads regardless of closure order.
+- [x] Per-document menu with stable numbers, **Show local copy**, **Send manually** and **Release after review** actions; no tenant, record identifier or document title disclosed.
+- [x] Duplicate-operation protection and no repeat POST following uncertain responses; local document safeguards preserved.
+- [ ] **Mandatory on-device macOS build and end-to-end QA:** 1/2/3 documents, two tenants, out-of-order closes, Word failure, manual recovery, fourth-request rejection, uncertain upload and portal timeouts.
+- [ ] Post-restart recovery and persistent-session presentation; validate overlapping Halley portal requests separately.
+
+**Published release unchanged:** 0.5.2 Beta Build 19. This implementation remains experimental until Mac-based acceptance tests pass.
+
+
+
 - [ ] Document supported macOS, Word and browser combinations.
 - [ ] Handle concurrent/overlapping edit requests safely (currently Beta has one pending upload).
 - [ ] Recover from Word crash, network loss, reboot and uncertain response without duplicate uploads.
