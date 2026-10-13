@@ -5,7 +5,7 @@ final class HalleyEventLogger {
     let fileURL: URL
 
     private static let allowedEvents: Set<String> = [
-        "app.started", "operation.begin", "operation.reviewed", "instructions.valid", "instructions.failed",
+        "app.started", "operation.begin", "operation.reviewed", "operation.notice_dismissed", "instructions.valid", "instructions.failed",
         "instructions.encoding_error", "instructions.invalid", "initial_post.sent",
         "initial_post.failed", "initial_post.ok", "rtf.failed", "rtf.invalid",
         "rtf.write_failed", "word.not_found", "word.open_failed", "word.opened",
