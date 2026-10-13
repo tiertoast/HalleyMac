@@ -6,6 +6,8 @@
 
 **Versione pubblicata: 0.5.2 Beta · Build 19** — [Scarica l'installer DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.2-beta/HalleyMac-0.5.2-beta-build19-arm64.dmg) · [Note di rilascio](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta)
 
+**Prossima release in preparazione:** **0.6.0 Beta · Build 20** — [novità e collaudi](docs/RELEASE_0.6.0.md). Supporta fino a tre documenti Halley simultanei e il recupero manuale dell'operazione originale dopo un riavvio, con dati minimi protetti nel Portachiavi. Non ancora disponibile come installer ufficiale; il DMG Build 20 deve essere prima verificato sul Mac mini.
+
 > **Compatibilità:** la Build 19 è stata collaudata su Mac mini Apple Silicon con macOS 27.0.1. Il target dichiarato è macOS 12.0; la compatibilità con ogni versione macOS 12+ non è stata verificata. La [Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1) resta disponibile per riferimento e ripristino.
 
 
