@@ -4,7 +4,7 @@
 
 **Ambito:** rendere nuovamente accessibili i file RTF protetti, non riprendere automaticamente il caricamento interrotto. Il manifest locale non contiene l'host, il numero `nrec` o le istruzioni di invio: **non è possibile effettuare una POST di recupero sicura dopo il riavvio**. Non sperimentare su atti amministrativi reali.
 
-1. Eseguire i test offline completi: `xcrun swiftc HalleyCore.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests && /tmp/halley-core-tests` (seguire gli script di test locali se richiedono link a CryptoKit); i nuovi assert verificano **pending, uncertain, cartelle senza manifest, esclusione di sessioni attive e file simbolici**.
+1. Eseguire i test offline completi: `xcrun swiftc HalleyCore.swift HalleyProtectedOperation.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests && /tmp/halley-core-tests` (seguire gli script di test locali se richiedono link a CryptoKit); i nuovi assert verificano **pending, uncertain, cartelle senza manifest, esclusione di sessioni attive e file simbolici**.
 2. Compilare e installare dal branch `feature/0.6.0-restart-recovery`; chiudere prima ogni altra istanza HalleyMac e verificare che la 0.5.2 pubblicata non venga modificata sul repository.
 3. Con **due documenti fittizi** diversi in Word, salvare le modifiche ma **non chiudere i documenti**. Esci da HalleyMac dalla cometa accettando l'avviso di operazioni pendenti. Riapri HalleyMac.
 4. Nel menu deve comparire **«Copie da verificare dopo riavvio»** con le due copie pertinenti (possono esserci altre copie storiche). Ogni voce deve aprire una cartella contenente `DocumentoHalley.RTF`; controllare le modifiche con Word. Nessun invio automatico deve partire in fase di riapertura dell'app.
@@ -193,7 +193,7 @@ Per ogni verifica annotare **versione macOS, versione Word, build/commit, browse
 ## Test automatici locali
 
 ```bash
-xcrun swiftc HalleyCore.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests
+xcrun swiftc HalleyCore.swift HalleyProtectedOperation.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests
 /tmp/halley-core-tests
 ```
 
