@@ -291,6 +291,17 @@ import Foundation
             try afterRestart.markReviewed(documentURL: linkFile)
             fatalError("Archiviazione di un link simbolico accettata")
         } catch { }
-        print("OK: parsing, multipart, risposta server, monitor, chiusura; copie protette e archivio avvisi reversibile verificati.")
+
+        // Simulazione isolata della rimozione TOTALE della cartella nel
+        // Cestino, seguita dalla ricreazione: nessuna vecchia voce deve
+        // sopravvivere nel catalogo, neppure tra le copie archiviate.
+        // Si opera esclusivamente dentro testRoot creato da questa suite.
+        try fm.removeItem(at: testRoot)
+        try fm.createDirectory(at: testRoot, withIntermediateDirectories: true)
+        let afterTrash = HalleyDocumentStore(root: testRoot)
+        assert(afterTrash.statistics().total == 0)
+        assert(afterTrash.recoverableDocuments().isEmpty)
+        assert(afterTrash.reviewedDocuments().isEmpty)
+        print("OK: parsing, multipart, risposta server, monitor, chiusura; archivio reversibile e pulizia completa della cache verificati.")
     }
 }
