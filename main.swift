@@ -12,6 +12,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     private var cleanupTimer: Timer?
     private var monitorTimer: Timer?
     private var monitorInFlight: UUID?
+    private var monitorGeneration = UUID()
     private var nextMonitorIndex = 0
     private var registry = HalleySessionRegistry(maximumConcurrentSessions: 3)
 
@@ -455,130 +456,129 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         }.resume()
     }
 
-    private func openDocument(_ data: Data, instruction: HalleyInstruction) {
-        guard data.prefix(64).range(of: Data("{\\rtf".utf8)) != nil else {
-            fail("Il documento ricevuto non sembra RTF.", event: "rtf.invalid")
+    private func openDocument(_ data: Data, sessionID id: UUID) {
+        guard let record = registry.session(id: id), record.phase == .preparing,
+              record.instruction != nil else { return }
+        guard data.prefix(64).range(of: Data("{\rtf".utf8)) != nil else {
+            fail(id, "Il documento ricevuto non sembra RTF.", event: "rtf.invalid")
             return
         }
-        // L'operazione iniziale e' gia' stata confermata dal server.
-        // Apriamo Word subito, senza un dialogo di conferma aggiuntivo.
-        // I messaggi d'errore e il recupero con invio manuale rimangono invariati.
         do {
-            let root = FileManager.default.homeDirectoryForCurrentUser
-                .appendingPathComponent("Library/Application Support/HalleyMac/Documenti", isDirectory: true)
+            let root = HalleySettings.documentsRoot
             try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
             try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: root.path)
-            let folder = root.appendingPathComponent("Sessione-\(UUID().uuidString)", isDirectory: true)
+            // Un UUID per sessione; la copia e il manifest persistente condividono l'identità.
+            let folder = root.appendingPathComponent("Sessione-\(id.uuidString)", isDirectory: true)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder.path)
             try HalleyDocumentStore.shared.registerSession(folder: folder)
-            let rtf = folder.appendingPathComponent("DocumentoHalley.RTF")
+            let rtf = folder.appendingPathComponent(HalleyDocumentStore.documentFilename)
             try data.write(to: rtf, options: .atomic)
             try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: rtf.path)
-            lastDocumentFolder = folder
-            showFolderMenuItem?.isEnabled = true
             guard let word = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.microsoft.Word") else {
-                fail("Microsoft Word non trovato; il documento resta nella cartella privata di HalleyMac.", event: "word.not_found")
+                fail(id, "Microsoft Word non trovato. La copia RTF resta nella cartella privata.", event: "word.not_found")
                 return
             }
             NSWorkspace.shared.open([rtf], withApplicationAt: word,
-                                    configuration: NSWorkspace.OpenConfiguration()) { _, error in
+                                    configuration: NSWorkspace.OpenConfiguration()) { [weak self] _, error in
                 DispatchQueue.main.async {
+                    guard let self = self, self.registry.session(id: id)?.phase == .preparing else { return }
                     if let error = error {
-                        self.log("word.open_failed")
-                        self.updateStatus("Attenzione richiesta")
-                        self.alert("Word non è riuscito ad aprire l'RTF: \(error.localizedDescription)")
-                    } else {
-                        self.pendingUpload = (instruction: instruction, documentURL: rtf)
-                        self.updateStatus("Documento in modifica")
-                        self.downloadedOriginal = data
-                        self.uploadAttempted = false
-                        self.uploadMenuItem?.isEnabled = true
+                        self.fail(id, "Word non è riuscito ad aprire il documento: \(error.localizedDescription)", event: "word.open_failed")
+                        return
+                    }
+                    do {
+                        try self.registry.beginEditing(id, localDocumentURL: rtf)
+                        self.wordMonitors[id] = WordMonitor(original: data, startedAt: Date(),
+                                                            enabled: self.autoUploadEnabled)
                         self.log("word.opened")
-                        if self.autoUploadEnabled {
-                            self.startWordMonitor(for: rtf)
-                        }
+                        self.refreshSessionMenu()
+                        if self.autoUploadEnabled { self.startWordMonitor() }
+                    } catch {
+                        self.fail(id, "Impossibile associare Word alla sessione corretta.", event: "word.open_failed")
                     }
                 }
             }
-        } catch { fail("Impossibile creare il file RTF locale: \(error.localizedDescription)", event: "rtf.write_failed") }
+        } catch {
+            fail(id, "Impossibile creare il file RTF locale: \(error.localizedDescription)", event: "rtf.write_failed")
+        }
     }
 
-    // Il comando AppleScript è contenuto in WordStatus.applescript e compilato
-    // a build-time in Contents/Resources/WordStatus.scpt; a runtime solo OPEN/CLOSED.
-
-    private func startWordMonitor(for document: URL) {
-        stopWordMonitor()
-        closeTracker = DocumentCloseTracker()
-        monitorStartedAt = Date()
-        monitorID = UUID()
-        let id = monitorID!
-        log("word.monitor_started")
-        monitorTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak self] _ in
-            self?.pollWordDocument(document, monitorID: id)
+    // Un timer condiviso ma stati OPEN/CLOSED separati per ogni RTF.
+    // Interroghiamo Word serialmente: i comandi AppleScript non si sovrappongono.
+    private func startWordMonitor() {
+        guard autoUploadEnabled else { return }
+        if monitorTimer == nil {
+            monitorTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) {
+                [weak self] _ in self?.pollNextWordDocument()
+            }
+            monitorTimer?.tolerance = 0.4
         }
-        monitorTimer?.tolerance = 0.4
-        pollWordDocument(document, monitorID: id)
+        pollNextWordDocument()
     }
 
     private func stopWordMonitor() {
         monitorTimer?.invalidate()
         monitorTimer = nil
-        monitorID = nil
-        monitorStartedAt = nil
-        monitorInFlight = false
+        monitorInFlight = nil
+        monitorGeneration = UUID() // Scarta callback AppleScript ormai obsolete.
     }
 
-    private func monitoringFallback(_ event: String, _ message: String) {
-        stopWordMonitor()
+    private func monitoringFallback(_ id: UUID, event: String, message: String) {
+        wordMonitors.removeValue(forKey: id)
+        do { try registry.markNeedsAttention(id) } catch { return }
         log(event)
-        alert(message + " Per continuare usa «Invia documento salvato a Halley…» dopo aver salvato e chiuso il file RTF.")
+        refreshSessionMenu()
+        alert(message + " La copia locale resta protetta. Dopo avere salvato e CHIUSO il documento, seleziona il suo invio manuale dal menu HalleyMac.")
     }
 
-    private func pollWordDocument(_ file: URL, monitorID id: UUID) {
-        guard self.monitorID == id, !monitorInFlight,
-              pendingUpload?.documentURL == file, !uploadAttempted else { return }
-        if !closeTracker.observedOpen,
-           let started = monitorStartedAt, Date().timeIntervalSince(started) > 45 {
-            monitoringFallback("word.monitor_no_open", "Impossibile confermare che il documento sia aperto in Word.")
+    private func pollNextWordDocument() {
+        guard monitorInFlight == nil, autoUploadEnabled else { return }
+        let ids = registry.sessionsInAdmissionOrder
+            .filter { $0.phase == .editing && wordMonitors[$0.id]?.enabled == true }
+            .map(\.id)
+        guard !ids.isEmpty else { return }
+        let id = ids[nextMonitorIndex % ids.count]
+        nextMonitorIndex += 1
+        guard let record = registry.session(id: id),
+              let file = record.localDocumentURL,
+              let monitor = wordMonitors[id] else { return }
+
+        let wordRunning = !NSRunningApplication.runningApplications(
+            withBundleIdentifier: "com.microsoft.Word").isEmpty
+        if !wordRunning {
+            if monitor.closeTracker.observedOpen {
+                monitoringFallback(id, event: "word.monitor_no_open",
+                                   message: "Microsoft Word è stato chiuso. Verifica il salvataggio prima dell'invio.")
+            } else if Date().timeIntervalSince(monitor.startedAt) > 90 {
+                monitoringFallback(id, event: "word.monitor_no_open",
+                                   message: "Non è stato possibile confermare l'apertura in Word.")
+            }
             return
         }
-        // Evita che AppleScript riavvii Word se il programma è stato chiuso del tutto.
-        let running = !NSRunningApplication.runningApplications(withBundleIdentifier: "com.microsoft.Word").isEmpty
-        if !running {
-            processWordStatus(.closed, file: file, monitorID: id)
+        if !monitor.closeTracker.observedOpen &&
+           Date().timeIntervalSince(monitor.startedAt) > 90 {
+            monitoringFallback(id, event: "word.monitor_no_open",
+                               message: "Word non ha confermato l'apertura del documento.")
             return
         }
-        monitorInFlight = true
-        Self.queryWordDocument(file.path) { result in
-            guard self.monitorID == id else { return }
-            self.monitorInFlight = false
+
+        monitorInFlight = id
+        let generation = monitorGeneration
+        Self.queryWordDocument(file.path) { [weak self] result in
+            guard let self = self, self.monitorGeneration == generation,
+                  self.monitorInFlight == id else { return }
+            self.monitorInFlight = nil
+            guard self.registry.session(id: id)?.phase == .editing,
+                  self.wordMonitors[id] != nil else { return }
             switch result {
-            case .success(let state): self.processWordStatus(state, file: file, monitorID: id)
+            case .success(let state):
+                self.processWordStatus(state, sessionID: id, file: file)
             case .failure(let error):
-                // Non registriamo stderr, percorsi o titoli documenti: soltanto codici numerici.
                 let code = (error as NSError).code
                 self.log("word.monitor_osascript_error_code.\(code)")
-                switch code {
-                case -1743:
-                    self.monitoringFallback("word.monitor_permission_denied",
-                        "macOS ha negato l'accesso Automazione a Word (codice -1743). Controlla Impostazioni di Sistema > Privacy e sicurezza > Automazione e abilita Microsoft Word per HalleyMac (o il programma indicato).")
-                case -2740, -2741, -2742:
-                    self.monitoringFallback("word.monitor_script_syntax_error",
-                        "Il comando AppleScript non è stato interpretato correttamente (codice \(code)). Non è necessariamente un problema di autorizzazioni.")
-                case -1708:
-                    self.monitoringFallback("word.monitor_command_not_handled",
-                        "Microsoft Word non ha gestito il comando per controllare il documento (codice -1708). Nessun invio automatico e stato eseguito.")
-                case -1728:
-                    self.monitoringFallback("word.monitor_script_property_error",
-                        "Microsoft Word non riconosce una proprietà del documento richiesta dal monitor (codice -1728).")
-                case -1712:
-                    self.monitoringFallback("word.monitor_script_timeout",
-                        "Microsoft Word non ha risposto in tempo al comando di automazione (codice -1712).")
-                default:
-                    self.monitoringFallback("word.monitor_unknown_error",
-                        "Non riesco a leggere lo stato del documento in Word (codice \(code)). Il registro permette di distinguere un errore AppleScript da un problema di autorizzazione.")
-                }
+                self.monitoringFallback(id, event: "word.monitor_permission_or_error",
+                                        message: "Word non ha risposto al monitoraggio (codice \(code)).")
             }
         }
     }
