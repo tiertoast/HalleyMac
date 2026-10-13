@@ -358,7 +358,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                 case .success:
                     self.log("initial_post.ok")
                     self.download(instruction.documentURL, limit: 25 * 1024 * 1024) { [weak self] result in
-                        guard let self = self, self.registry.session(id: id)?.phase == .preparing else { return }
+                        guard let self = self, self.registry.session(id: id)?.phase == .editing else { return }
                         switch result {
                         case .failure(let error):
                             self.fail(id, "Download del documento non riuscito: \(error.localizedDescription)", event: "rtf.failed")
@@ -475,6 +475,9 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             let rtf = folder.appendingPathComponent(HalleyDocumentStore.documentFilename)
             try data.write(to: rtf, options: .atomic)
             try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: rtf.path)
+            // Associa la copia anche se l'apertura di Word fallisce: recupero per sessione.
+            try registry.beginEditing(id, localDocumentURL: rtf)
+            refreshSessionMenu()
             guard let word = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.microsoft.Word") else {
                 fail(id, "Microsoft Word non trovato. La copia RTF resta nella cartella privata.", event: "word.not_found")
                 return
@@ -487,16 +490,11 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                         self.fail(id, "Word non è riuscito ad aprire il documento: \(error.localizedDescription)", event: "word.open_failed")
                         return
                     }
-                    do {
-                        try self.registry.beginEditing(id, localDocumentURL: rtf)
-                        self.wordMonitors[id] = WordMonitor(original: data, startedAt: Date(),
-                                                            enabled: self.autoUploadEnabled)
-                        self.log("word.opened")
-                        self.refreshSessionMenu()
-                        if self.autoUploadEnabled { self.startWordMonitor() }
-                    } catch {
-                        self.fail(id, "Impossibile associare Word alla sessione corretta.", event: "word.open_failed")
-                    }
+                    self.wordMonitors[id] = WordMonitor(original: data, startedAt: Date(),
+                                                        enabled: self.autoUploadEnabled)
+                    self.log("word.opened")
+                    self.refreshSessionMenu()
+                    if self.autoUploadEnabled { self.startWordMonitor() }
                 }
             }
         } catch {
