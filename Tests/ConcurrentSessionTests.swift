@@ -22,6 +22,10 @@ import Foundation
 
         let hostA = "comunealpha.halleyas.com", hostB = "comunebeta.halleyas.com"
         var registry = HalleySessionRegistry()
+        let canceled = try registry.admit(invocation(hostA, "cancel-before-post"))
+        try registry.cancelUnregistered(canceled)
+        reject(.unknownSession) { try registry.cancelUnregistered(canceled) }
+        assert(registry.isEmpty)
         let first = try registry.admit(invocation(hostA, "one"))
         reject(.duplicateInvocation) { _ = try registry.admit(invocation(hostA, "one")) }
         let second = try registry.admit(invocation(hostB, "two"))
@@ -34,6 +38,7 @@ import Foundation
         reject(.invalidTransition) { try registry.beginEditing(first, localDocumentURL: local("first")) }
 
         try registry.bind(instruction(hostA, "41"), to: first)
+        reject(.invalidTransition) { try registry.cancelUnregistered(first) }
         try registry.bind(instruction(hostB, "41"), to: second) // stesso nrec, ente diverso
         reject(.duplicateOperation) { try registry.bind(instruction(hostA, "41"), to: third) }
         try registry.bind(instruction(hostA, "42"), to: third)
@@ -64,6 +69,21 @@ import Foundation
         try registry.beginUpload(first)
         try registry.acknowledge(first)
         assert(registry.isEmpty)
-        print("OK: 0.6.0 session registry (capacity, multi-host isolation, duplicates, transitions, uncertainty, out-of-order uploads)")
+
+        // Recupero manuale: consentito dopo monitoraggio fallito e chiusura
+        // confermata dall'utente, mai dopo un invio senza ACK.
+        var recovery = HalleySessionRegistry()
+        let reviewed = try recovery.admit(invocation(hostA, "recover"))
+        try recovery.bind(instruction(hostA, "88"), to: reviewed)
+        try recovery.beginEditing(reviewed, localDocumentURL: local("reviewed"))
+        try recovery.markNeedsAttention(reviewed)
+        try recovery.beginManualUpload(reviewed)
+        reject(.invalidTransition) { try recovery.beginManualUpload(reviewed) }
+        try recovery.markUncertain(reviewed)
+        reject(.invalidTransition) { try recovery.beginManualUpload(reviewed) }
+        try recovery.releaseAfterManualReview(reviewed)
+        assert(recovery.isEmpty)
+
+        print("OK: 0.6.0 session registry (capacity, multi-host isolation, duplicates, transitions, manual recovery, uncertainty, out-of-order uploads)")
     }
 }
