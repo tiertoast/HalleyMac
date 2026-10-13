@@ -8,6 +8,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     private var statusMenuItems: [NSMenuItem] = []
     private var sessionMenuItem: NSMenuItem?
     private var recoveredMenuItem: NSMenuItem?
+    private var archivedMenuItem: NSMenuItem?
     private var recoveredUploadsInProgress: Set<UUID> = []
     private var autoUploadMenuItem: NSMenuItem?
     private var autoUploadEnabled = true
@@ -102,11 +103,16 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         active.submenu = NSMenu(title: "Documenti in lavorazione")
         sessionMenuItem = active
         menu.addItem(active)
-        let recovered = NSMenuItem(title: "Copie da verificare dopo riavvio", action: nil, keyEquivalent: "")
-        recovered.submenu = NSMenu(title: "Copie da verificare dopo riavvio")
+        let recovered = NSMenuItem(title: "Copie locali da verificare", action: nil, keyEquivalent: "")
+        recovered.submenu = NSMenu(title: "Copie locali da verificare")
         recovered.isHidden = true
         recoveredMenuItem = recovered
         menu.addItem(recovered)
+        let archived = NSMenuItem(title: "Copie archiviate", action: nil, keyEquivalent: "")
+        archived.submenu = NSMenu(title: "Copie archiviate")
+        archived.isHidden = true
+        archivedMenuItem = archived
+        menu.addItem(archived)
         let documents = NSMenuItem(title: "Apri cartella documenti temporanei", action: #selector(showAllDocuments), keyEquivalent: "")
         documents.target = self
         menu.addItem(documents)
@@ -305,9 +311,9 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         warning.informativeText = """
             Questa segnalazione riguarda HalleyMac, non la scheda Halley nel browser.
 
-            Rimuoverla non invia o elimina documenti: la copia RTF rimane protetta e recuperabile. L'invio NON viene considerato confermato.
+            Rimuoverla non invia o elimina documenti: la copia RTF viene conservata tra le «Copie archiviate». L'invio NON viene considerato confermato.
 
-            Prima di iniziare una nuova modifica, controlla l'esito sul portale per evitare duplicati.
+            Potrai riaprire la copia o ripristinare l'avviso in qualsiasi momento. Prima di una nuova modifica, controlla l'esito su Halley per evitare duplicati.
             """
         warning.alertStyle = .informational
         warning.addButton(withTitle: "Ho capito, rimuovi avviso")
@@ -315,6 +321,12 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         NSApp.activate(ignoringOtherApps: true)
         guard warning.runModal() == .alertFirstButtonReturn else { return }
         do {
+            // Archiviare PRIMA di liberare lo slot: dopo un riavvio l'avviso
+            // non deve ricomparire. Se la scrittura locale fallisce, lo slot
+            // resta protetto e nessun esito HTTP viene falsificato.
+            if let localCopy = record.localDocumentURL {
+                try HalleyDocumentStore.shared.markReviewed(documentURL: localCopy)
+            }
             try registry.releaseAfterManualReview(id)
             sessionNumbers.removeValue(forKey: id)
             wordMonitors.removeValue(forKey: id)
