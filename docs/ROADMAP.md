@@ -2,7 +2,7 @@
 
 **Italiano** · [English](ROADMAP.en.md)
 
-La **[0.6.0 Beta · Build 20](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta)** è la versione pubblicata più recente, con tre documenti simultanei e recupero manuale protetto dopo riavvio. La [0.5.2 Beta Build 19](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) resta disponibile come versione precedente. Le prove di guasto di rete, Portachiavi negato e due tenant simultanei restano nella roadmap Beta.
+La **[0.6.1 Beta · Build 21](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta)** è la versione pubblicata più recente. Rafforza la conferma degli invii, distingue gli stati dei documenti e rende reversibile l'archiviazione degli avvisi. La [0.6.0 Beta · Build 20](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta) resta disponibile come versione precedente. Le prove di perdita rete a metà POST, Portachiavi negato e due enti distinti restano aperte.
 
 ## 0.5.0 — Identità grafica, interfaccia e gestione documenti ✅
 Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzato e pulizia sicura delle copie locali. Conserva le richieste non confermate, verifica l'impronta SHA-256 dei documenti inviati e blocca le operazioni distruttive durante le attività non sicure. Build e installer sono stati verificati localmente.
@@ -69,9 +69,9 @@ La 0.6.0 introduce **fino a tre documenti Halley in lavorazione simultanea**, ci
 
 Attività aperte nelle [issue #4](https://github.com/tiertoast/HalleyMac/issues/4) (affidabilità), [#3](https://github.com/tiertoast/HalleyMac/issues/3) (compatibilità) e [#2](https://github.com/tiertoast/HalleyMac/issues/2) (valutazione notifiche negative).
 
-### 0.6.1 — Funzionalità integrate, collaudo Beta e rischi residui
+### [0.6.1 Beta · Build 21](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta) — pubblicata il 13 ottobre 2026 ✅
 
-**0.6.1 Beta Build 21 in preparazione:** integrata [PR #29](https://github.com/tiertoast/HalleyMac/pull/29) in `main`. L'autore ha superato sei suite offline, compilazione macOS, invio normale, disconnessione **prima** di chiudere Word, riepilogo stati distinti, interfaccia Chiaro/Scuro, pulsanti, archivio reversibile e aggiornamento del menu dopo pulizia. Preparati metadata 0.6.1/Build 21, DMG distinto e [note di rilascio](RELEASE_0.6.1.md). **La pubblicazione richiede ancora il DMG Build 21 verificato e allegato a GitHub.**
+**Pubblicata e verificata su GitHub:** integrate [PR #29](https://github.com/tiertoast/HalleyMac/pull/29) (funzionalità) e [PR #30](https://github.com/tiertoast/HalleyMac/pull/30) (Build 21 e packaging). Tag annotato `v0.6.1-beta` sul commit `cc5aa4e14406d7efdb6128c2a078e7677e2a8d25`; disponibili [DMG, checksum e note](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta). L'autore ha confermato sei suite offline, compilazione macOS, invio standard, disconnessione **prima** di chiudere Word, contatori distinti, grafica Chiaro/Scuro, archiviazione reversibile e aggiornamento delle copie dopo pulizia. [Piano test e limiti Beta](TESTPLAN_0.6.1.md).
 - [x] **Disconnessione prima della chiusura Word:** copia RTF conservata, stato invio incerto e nessun retry (confermato dall'autore); test offline timeout/connessione e HTTP/ACK superati.
 - [ ] **Perdita di rete durante una POST già in corso:** prova separata ancora aperta; conservare copia e stato `attempted`, mai ripetere la POST senza verifica.
 - [ ] **Portachiavi negato, bloccato o non disponibile:** niente POST non protette; RTF sempre recuperabile, controlli su record Keychain obsoleti.
