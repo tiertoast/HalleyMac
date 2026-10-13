@@ -62,6 +62,18 @@ Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzat
 
 **Stato:** questa prima tranche aggiunge soltanto il motore di sessione e i test; la **0.5.2 Beta Build 19 rimane la versione distribuita e continua ad accettare un solo documento alla volta**. Il supporto multi-documento non va presentato come funzionante prima dell'integrazione e del collaudo end-to-end.
 
+### Seconda tranche 0.6.0 — Controller multi-documento (PR sperimentale)
+- [x] Collegato il registro al controller macOS: una richiesta `halley://`, un file RTF privato e un'identità UUID per ogni operazione; fino a 3 documenti.
+- [x] Monitor Word con un tracker OPEN/CLOSED per documento, interrogazioni AppleScript serializzate e invii POST indipendenti anche in ordine diverso da quello di apertura.
+- [x] Menu per-documento con numerazione stabile e azioni **Mostra copia**, **Invia manualmente** e **Libera sessione dopo verifica**; nessun host, nrec o nome di atto nell'interfaccia.
+- [x] Blocchi di sicurezza su documenti duplicati, invii incerti e riavvii automatici del POST; file locali protetti come in 0.5.2.
+- [ ] **Compilazione macOS e test end-to-end obbligatori**: 1/2/3 documenti, due tenant, chiusure invertite, Word bloccato/chiuso, invii manuali, quarta richiesta, esito incerto e timeout portale.
+- [ ] Recupero dopo riavvio app e rappresentazione affidabile di tutte le sessioni persistenti; verificare che il portale tolleri richieste sovrapposte.
+
+**Versione pubblica invariata:** 0.5.2 Beta Build 19. L'integrazione di questa PR è sperimentale e non va rilasciata prima dei test reali.
+
+
+
 - [ ] Verificare e documentare le combinazioni supportate di macOS, Word e browser.
 - [ ] Gestire in sicurezza richieste simultanee o sovrapposte (la Beta gestisce un solo invio in sospeso).
 - [ ] Recuperare da blocchi di Word, interruzioni di rete, riavvii e risposte incerte, senza invii duplicati.
