@@ -29,6 +29,8 @@ La suite verifica:
 
 **Nota:** questi test sono deterministici e offline, ma non simulano il comportamento di un server Halley reale né il Portachiavi macOS in condizioni di errore. Non considerarli automaticamente come collaudo end-to-end.
 
+**Esito riportato dall'autore (13/10/2026):** dopo la normalizzazione degli URL temporanei, tutte e quattro le suite offline hanno restituito `OK`. Questo non dimostra ancora il comportamento di una POST realmente interrotta o di un Portachiavi negato.
+
 ## Chiarimenti sul comportamento osservato di Halley web
 
 **Prove multi-browser già effettuate dall'autore:** 2–3 documenti simultanei su più schede dello stesso browser **e** su browser diversi, con autenticazione distinta per ogni pagina, risultano funzionanti nella 0.6.0. Queste prove verificano richieste indipendenti dello **stesso ambiente/ente**, non la separazione fra tenant differenti.
@@ -57,7 +59,7 @@ Per ogni prova annotare solo build, pass/fail, tipo di errore e presenza della c
 - [x] Policy offline di risposta HTTP + ACK condivisa tra invii automatici e recuperati.
 - [x] Suite offline per risposte HTTP, timeout, host e percorso non autorizzati.
 - [x] Verifica pre-invio del Portachiavi per sessione e tenant; menu manuale disabilitato quando `attempted`.
-- [ ] **Compilazione e test offline sul Mac mini** della revisione 0.6.1.
+- [x] **Test offline sul Mac mini superati (13/10/2026):** UploadOutcome, ProtectedOperation, ConcurrentSession e CoreTests dopo correzione dei confronti URL. Anche `build.sh` era già stato eseguito correttamente sulla prima revisione; riconfermare la compilazione sul commit finale prima del merge.
 - [ ] **Prova end-to-end di rete interrotta** su dati fittizi.
 - [ ] **Prova Portachiavi negato/bloccato** e crash/riavvio post-`attempted`.
 - [ ] Conferma della regressione funzionale su documenti 1/3 e della separazione di due tenant.
