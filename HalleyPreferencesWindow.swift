@@ -46,12 +46,26 @@ enum HalleySettings {
     private static let retentionKey = "HalleyMac.documentRetentionDays"
     private static let appearanceKey = "HalleyMac.appearanceMode"
     private static let notificationsKey = "HalleyMac.uploadNotificationsEnabled"
+    private static let midnightReminderKey = "HalleyMac.midnightReminderEnabled"
+    private static let lastMidnightReminderKey = "HalleyMac.lastMidnightReminderDay"
 
     // Gli aggiornamenti dalla 0.5.0 mantengono le notifiche abilitate
     // finché l'utente non sceglie esplicitamente di disattivarle.
     static var uploadNotificationsEnabled: Bool {
         get { UserDefaults.standard.object(forKey: notificationsKey) as? Bool ?? true }
         set { UserDefaults.standard.set(newValue, forKey: notificationsKey) }
+    }
+
+    // Avviso preventivo delle 23:50, separato dalle notifiche di ricezione.
+    // Nessun dominio/numero di atto e nessuna sessione Web in UserDefaults.
+    static var midnightReminderEnabled: Bool {
+        get { UserDefaults.standard.object(forKey: midnightReminderKey) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: midnightReminderKey) }
+    }
+
+    static var lastMidnightReminderDay: String? {
+        get { UserDefaults.standard.string(forKey: lastMidnightReminderKey) }
+        set { UserDefaults.standard.set(newValue, forKey: lastMidnightReminderKey) }
     }
 
     static var appearanceMode: HalleyAppearanceMode {
@@ -90,6 +104,7 @@ final class HalleyPreferencesWindow: NSObject {
     private var retentionPopup: NSPopUpButton?
     private var appearancePopup: NSPopUpButton?
     private var notificationsCheckbox: NSButton?
+    private var midnightReminderCheckbox: NSButton?
     var onAppearanceChanged: (() -> Void)?
     private var statisticsLabel: NSTextField?
     // Fornita dal delegate: vieta la pulizia durante una richiesta Halley.
@@ -102,13 +117,14 @@ final class HalleyPreferencesWindow: NSObject {
             selectCurrentValue()
             selectAppearanceValue()
             selectNotificationsValue()
+            selectMidnightReminderValue()
             refreshStatistics()
             NSApp.activate(ignoringOtherApps: true)
             existing.makeKeyAndOrderFront(nil)
             return
         }
         let width: CGFloat = 475
-        let height: CGFloat = 520
+        let height: CGFloat = 564
         let created = NSWindow(
             contentRect: CGRect(x: 0, y: 0, width: width, height: height),
             styleMask: [.titled, .closable],
@@ -183,7 +199,20 @@ final class HalleyPreferencesWindow: NSObject {
         notificationNote.maximumNumberOfLines = 2
         notificationNote.preferredMaxLayoutWidth = width - 60
         stack.addArrangedSubview(notificationNote)
-        stack.setCustomSpacing(16, after: notificationNote)
+        stack.setCustomSpacing(10, after: notificationNote)
+
+        let midnightReminder = NSButton(
+            checkboxWithTitle: "Avvisa alle 23:50 se ci sono documenti Word da inviare",
+            target: self, action: #selector(updateMidnightReminder(_:))
+        )
+        midnightReminder.toolTip = "Solo con sessioni Word in modifica, non ancora inviate. Nessun invio automatico a mezzanotte."
+        midnightReminder.setAccessibilityHelp(
+            "Una notifica silenziosa per giorno, soltanto alle 23:50 o poco dopo se un documento Word è ancora in lavorazione"
+        )
+        midnightReminderCheckbox = midnightReminder
+        stack.addArrangedSubview(midnightReminder)
+        selectMidnightReminderValue()
+        stack.setCustomSpacing(14, after: midnightReminder)
 
         let row = NSStackView()
         row.orientation = .horizontal
@@ -247,7 +276,8 @@ final class HalleyPreferencesWindow: NSObject {
 
         // Navigazione coerente con Tab e Shift-Tab, senza modificare il layout.
         appearance.nextKeyView = notification
-        notification.nextKeyView = popup
+        notification.nextKeyView = midnightReminder
+        midnightReminder.nextKeyView = popup
         popup.nextKeyView = folder
         folder.nextKeyView = clean
         clean.nextKeyView = removeAll
@@ -274,6 +304,17 @@ final class HalleyPreferencesWindow: NSObject {
 
     private func selectNotificationsValue() {
         notificationsCheckbox?.state = HalleySettings.uploadNotificationsEnabled ? .on : .off
+    }
+
+    private func selectMidnightReminderValue() {
+        midnightReminderCheckbox?.state = HalleySettings.midnightReminderEnabled ? .on : .off
+    }
+
+    @objc private func updateMidnightReminder(_ sender: NSButton) {
+        HalleySettings.midnightReminderEnabled = (sender.state == .on)
+        if HalleySettings.midnightReminderEnabled {
+            HalleyNotificationService.shared.requestPermissionForMidnightReminderIfNeeded()
+        }
     }
 
     @objc private func updateNotifications(_ sender: NSButton) {
