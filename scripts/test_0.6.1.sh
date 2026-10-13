@@ -19,6 +19,11 @@ xcrun swiftc HalleyCore.swift HalleySessionRegistry.swift \
   Tests/ConcurrentSessionTests.swift -o "$TEMP_DIR/concurrent-tests"
 "$TEMP_DIR/concurrent-tests"
 
+xcrun swiftc HalleyCore.swift HalleySessionRegistry.swift \
+  HalleyMidnightReminderPolicy.swift Tests/MidnightReminderTests.swift \
+  -o "$TEMP_DIR/midnight-reminder-tests"
+"$TEMP_DIR/midnight-reminder-tests"
+
 xcrun swiftc HalleyCore.swift HalleyProtectedOperation.swift \
   HalleyDocumentStore.swift Tests/CoreTests.swift -o "$TEMP_DIR/core-tests"
 "$TEMP_DIR/core-tests"
