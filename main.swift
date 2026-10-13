@@ -587,8 +587,23 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             case .failure(let error):
                 let code = (error as NSError).code
                 self.log("word.monitor_osascript_error_code.\(code)")
+                let message: String
+                switch code {
+                case -1743:
+                    message = "macOS ha negato l'automazione di Word (codice -1743). Controlla Impostazioni di Sistema → Privacy e sicurezza → Automazione."
+                case -2740, -2741, -2742:
+                    message = "Errore di interpretazione AppleScript (codice \(code))."
+                case -1708:
+                    message = "Microsoft Word non ha gestito il comando AppleScript (codice -1708)."
+                case -1728:
+                    message = "Microsoft Word non riconosce una proprietà del documento (codice -1728)."
+                case -1712:
+                    message = "Microsoft Word non ha risposto entro il limite previsto (codice -1712)."
+                default:
+                    message = "Word non ha risposto correttamente al monitoraggio (codice \(code))."
+                }
                 self.monitoringFallback(id, event: "word.monitor_permission_or_error",
-                                        message: "Word non ha risposto al monitoraggio (codice \(code)).")
+                                        message: message)
             }
         }
     }
