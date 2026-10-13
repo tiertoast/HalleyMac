@@ -49,58 +49,39 @@ Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzat
 - [x] Installazione dal DMG Build 19, compilazione e flusso Word/Halley collaudati dall'autore; checksum locale riferito come verificato.
 - [x] [Release v0.5.2-beta](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) pubblicata con installer, digest SHA-256 e [note bilingui](RELEASE_0.5.2.md). Compatibilità pratica con tutte le versioni macOS 12+ ancora da documentare.
 
-## 0.6.0 — Compatibilità e affidabilità ([#3](https://github.com/tiertoast/HalleyMac/issues/3), [#4](https://github.com/tiertoast/HalleyMac/issues/4))
+## [0.6.0 Beta — Build 20](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta) ✅ Pubblicata il 13 ottobre 2026
 
-### Avvio 0.6.0 — sessioni indipendenti (prima tranche, in revisione)
-- [x] Creato un registro **Foundation-only** con fino a **3 sessioni** distinte, identificatore UUID e transizioni esplicite: preparazione, modifica, invio, intervento necessario, esito incerto.
-- [x] Implementato il rifiuto di richieste/atti duplicati nello stesso ambiente, anche durante un esito incerto; isolamento tra host Halley autorizzati. Nessun reinvio automatico dopo un POST incerto.
-- [x] Introdotti test offline per limiti, duplicati, sessioni multi-ente, transizioni non valide e completamenti fuori ordine.
-- [ ] **Collegare il registro al controller macOS**, eliminando lo stato globale unico di `main.swift`: una richiesta/monitor Word/invio per ogni sessione.
-- [ ] Aggiungere nel menu la gestione di più documenti e recuperi individuali, senza mostrare URL o numeri di pratica.
-- [ ] Verificare con Halley autorizzato che il portale supporti effettivamente più handshake e upload sovrapposti; controllare separatamente i suoi eventuali messaggi di timeout.
-- [ ] Collaudo sul Mac con due/tre documenti, due ambienti, chiusura fuori ordine, upload incerto, Word terminato e regressione a documento singolo.
+La 0.6.0 introduce **fino a tre documenti Halley in lavorazione simultanea**, ciascuno con sessione UUID, RTF locale, monitor Microsoft Word e POST indipendenti. [PR #21–25](https://github.com/tiertoast/HalleyMac/pulls?q=is%3Apr+is%3Amerged+0.6.0) integrate; documentazione di pubblicazione aggiornata nella PR #26.
 
-**Prima tranche:** registro e test integrati tramite PR #21; il controller multi-documento è stato successivamente integrato e pubblicato nella 0.6.0 Beta Build 20.
+### Implementato e verificato sul Mac mini Apple Silicon
 
-### Seconda tranche 0.6.0 — Controller multi-documento (pubblicato nella Build 20)
-- [x] Collegato il registro al controller macOS: una richiesta `halley://`, un file RTF privato e un'identità UUID per ogni operazione; fino a 3 documenti.
-- [x] Monitor Word con un tracker OPEN/CLOSED per documento, interrogazioni AppleScript serializzate e invii POST indipendenti anche in ordine diverso da quello di apertura.
-- [x] Menu per-documento con numerazione stabile e azioni **Mostra copia**, **Invia manualmente** e **Libera sessione dopo verifica**; nessun host, nrec o nome di atto nell'interfaccia.
-- [x] Blocchi di sicurezza su documenti duplicati, invii incerti e riavvii automatici del POST; file locali protetti come in 0.5.2.
-- [x] Compilazione, installazione e test su Mac mini: fino a 3 RTF simultanei, salvataggi/chiusure in ordine variabile, operazioni ravvicinate, altri file Word aperti; corretta restituzione degli atti. Dopo la mitigazione -1700, l'errore non è stato più riprodotto in numerosi test dell'autore.
-- [x] Quarta richiesta rifiutata; recupero con invio manuale riuscito durante la prova iniziale con errore -1700. La seconda modifica dello stesso atto è impedita dal portale Halley (protezione interna non collaudata end-to-end).
-- [x] Chiusura forzata di Word con due documenti in modifica: due avvisi indipendenti, copie locali conservate e invii manuali conclusi correttamente su entrambi gli atti (test dell'autore, 13/10/2026).
-- [ ] Restano da provare: perdita rete/POST incerto, permessi Automazione revocati, due tenant distinti, riavvio di HalleyMac durante attività e timeout del portale; verificare la correttezza degli invii senza duplicazioni.
-- [x] Prima fase del recupero dopo riavvio su branch dedicato: scansione sicura delle copie locali pendenti/incerte/non classificate e menu per aprire le cartelle senza eseguire POST o ricostruire credenziali/tenant/nrec. Le copie legate a sessioni attive sono escluse dall'elenco.
-- [ ] Collaudo su Mac del recupero dopo riavvio con due sessioni pendenti: verifica del menu, dell'accesso alle copie e dell'assenza di upload automatici. La ripresa automatica della sessione di rete **non è supportata** e non va dedotta dalla sola presenza del file.
-- [ ] Verificare che il portale tolleri richieste sovrapposte; considerare separatamente un'eventuale ripresa sicura delle operazioni solo con una futura soluzione che preservi privacy e impedisca invii duplicati.
+- [x] Richieste `halley://` indipendenti, monitor Word serializzato, chiusure rapide o fuori ordine e quarta richiesta rifiutata; altri documenti Word aperti non interferiscono.
+- [x] Mitigazione AppleScript `-1700/-1712`: mai interpretare l'errore come chiusura del documento; ritentare in modo limitato prima del recupero manuale.
+- [x] Chiusura forzata di Word con due RTF: copie conservate e invii manuali riusciti. Standby e risveglio Mac senza perdere due sessioni attive.
+- [x] Recupero dopo riavvio di HalleyMac: copie locali pendenti, incerte o senza manifest preservate e accessibili nel menu.
+- [x] Per le **nuove** operazioni, identificativo minimo `UUID/host/nrec` protetto nel Portachiavi macOS, stato persistente `prepared → attempted` prima del POST. Ripresa esplicita dell'operazione originale con «Invio manuale» soltanto quando nessun invio è stato tentato; doppia verifica Word CLOSED.
+- [x] Protezione da invii duplicati dopo risposte incerte; notifica nativa silenziosa soltanto con HTTP `200 + OK`; avvisi di errore invariati.
+- [x] Compilazione, test offline, installazione DMG Build 20 e finestre di conferma verificate dall'autore; [installer e checksum](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta) pubblicati.
 
-**Versione pubblicata:** 0.6.0 Beta Build 20, con il flusso principale collaudato su Mac mini. Le prove di resilienza più rare restano attività successive della Beta.
+**Limite noto:** copie prodotte prima della nuova gestione Portachiavi recuperabili come RTF, ma non come operazioni remote originali. La 0.6.0 è una Beta: macOS 12.0 è il requisito dichiarato, non una garanzia di collaudo su tutte le versioni.
 
+## 0.6.x — Hardening, compatibilità e rifinitura
 
-### Quarta tranche 0.6.0 — Ripresa manuale dell'operazione originale (PR sperimentale)
-- [x] Associazione protetta `UUID + host Halley + nrec` nel **Portachiavi macOS**, senza credenziali, URL del file, testo RTF o dati di atti nel manifest locale.
-- [x] Stato di invio monotono `prepared → attempted` persistito **prima** di qualunque POST del documento; se il processo termina, un esito dubbio non puo' autorizzare un secondo upload.
-- [x] Per le sole copie pendenti con operazione valida mai tentata, nuovo comando «Invio manuale», conferma esplicita dell'utente e doppio controllo CLOSED di Word.
-- [x] Manifest locale segnato `uncertain` prima del trasferimento, ACK locale soltanto con risposta HTTP 200 + OK, nessun retry se rete o server non confermano.
-- [x] Test offline di validazione, serializzazione e stato tentato non reversibile; controlli esistenti mantenuti.
-- [x] Test end-to-end su Mac mini della ripresa originale dopo riavvio **confermato dall'autore il 13/10/2026**: esito della procedura richiesto e riferito come corretto; approfondimenti e prove di guasto restano separati.
-- [ ] Collaudi di guasto (perdita rete durante POST, Portachiavi negato, crash dopo `attempted`, due tenant, sessione Halley scaduta) prima del merge e della Release 0.6.0.
-- [ ] Le copie create con le versioni precedenti **non** contengono host/nrec nel Portachiavi, quindi non sono recuperabili con questo nuovo comando; si conserva solo il RTF locale.
+Attività aperte nelle [issue #4](https://github.com/tiertoast/HalleyMac/issues/4) (affidabilità), [#3](https://github.com/tiertoast/HalleyMac/issues/3) (compatibilità) e [#2](https://github.com/tiertoast/HalleyMac/issues/2) (valutazione notifiche negative).
 
-**Pubblicato nella 0.6.0 Beta Build 20:** la ripresa manuale dell'operazione originale è stata verificata dall'autore su Mac mini. Restano aperte le verifiche di guasto indicate sopra.
+### Priorità alta — 0.6.1
+- [ ] **Perdita di rete durante la POST e risposte incerte:** simulare timeout/connessione persa; preservare copia e `attempted`, evitare reinvii non verificati e documentare la procedura utente.
+- [ ] **Portachiavi negato, bloccato o non disponibile:** niente POST non protette; RTF sempre recuperabile, controlli su record Keychain obsoleti.
+- [ ] **Riavvio o crash nelle fasi critiche** (prima e dopo `attempted`): nessuna duplicazione, nessuna falsa conferma di invio.
+- [ ] **Due ambienti Halley simultanei:** verificare isolamento host/nrec, risultati di chiusure fuori ordine e comportamento delle schede browser.
 
-
-
-
-
-- [ ] Verificare e documentare le combinazioni supportate di macOS, Word e browser.
-- [ ] Gestire in sicurezza richieste simultanee o sovrapposte (la Beta gestisce un solo invio in sospeso).
-- [ ] Recuperare da blocchi di Word, interruzioni di rete, riavvii e risposte incerte, senza invii duplicati.
-- [ ] Valutare separatamente le notifiche native di errore senza alterare gli avvisi di recupero esistenti ([#2](https://github.com/tiertoast/HalleyMac/issues/2)).
-- [ ] Ampliare i test e gli strumenti di recupero per il ciclo di vita dei documenti temporanei.
-- [ ] Migliorare la gestione dei diversi ambienti Halley autorizzati senza indebolire la convalida di host e percorsi.
-- [ ] Migliorare test, documentazione e packaging; valutare firma Developer ID e notarizzazione Apple. Le build locali restano supportate.
+### Miglioramenti successivi — 0.6.2 e oltre
+- [ ] **Operazione scaduta nel portale:** guida quando il tab resta in attesa e il vecchio identificativo non è più accettato, senza ripetere POST dall'esito incerto.
+- [ ] **Gestione copie pendenti/legacy:** consentire di archiviare o segnare come *revisionata* una copia, senza confonderlo con `acknowledged`; evitare cancellazioni automatiche di documenti non confermati.
+- [ ] **Matrice macOS/Word/browser** e controlli VoiceOver, tastiera, modalità Chiara/Scura, maggiore contrasto e riduzione della trasparenza.
+- [ ] **Liquid Glass discreto sulle finestre native**, su macOS 26+ con `NSGlassEffectView`, solo per controlli selezionati di Informazioni/Impostazioni; fallback AppKit per macOS 12–25. Non ridisegnare il menu di sistema e i dialoghi di sicurezza.
+- [ ] Valutare notifiche native per errori reali senza notificare falsi insuccessi; migliorare diagnostica mantenendo log senza URL, nrec o nomi degli atti.
+- [ ] Valutare firma Developer ID e notarizzazione Apple, mantenendo supportata la compilazione locale.
 
 ## [0.7.x — Studio di fattibilità della firma digitale](https://github.com/tiertoast/HalleyMac/issues/5)
 - [ ] Studiare il flusso Windows originale su documenti fittizi autorizzati.

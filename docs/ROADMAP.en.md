@@ -38,58 +38,39 @@
 - [x] Author-validated DMG installation, compilation and Word/Halley round trip; local checksum validation reported.
 - [x] [Release v0.5.2-beta](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) published with installer, SHA-256 digest and [bilingual release notes](RELEASE_0.5.2.md). Older macOS 12+ versions still need practical compatibility testing.
 
-## 0.6.0 — Compatibility and reliability ([#3](https://github.com/tiertoast/HalleyMac/issues/3), [#4](https://github.com/tiertoast/HalleyMac/issues/4))
+## [0.6.0 Beta — Build 20](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta) ✅ Released October 13, 2026
 
-### 0.6.0 kickoff — independent sessions (first tranche, under review)
-- [x] Added a **Foundation-only** registry for up to **3 independent sessions**, each with a UUID and explicit preparing, editing, uploading, needs-attention and uncertain phases.
-- [x] Prevented duplicate invocations/operations within the same Halley tenant; separate tenants remain isolated. No automatic repeat POST after an uncertain upload.
-- [x] Added offline checks for capacity, duplicates, multi-tenant isolation, invalid transitions and out-of-order completion.
-- [ ] **Wire the registry into the macOS controller** to replace the current single global request, Word monitor and upload state in `main.swift`.
-- [ ] Add accessible per-document menu actions and manual recovery without disclosing URLs or administrative identifiers.
-- [ ] Verify the authorized Halley portal can handle overlapping handshakes/uploads; separately investigate browser/plugin timeout messages.
-- [ ] Test two/three documents, two tenants, out-of-order close, uncertain upload, unexpected Word termination and single-document regressions on macOS.
+Version 0.6.0 supports up to **three concurrent Halley document operations**, each with an independent UUID, protected RTF, Microsoft Word close tracker and upload. PRs #21–25 were merged, with published-release documentation completed in PR #26.
 
-**First tranche:** registry and safeguards merged via PR #21; the subsequent multi-document controller was integrated and published in 0.6.0 Beta Build 20.
+### Implemented and author-verified on Apple Silicon Mac mini
 
-### 0.6.0 second tranche — Concurrent document controller (Mac-tested, unreleased)
-- [x] Wired the registry into the macOS controller: independent `halley://` request, private RTF and UUID for each operation, up to 3 documents.
-- [x] Per-document OPEN/CLOSED trackers, serialized Word AppleScript queries and independent uploads regardless of closure order.
-- [x] Per-document menu with stable numbers, **Show local copy**, **Send manually** and **Release after review** actions; no tenant, record identifier or document title disclosed.
-- [x] Duplicate-operation protection and no repeat POST following uncertain responses; local document safeguards preserved.
-- [x] Author-built and installed on the Mac mini; up to 3 simultaneous RTFs, out-of-order and rapid saves/closes, unrelated open Word files; documents returned to the correct acts. The -1700 fault was not reproduced after the mitigation despite repeated stress testing.
-- [x] Fourth request rejected, and manual recovery succeeded during the initial -1700 incident. Halley web itself blocked duplicate edits of the same act; app-level duplicate rejection remains covered by offline tests only.
-- [x] Force-quit Word with two active Halley documents: two independent alerts, local copies preserved and manual recovery uploads succeeded for both acts (author-tested 2026-10-13).
-- [ ] Remaining failure-mode QA: network/uncertain POST, denied automation permissions, two distinct tenants, HalleyMac restart during editing and portal timeouts.
-- [x] Initial restart recovery on a dedicated branch: safely list pending/uncertain/unclassified local copies and expose their folders in a menu, without posting or reconstructing tenant/record/credential data. Active session copies are excluded.
-- [ ] On-device restart QA with two pending sessions: confirm the menu, local files and no automatic uploads. Full network-session resumption is **not supported** and must not be inferred from a preserved RTF.
-- [ ] Validate overlapping portal requests separately; any future secure network-session restoration must preserve privacy and prevent duplicate posts.
+- [x] Independent `halley://` requests, serialized Word queries, rapid and out-of-order closes, fourth-request rejection and unrelated open Word documents.
+- [x] Bounded AppleScript `-1700/-1712` handling that never treats errors as a confirmed document close.
+- [x] Force-quit Word while two RTFs are active: local copies preserved and manual recovery successful. Mac sleep/wake with two active operations.
+- [x] Post-restart local recovery menu for protected pending, uncertain and missing-manifest RTF copies.
+- [x] For **new** operations, `UUID/host/nrec` stored in macOS Keychain with a monotonic `prepared → attempted` marker before any POST; explicit original-operation “Invio manuale” only if no upload was attempted, with two Word CLOSED checks.
+- [x] No automatic retry after uncertain uploads; silent native success notification only after HTTP `200 + OK`, with existing error dialogs retained.
+- [x] Author-tested offline checks, Build 20 DMG installation and updated confirmation dialogs; [installer and checksums](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta) published.
 
-**Published release:** 0.6.0 Beta Build 20, with core concurrent editing tested on the Mac mini. Rare failure and resiliency checks remain part of ongoing Beta QA.
+**Known limit:** local copies created before protected Keychain operation tracking can be recovered as RTF files only, not as their original remote operations. Version 0.6.0 remains Beta; macOS 12.0 is the declared deployment target, not a verified runtime compatibility guarantee for every macOS 12+ version.
 
+## 0.6.x — Reliability, compatibility and UI polish
 
-### 0.6.0 fourth tranche — Explicit original-operation completion (experimental)
-- [x] Protect `UUID + Halley host + nrec` in the **macOS Keychain**, without storing credentials, source document URLs, RTF content or act identifiers in the local manifest.
-- [x] Monotonic persisted upload stage `prepared → attempted` recorded **before** any document POST; crashes cannot permit an automatic second upload.
-- [x] An explicit “Invio manuale” (Manual upload) action is exposed ONLY for pending copies whose Keychain record confirms no prior POST, with confirmation and two Word CLOSED checks.
-- [x] Mark the local manifest `uncertain` before POST and `acknowledged` only after HTTP 200 + OK; never retry uncertain uploads automatically.
-- [x] Offline validation/serialization/attempt-state tests added.
-- [x] Original-operation recovery after a restart was reported successful by the author on the Mac mini (2026-10-13), following the two-tab test procedure. The refined success-notification UI requires a short regression check.
-- [ ] Failure tests: network loss during POST, Keychain denial, crash after marking attempted, two tenants and expired Halley sessions.
-- [ ] Copies created before this feature have **no Keychain host/nrec metadata**, so only their local RTFs can be recovered.
+Open tracking: [issue #4](https://github.com/tiertoast/HalleyMac/issues/4) (reliability), [#3](https://github.com/tiertoast/HalleyMac/issues/3) (compatibility) and [#2](https://github.com/tiertoast/HalleyMac/issues/2) (optional error notifications).
 
-**Published in 0.6.0 Beta Build 20:** the original-operation manual recovery path was author-tested on the Mac mini. Specific failure-mode QA remains outstanding.
+### High priority — 0.6.1
+- [ ] **Network loss or timeout during POST:** simulate an interrupted upload, retain RTF and persistent `attempted` state, never retry without verifying the server.
+- [ ] **Denied or locked Keychain:** safely refuse unprotected transfers, keep the RTF and audit stale Keychain records.
+- [ ] **Crash/restart around the upload attempt:** verify no duplicate uploads and no false confirmation before and after `attempted`.
+- [ ] **Concurrent tenants:** prove isolation of host/nrec, out-of-order closes and browser-tab behavior in two authorized Halley environments.
 
-
-
-
-
-- [ ] Document supported macOS, Word and browser combinations.
-- [ ] Handle concurrent/overlapping edit requests safely (currently Beta has one pending upload).
-- [ ] Recover from Word crash, network loss, reboot and uncertain response without duplicate uploads.
-- [ ] Separately assess native failure notifications while retaining existing recovery alerts ([#2](https://github.com/tiertoast/HalleyMac/issues/2)).
-- [ ] Expand temporary-document lifecycle and recovery tests.
-- [ ] Improve management of multiple authorized Halley environments without relaxing host/path validation.
-- [ ] Improve tests, development docs and packaging; evaluate Developer ID signing and Apple notarization. Local builds remain supported.
+### Subsequent refinement — 0.6.2+
+- [ ] **Expired browser operation:** guide users when the original Halley tab stays waiting but its server operation is no longer valid; do not resend an uncertain POST.
+- [ ] **Pending/legacy local copies:** allow an explicit locally *reviewed* or archived state, distinct from `acknowledged` receipt and without accidental automatic deletion.
+- [ ] **macOS/Word/browser matrix**, VoiceOver, keyboard, Light/Dark, increased contrast and reduced transparency.
+- [ ] **Subtle Liquid Glass for native window controls** on macOS 26+ with `NSGlassEffectView`, preserving an AppKit fallback on macOS 12–25. Keep native system menus and safety alerts intact.
+- [ ] Consider native failure notifications only where useful, maintaining privacy-preserving event logs without tenant hostnames, nrec or act titles.
+- [ ] Evaluate Developer ID signing and Apple notarization while maintaining local source builds.
 
 ## [0.7.x — Digital signature feasibility](https://github.com/tiertoast/HalleyMac/issues/5) (research, separate module)
 - [ ] Observe original Windows signature workflow with authorized dummy documents.
