@@ -1,5 +1,34 @@
 # Verification and regression checklist — HalleyMac
 
+## 0.6.0: Keychain-protected manual completion (experimental)
+
+The new recovery flow keeps the Halley host and operation ID in macOS Keychain, associated with the local session UUID. No upload is restarted automatically. A manual completion action is available only for a pending RTF with a valid prepared Keychain record and no prior document POST attempt.
+
+The upload-attempt marker is persisted BEFORE sending. Network timeouts, crashes or unclear acknowledgments block any second attempt until the user verifies the outcome in the portal. Earlier saved copies without protected operation metadata remain file-only recoveries.
+
+### Acceptance on Mac
+
+1. Compile the new branch and run the offline CoreTests, ConcurrentSessionTests and ProtectedOperationTests. Then run the normal macOS build.
+2. Create TWO fresh test documents from two waiting Halley browser tabs; save them in Word but leave Word open.
+3. Quit and relaunch HalleyMac. Confirm both new local copies and the manual upload action appear.
+4. Try the action while Word still has the file open; it must refuse to upload. Save and close both documents.
+5. Explicitly complete the first original operation and verify both HTTP confirmation and the ORIGINAL web tab's state and content.
+6. Repeat for the second document. Confirm there is no file swap, duplicate POST or second recovery action after acknowledgment.
+7. Confirm that older, uncertain and missing-Keychain copies do not expose the upload action.
+
+**Author-reported result (2026-10-13):** successful on-device recovery of the original Halley operation following restart. UX refinement: the recovered-copy menu action is now «Invio manuale» (Manual upload); a confirmed HTTP 200 + OK upload uses the same **silent native notification** as normal uploads, with no debug success alert. Errors and uncertain responses still show alerts. Verify this UI change after rebuilding.
+
+### Acceptance results and further tests before merge
+
+- Denied Keychain access: fail safely, retain files and never POST.
+- Interrupted POST: preserve uncertain state; never offer another attempt after restart.
+- Unexpected termination after marking an attempt: prohibit retransmission.
+- Expired portal operation: verify browser behavior separately from HTTP acknowledgment.
+- If possible, test two authorized tenants without including identifying URLs, IDs or document content in the report.
+
+The published release remains 0.5.2 Beta Build 19. No GitHub Actions or new DMG is authorized.
+
+
 ## 0.6.0 — Safe post-restart local-copy recovery (experimental PR)
 
 **Scope:** expose protected RTF copies again, **not** resume interrupted uploads automatically. The on-disk manifest deliberately contains no tenant host, `nrec` or upload instructions, so a safe repeat POST cannot be reconstructed after a restart. Use authorized dummy acts only.
@@ -193,7 +222,7 @@ For each test, record the **macOS version, Word version, app build/commit, brows
 ## Local automated tests
 
 ```bash
-xcrun swiftc HalleyCore.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests
+xcrun swiftc HalleyCore.swift HalleyProtectedOperation.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests
 /tmp/halley-core-tests
 ```
 

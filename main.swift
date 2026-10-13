@@ -8,6 +8,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     private var statusMenuItem: NSMenuItem?
     private var sessionMenuItem: NSMenuItem?
     private var recoveredMenuItem: NSMenuItem?
+    private var recoveredUploadsInProgress: Set<UUID> = []
     private var autoUploadMenuItem: NSMenuItem?
     private var autoUploadEnabled = true
     private var cleanupTimer: Timer?
@@ -144,10 +145,14 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     }
 
     @objc private func quitApp() {
+        if !recoveredUploadsInProgress.isEmpty {
+            alert("Un recupero sta inviando dati a Halley. Attendi l'esito prima di chiudere HalleyMac.")
+            return
+        }
         if !registry.isEmpty {
             let confirm = NSAlert()
             confirm.messageText = "È in corso un'operazione Halley"
-            confirm.informativeText = "Il documento potrebbe non essere stato registrato. La copia locale rimarrà disponibile nella cartella dei documenti temporanei."
+            confirm.informativeText = "ATTENZIONE: Halley web potrebbe restare in attesa della risposta del plugin anche dopo la chiusura. I documenti locali resteranno protetti, ma gli invii non saranno ripresi automaticamente. Completa prima le modifiche e gli invii, quando possibile."
             confirm.alertStyle = .warning
             confirm.addButton(withTitle: "Rimani in HalleyMac")
             confirm.addButton(withTitle: "Esci comunque")
@@ -180,7 +185,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         }
         HalleyPreferencesWindow.shared.mayRemoveAllDocuments = { [weak self] in
             guard let self = self else { return false }
-            return self.registry.isEmpty
+            return self.registry.isEmpty && self.recoveredUploadsInProgress.isEmpty
         }
         HalleyPreferencesWindow.shared.show()
     }
@@ -293,7 +298,8 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         sessionMenuItem?.submenu = submenu
 
         let state: String
-        if list.isEmpty { state = "Pronto" }
+        if !recoveredUploadsInProgress.isEmpty { state = "Verifica o invio recuperato in corso" }
+        else if list.isEmpty { state = "Pronto" }
         else if list.contains(where: { $0.phase == .uncertain || $0.phase == .needsAttention }) {
             state = "Intervento necessario · \(list.count) documenti"
         } else if list.contains(where: { $0.phase == .uploading }) {
@@ -315,16 +321,31 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         recoveredMenuItem?.title = "Copie da verificare dopo riavvio (\(recovered.count))"
         let submenu = NSMenu(title: "Copie da verificare dopo riavvio")
         for (index, copy) in recovered.prefix(12).enumerated() {
+            let saved = try? HalleyOperationKeychain.shared.load(copy.id)
             let status: String
             switch copy.state {
-            case .pending: status = "Invio non confermato"
+            case .pending:
+                status = saved?.stage == .attempted ? "Invio da verificare" : "Invio non confermato"
             case .uncertain: status = "Esito incerto"
             case .unclassified: status = "Stato sconosciuto"
             }
             let item = NSMenuItem(title: "Copia \(index + 1) · \(status)",
+                                  action: nil, keyEquivalent: "")
+            let actions = NSMenu(title: "Copia \(index + 1)")
+            let open = NSMenuItem(title: "Mostra copia locale",
                                   action: #selector(showRecoveredCopy(_:)), keyEquivalent: "")
-            item.target = self
-            item.representedObject = copy.id.uuidString
+            open.target = self
+            open.representedObject = copy.id.uuidString
+            actions.addItem(open)
+            if copy.allowsExplicitResume(with: saved),
+               !recoveredUploadsInProgress.contains(copy.id) {
+                let send = NSMenuItem(title: "Invio manuale",
+                                      action: #selector(resumeRecoveredOperation(_:)), keyEquivalent: "")
+                send.target = self
+                send.representedObject = copy.id.uuidString
+                actions.addItem(send)
+            }
+            item.submenu = actions
             submenu.addItem(item)
         }
         if recovered.count > 12 {
@@ -358,10 +379,168 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         NSWorkspace.shared.open(copy.documentURL.deletingLastPathComponent())
     }
 
+    private func endRecoveredTransfer(_ id: UUID, notice: String?) {
+        recoveredUploadsInProgress.remove(id)
+        refreshSessionMenu()
+        if let notice = notice { alert(notice) }
+    }
+
+    @objc private func resumeRecoveredOperation(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String,
+              let id = UUID(uuidString: raw),
+              !recoveredUploadsInProgress.contains(id),
+              registry.session(id: id) == nil else { return }
+        let active = Set(registry.sessionsInAdmissionOrder.map(\.id))
+        guard let copy = HalleyDocumentStore.shared.recoverableDocuments(excluding: active)
+            .first(where: { $0.id == id }) else { return }
+        let operation: HalleyProtectedOperation
+        do {
+            guard let saved = try HalleyOperationKeychain.shared.load(id),
+                  copy.allowsExplicitResume(with: saved) else { return }
+            operation = saved
+        } catch {
+            alert("Impossibile leggere la sessione protetta dal Portachiavi. Non viene effettuato alcun invio.")
+            return
+        }
+
+        recoveredUploadsInProgress.insert(id)
+        refreshSessionMenu()
+        let confirm = NSAlert()
+        confirm.alertStyle = .warning
+        confirm.messageText = "Completare l'operazione Halley originale?"
+        confirm.informativeText = "Confermi che questa copia e' stata salvata e CHIUSA in Word e che la scheda Halley corretta e' ancora in attesa? Questa funzione puo' inviare una sola volta all'operazione originale. In caso di errore di rete NON sara' possibile ritentare senza verificare il portale."
+        confirm.addButton(withTitle: "Verifica Word e invia")
+        confirm.addButton(withTitle: "Annulla")
+        NSApp.activate(ignoringOtherApps: true)
+        guard confirm.runModal() == .alertFirstButtonReturn else {
+            endRecoveredTransfer(id, notice: nil)
+            return
+        }
+        // Non ci affidiamo solo alla dichiarazione dell'utente: chiediamo a
+        // Word due volte se il RTF e' ancora aperto. Gli errori NON sono CLOSED.
+        Self.queryWordDocument(copy.documentURL.path) { [weak self] first in
+            guard let self = self, self.recoveredUploadsInProgress.contains(id) else { return }
+            guard case .success(.closed) = first else {
+                self.endRecoveredTransfer(id, notice:
+                    "Word non ha confermato la chiusura. Salva e chiudi il documento prima di completare l'invio.")
+                return
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+                guard let self = self, self.recoveredUploadsInProgress.contains(id) else { return }
+                Self.queryWordDocument(copy.documentURL.path) { [weak self] second in
+                    guard let self = self, self.recoveredUploadsInProgress.contains(id) else { return }
+                    guard case .success(.closed) = second else {
+                        self.endRecoveredTransfer(id, notice:
+                            "Il documento e' ancora aperto o Word non ha risposto. Nessun invio e' stato eseguito.")
+                        return
+                    }
+                    self.performRecoveredUpload(copy, operation: operation)
+                }
+            }
+        }
+    }
+
+    private func performRecoveredUpload(_ copy: HalleyRecoverableDocument,
+                                        operation: HalleyProtectedOperation) {
+        guard recoveredUploadsInProgress.contains(copy.id),
+              registry.session(id: copy.id) == nil else { return }
+        // Nuova verifica al momento dell'invio, dopo eventuali attese su Word.
+        let active = Set(registry.sessionsInAdmissionOrder.map(\.id))
+        let latest = HalleyDocumentStore.shared.recoverableDocuments(excluding: active)
+            .first(where: { $0.id == copy.id })
+        guard let latest = latest else {
+            endRecoveredTransfer(copy.id, notice: "La copia locale non e' piu' disponibile.")
+            return
+        }
+        do {
+            guard let key = try HalleyOperationKeychain.shared.load(copy.id),
+                  latest.allowsExplicitResume(with: key),
+                  key.host == operation.host, key.recordID == operation.recordID,
+                  !registry.sessionsInAdmissionOrder.contains(where: {
+                      $0.instruction?.host == key.host && $0.instruction?.recordID == key.recordID
+                  }),
+                  HalleyHostPolicy.accepts(key.host),
+                  let endpoint = URL(string: "https://" + key.host + HalleyStartMessage.endpointPath) else {
+                endRecoveredTransfer(copy.id, notice:
+                    "Questa operazione non e' piu' idonea all'invio. Controlla Halley; nessuna POST e' partita.")
+                return
+            }
+            for otherID in recoveredUploadsInProgress where otherID != copy.id {
+                if let other = try? HalleyOperationKeychain.shared.load(otherID),
+                   other.host == key.host, other.recordID == key.recordID {
+                    endRecoveredTransfer(copy.id, notice:
+                        "Questa stessa operazione e' gia' in fase di recupero. Nessun invio duplicato e' stato avviato.")
+                    return
+                }
+            }
+            let bytes = try Data(contentsOf: latest.documentURL)
+            let boundary = "HalleyMac-" + UUID().uuidString.replacingOccurrences(of: "-", with: "")
+            let uploadName = String(format: "hbfA%06d.RTF", Int.random(in: 0...999_999))
+            let body = try HalleyUploadMessage(recordID: key.recordID)
+                .body(boundary: boundary, filename: uploadName, contents: bytes)
+
+            var request = URLRequest(url: endpoint)
+            request.httpMethod = "POST"
+            request.cachePolicy = .reloadIgnoringLocalCacheData
+            request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+            request.setValue("*/*", forHTTPHeaderField: "Accept")
+            request.httpBody = body
+
+            // Doppio vincolo persistente PRIMA di avviare la rete:
+            // se il processo muore qui, resta un esito incerto, mai un retry.
+            try HalleyOperationKeychain.shared.markAttempted(copy.id)
+            try HalleyDocumentStore.shared.markUncertain(documentURL: latest.documentURL)
+            log("upload.manual_started")
+            log("upload.sent")
+            refreshRecoveryMenu()
+
+            session.dataTask(with: request) { [weak self] data, response, error in
+                DispatchQueue.main.async {
+                    guard let self = self,
+                          self.recoveredUploadsInProgress.contains(copy.id) else { return }
+                    guard error == nil,
+                          let http = response as? HTTPURLResponse,
+                          http.url?.scheme == "https", http.url?.host == key.host,
+                          http.url?.path == HalleyStartMessage.endpointPath,
+                          http.statusCode == 200,
+                          let data = data, data.count <= 1024,
+                          HalleyStartMessage.acknowledges(data) else {
+                        self.log("upload.uncertain")
+                        self.endRecoveredTransfer(copy.id, notice:
+                            "L'invio dell'operazione originale NON e' confermato. La copia rimane protetta; non ritentare senza verifica in Halley.")
+                        return
+                    }
+                    self.log("upload.ok")
+                    do {
+                        try HalleyDocumentStore.shared.markAcknowledged(
+                            documentURL: latest.documentURL, uploadedContents: bytes)
+                        do {
+                            try HalleyOperationKeychain.shared.forgetAfterAcknowledgment(copy.id)
+                        } catch {
+                            self.log("cache.state_save_failed")
+                        }
+                        HalleyNotificationService.shared.notifyAcknowledgedUpload()
+                        self.endRecoveredTransfer(copy.id, notice: nil)
+                    } catch {
+                        self.log("cache.state_save_failed")
+                        self.endRecoveredTransfer(copy.id, notice:
+                            "Halley ha risposto OK, ma non e' stato possibile salvare la conferma locale. La copia resta protetta, senza altri invii.")
+                    }
+                }
+            }.resume()
+        } catch {
+            // markAttempted potrebbe essere gia' riuscito: un errore
+            // successivo NON autorizza mai a riprovare la POST.
+            log("upload.local_invalid")
+            endRecoveredTransfer(copy.id, notice:
+                "Non e' stato possibile preparare l'invio in sicurezza. Nessun POST e' partito. Verifica la copia e lo stato dell'operazione prima di ulteriori azioni.")
+        }
+    }
+
     @objc private func showRecoveryHelp() {
         let message = NSAlert()
         message.messageText = "Recupero sicuro dopo riavvio"
-        message.informativeText = "Le copie locali sono state conservate, ma non è possibile determinare in modo affidabile se Halley abbia già ricevuto un invio precedente. Nessun file sarà inviato automaticamente. Apri la copia, verifica nel portale Halley l'atto corretto e l'eventuale invio già ricevuto. Se serve recuperare modifiche non trasmesse, avvia una NUOVA «Modifica testo» per quell'atto e riporta il contenuto salvato nella nuova sessione verificandolo attentamente prima di chiuderla. Non riutilizzare una copia vecchia per un atto diverso."
+        message.informativeText = "Le copie locali sono protette e nessun file viene inviato automaticamente. Se compare «Invio manuale», il Portachiavi conferma che non risulta alcun tentativo di POST e potrai scegliere esplicitamente l'invio dopo aver salvato e CHIUSO il file in Word e verificato la scheda Halley. Se manca il comando, la copia è precedente a questa funzione o l'invio può essere già stato tentato: non ripeterlo. In quel caso verifica l'atto in Halley e, se necessario, avvia una nuova Modifica testo e trasferisci le modifiche nella nuova sessione."
         message.alertStyle = .informational
         message.addButton(withTitle: "Ho capito")
         NSApp.activate(ignoringOtherApps: true)
@@ -558,6 +737,11 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             let rtf = folder.appendingPathComponent(HalleyDocumentStore.documentFilename)
             try data.write(to: rtf, options: .atomic)
             try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: rtf.path)
+            // Prima di consegnare il file a Word: persistiamo la destinazione
+            // originale. In caso di errore la copia RTF resta protetta.
+            guard let instruction = record.instruction else { return }
+            try HalleyOperationKeychain.shared.savePrepared(
+                id: id, host: instruction.host, recordID: instruction.recordID)
             // Associa la copia anche se l'apertura di Word fallisce: recupero per sessione.
             try registry.beginEditing(id, localDocumentURL: rtf)
             refreshSessionMenu()
@@ -581,7 +765,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                 }
             }
         } catch {
-            fail(id, "Impossibile creare il file RTF locale: \(error.localizedDescription)", event: "rtf.write_failed")
+            fail(id, "Impossibile preparare o proteggere la copia RTF locale: \(error.localizedDescription)", event: "rtf.write_failed")
         }
     }
 
@@ -826,6 +1010,10 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             request.setValue("*/*", forHTTPHeaderField: "Accept")
             request.httpBody = body
 
+            // Scrittura persistente PRIMA della POST: dopo un crash non
+            // consentire alcun secondo tentativo automatico o manuale.
+            try HalleyOperationKeychain.shared.markAttempted(id)
+            try HalleyDocumentStore.shared.markUncertain(documentURL: documentURL)
             if automatic { try registry.beginUpload(id) }
             else { try registry.beginManualUpload(id) }
             wordMonitors.removeValue(forKey: id)
@@ -853,9 +1041,11 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                     do {
                         try HalleyDocumentStore.shared.markAcknowledged(
                             documentURL: documentURL, uploadedContents: bytes)
+                        // La ricevuta deve essere persistita prima di togliere
+                        // il record protetto che bloccava i nuovi tentativi.
+                        do { try HalleyOperationKeychain.shared.forgetAfterAcknowledgment(id) }
+                        catch { self.log("cache.state_save_failed") }
                     } catch {
-                        // Manifest non aggiornato: copia locale rimane protetta
-                        // e nessun nuovo invio viene tentato.
                         self.log("cache.state_save_failed")
                         self.alert("Il server ha confermato l'invio, ma non è stato possibile aggiornare il registro locale. La copia resta protetta.")
                     }
@@ -876,7 +1066,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                 try? registry.markNeedsAttention(id)
             }
             refreshSessionMenu()
-            alert("Il documento non è pronto o non è un RTF valido: \(error.localizedDescription). Nessun POST è stato effettuato. Verifica e salva la copia locale prima del recupero.")
+            alert("L'invio non è stato avviato: \(error.localizedDescription). Nessun POST è stato effettuato. Se il Portachiavi ha registrato il tentativo, verifica prima Halley per evitare duplicazioni. La copia locale resta protetta.")
         }
     }
 

@@ -1,10 +1,50 @@
 # Piano di verifica e regressione — HalleyMac
 
+## 0.6.0 — Ripresa manuale originale tramite Portachiavi (quarta tranche, NON pubblicata)
+
+**Obiettivo:** se HalleyMac viene chiuso mentre Word ha uno o più documenti in modifica, Halley web rimane in attesa. Il recupero di RTF locali da solo non conclude l'operazione. Per le nuove sessioni di questa tranche, l'app conserva **host e nrec** nel Portachiavi macOS e permette **un solo completamento manuale** quando nessuna POST documento risulta tentata.
+
+**Non valido per le due vecchie copie** create prima di questo codice: mancano i dati di collegamento nel Portachiavi. Non tentare invii artificiali né riutilizzare un nrec dedotto dai log.
+
+### Test offline / compilazione
+```bash
+xcrun swiftc HalleyCore.swift HalleyProtectedOperation.swift Tests/ProtectedOperationTests.swift -o /tmp/halley-protected-tests
+/tmp/halley-protected-tests
+xcrun swiftc HalleyCore.swift HalleyProtectedOperation.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests
+/tmp/halley-core-tests
+xcrun swiftc HalleyCore.swift HalleySessionRegistry.swift Tests/ConcurrentSessionTests.swift -o /tmp/halley-session-tests
+/tmp/halley-session-tests
+bash ./build.sh
+```
+
+### Test Mac mini con due atti fittizi NUOVI (in attesa)
+1. Compila e installa il branch `feature/0.6.0-resumable-operation`. Chiudi HalleyMac e Word solo dopo aver salvato qualsiasi documento personale; verifica che la nuova versione venga effettivamente avviata. Se macOS chiede l'accesso al Portachiavi, approva soltanto la richiesta dell'applicazione che hai appena compilato; segnala qualsiasi errore senza screenshot con dati dell'ente.
+2. In due schede Halley autorizzate apri **due nuove «Modifica testo»**. Modifica e salva ciascun RTF, **lascialo aperto in Word**. Halley web resta in attesa.
+3. Esci da HalleyMac dalla cometa: il nuovo avviso deve spiegare che il portale puo' restare in attesa e consiglia di completare prima la modifica. Se scegli «Esci comunque», riapri subito HalleyMac, senza cambiare i due tab.
+4. Nel menu «Copie da verificare dopo riavvio» le **due nuove copie** devono avere «Invio manuale». Le copie vecchie senza metadati o con invio incerto **NON** devono mostrare questa azione.
+5. Prova il comando **mentre Word tiene aperto uno dei file**: deve rifiutare l'invio, senza POST. Poi **salva e chiudi** entrambi i documenti Word.
+6. Completa manualmente **la prima operazione originale**, confermando l'azione. Il codice interroga Word due volte per verificare CLOSED. Attendere la risposta HTTP **200 + OK**, poi verificare **nel tab Halley originale** che l'attesa termini e che compaiano esattamente le modifiche del primo atto.
+7. Ripeti per il secondo documento. Dopo un ACK, la copia deve uscire dall'elenco di recupero, mentre la copia locale potra' rimanere disponibile secondo le regole di pulizia già esistenti. Nessuna duplicazione o scambio di atti.
+8. Chiudi/riapri HalleyMac di nuovo: nessuno dei due atti gia' confermati deve presentare la voce «Completa invio originale». Se il tab non si sblocca anche con HTTP OK, annotare il comportamento e **non assumere** che il recupero del portale sia stato dimostrato.
+9. Ripeti con due tenant autorizzati distinti **solo se disponibili**. Non divulgare host reali, nrec, RTF, screenshot di atti o contenuto del Portachiavi.
+
+**Esito riportato dall'autore (13/10/2026):** test della nuova ripresa dell'operazione originale completato correttamente su Mac mini. Richiesta modifica UX: usare la voce «Invio manuale» e, dopo HTTP 200 + OK, **solo la notifica nativa silenziosa** esistente; nessun popup informativo di debug. Gli errori e gli esiti incerti mantengono gli avvisi. Questa modifica di interfaccia richiede una breve verifica dopo la ricompilazione.
+
+### Collaudo del flusso e controlli ancora necessari
+- [ ] Permesso Portachiavi negato/non disponibile: nessun invio deve partire, copia protetta.
+- [ ] Interrompere la rete durante una POST di prova: al riavvio la sessione deve essere **attempted/uncertain**, **senza** pulsante di ritrasmissione. Verificare prima Halley; non riprovare alla cieca.
+- [ ] Arresto anomalo subito dopo la registrazione `attempted`: mai un secondo invio, anche quando il server non ha ricevuto nulla.
+- [ ] Sessione web scaduta: verificare cosa fa Halley dopo HTTP 200 + OK; la risposta di trasporto da sola non prova l'aggiornamento del tab.
+- [ ] Il nuovo sistema non riprende invii gia' tentati e non ripristina automaticamente Word/il browser.
+
+**La versione distribuita rimane 0.5.2 Beta Build 19.** Nessuna Action o DMG di rilascio durante questa fase.
+
+
 ## 0.6.0 — Recupero sicuro delle copie dopo riavvio (PR sperimentale)
 
 **Ambito:** rendere nuovamente accessibili i file RTF protetti, non riprendere automaticamente il caricamento interrotto. Il manifest locale non contiene l'host, il numero `nrec` o le istruzioni di invio: **non è possibile effettuare una POST di recupero sicura dopo il riavvio**. Non sperimentare su atti amministrativi reali.
 
-1. Eseguire i test offline completi: `xcrun swiftc HalleyCore.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests && /tmp/halley-core-tests` (seguire gli script di test locali se richiedono link a CryptoKit); i nuovi assert verificano **pending, uncertain, cartelle senza manifest, esclusione di sessioni attive e file simbolici**.
+1. Eseguire i test offline completi: `xcrun swiftc HalleyCore.swift HalleyProtectedOperation.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests && /tmp/halley-core-tests` (seguire gli script di test locali se richiedono link a CryptoKit); i nuovi assert verificano **pending, uncertain, cartelle senza manifest, esclusione di sessioni attive e file simbolici**.
 2. Compilare e installare dal branch `feature/0.6.0-restart-recovery`; chiudere prima ogni altra istanza HalleyMac e verificare che la 0.5.2 pubblicata non venga modificata sul repository.
 3. Con **due documenti fittizi** diversi in Word, salvare le modifiche ma **non chiudere i documenti**. Esci da HalleyMac dalla cometa accettando l'avviso di operazioni pendenti. Riapri HalleyMac.
 4. Nel menu deve comparire **«Copie da verificare dopo riavvio»** con le due copie pertinenti (possono esserci altre copie storiche). Ogni voce deve aprire una cartella contenente `DocumentoHalley.RTF`; controllare le modifiche con Word. Nessun invio automatico deve partire in fase di riapertura dell'app.
@@ -193,7 +233,7 @@ Per ogni verifica annotare **versione macOS, versione Word, build/commit, browse
 ## Test automatici locali
 
 ```bash
-xcrun swiftc HalleyCore.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests
+xcrun swiftc HalleyCore.swift HalleyProtectedOperation.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests
 /tmp/halley-core-tests
 ```
 

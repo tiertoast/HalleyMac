@@ -42,6 +42,17 @@ struct HalleyRecoverableDocument {
     let id: UUID
     let documentURL: URL
     let state: HalleyRecoveryState
+    let createdAt: Date
+
+    // Gli invii con esito incerto o senza dati protetti non sono recuperabili.
+    // Il Keychain autorizza la POST solo se nessuna precedente POST e' tentata.
+    func allowsExplicitResume(with operation: HalleyProtectedOperation?) -> Bool {
+        guard case .pending = state,
+              let operation = operation,
+              operation.isValid, operation.sessionID == id,
+              operation.stage == .prepared else { return false }
+        return true
+    }
 }
 
 final class HalleyDocumentStore {
@@ -192,14 +203,16 @@ final class HalleyDocumentStore {
 
             let file = folder.appendingPathComponent(Self.documentFilename)
             guard let values = try? file.resourceValues(forKeys: [
-                .isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey
+                .isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey, .creationDateKey
             ]),
                   values.isRegularFile == true, values.isSymbolicLink != true,
                   let size = values.fileSize, size > 0,
                   size <= HalleyUploadMessage.maximumDocumentSize else { continue }
 
             let state: HalleyRecoveryState
+            var createdAt = values.creationDate ?? .distantPast
             if let manifest = try? load(from: folder) {
+                createdAt = manifest.createdAt
                 switch manifest.state {
                 case .acknowledged: continue
                 case .pending: state = .pending
@@ -210,10 +223,14 @@ final class HalleyDocumentStore {
                 state = .unclassified
             }
             recovered.append(HalleyRecoverableDocument(
-                id: id, documentURL: file, state: state))
+                id: id, documentURL: file, state: state, createdAt: createdAt))
         }
-        // Ordinamento deterministico per la navigazione, non per data/file privato.
-        return recovered.sorted { $0.id.uuidString < $1.id.uuidString }
+        // Le copie piu' recenti, comprese quelle riapribili, devono restare
+        // visibili anche se esistono molte copie storiche protette.
+        return recovered.sorted {
+            if $0.createdAt != $1.createdAt { return $0.createdAt > $1.createdAt }
+            return $0.id.uuidString < $1.id.uuidString
+        }
     }
 
     // ageDays=0 è consentito SOLO a seguito della conferma manuale dell'utente.
