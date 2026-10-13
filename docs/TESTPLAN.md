@@ -21,14 +21,16 @@ bash ./build.sh
 1. Compila e installa il branch `feature/0.6.0-resumable-operation`. Chiudi HalleyMac e Word solo dopo aver salvato qualsiasi documento personale; verifica che la nuova versione venga effettivamente avviata. Se macOS chiede l'accesso al Portachiavi, approva soltanto la richiesta dell'applicazione che hai appena compilato; segnala qualsiasi errore senza screenshot con dati dell'ente.
 2. In due schede Halley autorizzate apri **due nuove «Modifica testo»**. Modifica e salva ciascun RTF, **lascialo aperto in Word**. Halley web resta in attesa.
 3. Esci da HalleyMac dalla cometa: il nuovo avviso deve spiegare che il portale puo' restare in attesa e consiglia di completare prima la modifica. Se scegli «Esci comunque», riapri subito HalleyMac, senza cambiare i due tab.
-4. Nel menu «Copie da verificare dopo riavvio» le **due nuove copie** devono avere «Dopo verifica: completa invio originale…». Le copie vecchie senza metadati o con invio incerto **NON** devono mostrare questa azione.
+4. Nel menu «Copie da verificare dopo riavvio» le **due nuove copie** devono avere «Invio manuale». Le copie vecchie senza metadati o con invio incerto **NON** devono mostrare questa azione.
 5. Prova il comando **mentre Word tiene aperto uno dei file**: deve rifiutare l'invio, senza POST. Poi **salva e chiudi** entrambi i documenti Word.
 6. Completa manualmente **la prima operazione originale**, confermando l'azione. Il codice interroga Word due volte per verificare CLOSED. Attendere la risposta HTTP **200 + OK**, poi verificare **nel tab Halley originale** che l'attesa termini e che compaiano esattamente le modifiche del primo atto.
 7. Ripeti per il secondo documento. Dopo un ACK, la copia deve uscire dall'elenco di recupero, mentre la copia locale potra' rimanere disponibile secondo le regole di pulizia già esistenti. Nessuna duplicazione o scambio di atti.
 8. Chiudi/riapri HalleyMac di nuovo: nessuno dei due atti gia' confermati deve presentare la voce «Completa invio originale». Se il tab non si sblocca anche con HTTP OK, annotare il comportamento e **non assumere** che il recupero del portale sia stato dimostrato.
 9. Ripeti con due tenant autorizzati distinti **solo se disponibili**. Non divulgare host reali, nrec, RTF, screenshot di atti o contenuto del Portachiavi.
 
-### Controlli ancora necessari prima del merge
+**Esito riportato dall'autore (13/10/2026):** test della nuova ripresa dell'operazione originale completato correttamente su Mac mini. Richiesta modifica UX: usare la voce «Invio manuale» e, dopo HTTP 200 + OK, **solo la notifica nativa silenziosa** esistente; nessun popup informativo di debug. Gli errori e gli esiti incerti mantengono gli avvisi. Questa modifica di interfaccia richiede una breve verifica dopo la ricompilazione.
+
+### Collaudo del flusso e controlli ancora necessari
 - [ ] Permesso Portachiavi negato/non disponibile: nessun invio deve partire, copia protetta.
 - [ ] Interrompere la rete durante una POST di prova: al riavvio la sessione deve essere **attempted/uncertain**, **senza** pulsante di ritrasmissione. Verificare prima Halley; non riprovare alla cieca.
 - [ ] Arresto anomalo subito dopo la registrazione `attempted`: mai un secondo invio, anche quando il server non ha ricevuto nulla.
