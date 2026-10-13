@@ -301,16 +301,16 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
               let record = registry.session(id: id),
               record.phase == .needsAttention || record.phase == .uncertain else { return }
         let warning = NSAlert()
-        warning.messageText = "Rimuovere l'avviso da HalleyMac?"
+        warning.messageText = "Rimuovere l'avviso?"
         warning.informativeText = """
-            Verifica prima l'esito dell'invio sul portale Halley.
+            Questa segnalazione riguarda HalleyMac, non la scheda Halley nel browser.
 
-            Questa azione rimuove soltanto la segnalazione dall'elenco dei documenti attivi. Non invia nulla e non modifica la scheda del browser.
+            Rimuoverla non invia o elimina documenti: la copia RTF rimane protetta e recuperabile. L'invio NON viene considerato confermato.
 
-            La copia locale resta protetta e recuperabile. L'invio non viene considerato confermato.
+            Prima di iniziare una nuova modifica, controlla l'esito sul portale per evitare duplicati.
             """
         warning.alertStyle = .informational
-        warning.addButton(withTitle: "Ho verificato: rimuovi avviso")
+        warning.addButton(withTitle: "Ho capito, rimuovi avviso")
         warning.addButton(withTitle: "Annulla")
         NSApp.activate(ignoringOtherApps: true)
         guard warning.runModal() == .alertFirstButtonReturn else { return }
@@ -318,7 +318,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             try registry.releaseAfterManualReview(id)
             sessionNumbers.removeValue(forKey: id)
             wordMonitors.removeValue(forKey: id)
-            log("operation.reviewed")
+            log("operation.notice_dismissed")
             refreshSessionMenu()
         } catch { alert("Non è stato possibile rimuovere l'avviso. La copia locale resta protetta.") }
     }
@@ -367,7 +367,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                 }
             }
             if record.phase == .needsAttention || record.phase == .uncertain {
-                action("Ho verificato: rimuovi avviso…", #selector(releaseReviewedSession(_:)))
+                action("Rimuovi avviso…", #selector(releaseReviewedSession(_:)))
             }
             if actions.items.isEmpty {
                 let waiting = NSMenuItem(title: "Operazione in corso", action: nil, keyEquivalent: "")
