@@ -100,6 +100,22 @@ Per il **Test 2**, l'autore ha disconnesso il Mac dopo aver aperto un documento 
 
 **Retest Mac necessario:** `bash ./scripts/test_0.6.1.sh && bash ./build.sh`; riprodurre un documento in modifica più uno da verificare, controllare due righe grigie, verificare «Mostra copia locale», annullare una volta «Rimuovi avviso…» e poi confermare «Ho capito, rimuovi avviso», senza cancellare file, senza segnare un ACK e senza inviare una seconda POST. Il test di Portachiavi negato e la simulazione di perdita rete a metà POST restano aperti.
 
+## Copie locali da verificare — origine e archiviazione reversibile (QA pendente)
+
+**Osservazione dell'autore (13/10/2026):** con una sessione «Invio da verificare» e una «In modifica», compariva anche «Copie da verificare dopo riavvio (1)» senza riavvio apparente. La causa architetturale è la scansione delle copie **prive di ricevuta HTTP OK** nel percorso locale: vengono mostrate le copie precedenti non appartenenti agli UUID attualmente attivi. Un RTF può derivare da un invio incerto, una sessione rimossa dal registro, un'interruzione dell'app o una versione precedente. **Il solo contatore non identifica con certezza quale prova l'abbia generato.**
+
+**Miglioramenti in PR #29, da collaudare sul Mac:**
+- Sottomenu rinominato **«Copie locali da verificare (N)»**, senza affermare che siano prodotte esclusivamente dopo un riavvio. Ogni copia mostra fase e **data/ora di creazione** locale per riconoscere la prova.
+- «**Perché queste copie sono qui?…**» apre una guida breve: lo stato locale NON costituisce ricevuta, nessuna POST automatica, come recuperare il documento.
+- Per ciascuna copia: **«Archivia avviso…»**, previa conferma, rimuove la segnalazione attiva senza eliminare l'RTF o creare un falso ACK. Sposta la copia in **«Copie archiviate (N)»**, da cui «Mostra copia locale» e «Ripristina avviso» sono sempre disponibili.
+- L'azione «**Rimuovi avviso…**» di una sessione incerta archivia l'RTF **prima** di liberare lo slot del registro; il medesimo avviso non deve ricomparire immediatamente come copia da verificare.
+- Lo stato di archiviazione usa soltanto un file locale nascosto `.halleymac-reviewed.json` contenente UUID, data e digest della copia RTF, mai URL/host/nrec, e **non** modifica il manifest `.halleymac-session.json` o il Portachiavi. La pulizia degli ACK **non** deve cancellare copie archiviate, perché rimangono pendenti/incerte/legacy.
+- Se il file RTF cambia dopo l'archiviazione o il marker non è valido, la copia deve **tornare da verificare**; non va occultato contenuto nuovo. Un archivio può essere ripristinato senza registrare la ricezione Halley e senza inviare dati.
+
+**Test già aggiunti a `CoreTests.swift` (non ancora rieseguiti sul Mac):** archiviazione di copia incerta e legacy, persistenza al riavvio, recupero e ripristino, conservazione dei contenuti e delle statistiche `acknowledged`, marker alterato o contenuto modificato e rifiuto di RTF simbolici.
+
+**Prova manuale consigliata con documenti fittizi:** seleziona la copia da verificare, osserva data/ora e stato, usa «Mostra copia locale», poi «Archivia avviso…». Verifica che compaia in «Copie archiviate», che l'RTF esista ancora e che non parta alcuna POST. Scegli «Ripristina avviso» e verifica il ritorno. Infine usa «Rimuovi avviso…» su una sessione incerta esistente; deve sparire dal riepilogo e comparire fra le copie archiviate, non fra quelle da verificare. **Non eliminare il documento dal Finder per testare questa funzione.**
+
 ## Collaudi su Mac — solo documenti fittizi e ambiente autorizzato
 
 1. **Regressione funzionale:** un documento, poi tre contemporanei con chiusura fuori ordine; nessuna regressione dell'invio confermato, notifica silenziosa solo dopo HTTP 200 + OK.
@@ -120,7 +136,8 @@ Per ogni prova annotare solo build, pass/fail, tipo di errore e presenza della c
 - [x] **Avviso 23:50 — test offline Mac mini superato (13/10/2026):** quinto gruppo `MidnightReminderTests` passato, inclusi fascia 23:50–23:59, nessuna sessione, deduplicazione giornaliera e sessioni già in POST.
 - [x] **Impostazioni — collaudo grafico Mac mini completato:** screenshot Chiaro/Scuro confermati dall'autore, tre pulsanti allineati e «Elimina tutto…» rosso semibold, senza effetto vetro aggiuntivo. La finestra si apre dopo il fix Auto Layout.
 - [ ] **Controlli ancora aperti:** Tab/VoiceOver, doppia conferma distruttiva annullata senza eliminazioni, permessi macOS, banner reale delle 23:50 con Word aperto e Portachiavi negato. I pulsanti sono stati confermati funzionanti dall'autore.
-- [ ] **Nuova presentazione avvisi e stati separati:** sei suite offline e compilazione Mac; test UI 1 Word in modifica + 1 invio incerto, conferma di sola rimozione avviso, file ancora recuperabile e nessun secondo POST.
+- [x] **Nuova presentazione degli stati separati:** l'autore ha verificato sul Mac la corretta visualizzazione di 1 documento in modifica e 1 da verificare, più il rispettivo sottomenu.
+- [ ] **Nuove opzioni archivio copia e rimozione avviso:** rieseguire sei suite offline e compilazione Mac; provare «Archivia avviso…» / «Ripristina avviso», conferma di sola rimozione dalla sessione, file ancora protetto e nessun secondo POST.
 - [x] **Disconnessione prima della chiusura Word su documento fittizio:** esito incerto, RTF protetto, nessun comando di re-POST, scheda Halley liberata secondo l'osservazione dell'autore.
 - [ ] **Perdita di rete esattamente durante la POST in transito**, distinta dalla prova precedente, ancora da simulare in ambiente controllato.
 - [ ] **Prova Portachiavi negato/bloccato** e crash/riavvio post-`attempted`.
