@@ -18,6 +18,15 @@
 8. Simulate network timeout or missing acknowledgment: mark the session **uncertain**, preserve the RTF and never retry POST automatically. Check the portal before choosing the manual release action.
 9. Confirm cleanup/exit protections, notifications, and privacy-safe diagnostic logs with multiple sessions; no tenant URL, record number or act title in menu/logs. Track any portal **“HPlugin_2 not responding”** warnings separately; do not claim they are fixed by concurrency.
 
+### 2026-10-13 regression — Word -1700 with three out-of-order closures
+
+- **Observed:** three documents were opened and edited; during two out-of-order closure trials, one triggered AppleScript error **-1700**. The author recovered the correct file via the per-document manual upload.
+- **Fourth request:** rejected correctly. **Duplicates:** the Halley web portal prevents re-editing the same act; HalleyMac's duplicate-invocation guard has not yet been exercised end-to-end.
+- **Candidate fix:** `WordStatus.applescript` avoids coercion inside Word and will not infer CLOSED from an unreadable document path. Per-session **-1700/-1712** errors are retried up to four times without POST, followed by per-document manual recovery if persistent.
+- [ ] **Rebuild the fix** and repeat 3 → 1 → 2 closures at least three times; verify the correct destinations and no duplicated POST.
+- [ ] With an unrelated unsaved Word document open, close a Halley document: unreadable paths must never be mistaken for CLOSED; transient errors should not immediately present a blocking alert.
+- [ ] Verify that -1743 (automation permission denied) still reports promptly and that one document's failure does not stop monitoring unrelated sessions.
+
 **Do not merge/release** until all scenarios are recorded and overlapping portal requests are verified. No GitHub Actions or DMG publication at this stage.
 
 
