@@ -195,6 +195,27 @@ import Foundation
         try fm.createSymbolicLink(at: linkFile, withDestinationURL: pending)
         assert(!reloaded.recoverableDocuments().contains { $0.documentURL == linkFile })
 
+        // Recupero originale consentito solo se l'RTF e' pendente, l'UUID
+        // corrisponde e nel Portachiavi non risulta nessuna POST precedente.
+        let readyCopy = recovered.first { $0.documentURL == pending }!
+        let uncertainCopy = recovered.first { $0.documentURL == uncertain }!
+        let legacyCopy = recovered.first { $0.documentURL == legacy }!
+        let readyOperation = HalleyProtectedOperation(
+            id: readyCopy.id, host: "comunealpha.halleyas.com", recordID: "697")!
+        assert(readyCopy.allowsExplicitResume(with: readyOperation))
+        assert(!readyCopy.allowsExplicitResume(with: readyOperation.asAttempted()))
+        assert(!readyCopy.allowsExplicitResume(with: nil))
+        assert(!uncertainCopy.allowsExplicitResume(with: HalleyProtectedOperation(
+            id: uncertainCopy.id, host: "comunealpha.halleyas.com", recordID: "697")))
+        assert(!legacyCopy.allowsExplicitResume(with: HalleyProtectedOperation(
+            id: legacyCopy.id, host: "comunealpha.halleyas.com", recordID: "697")))
+        assert(!readyCopy.allowsExplicitResume(with: HalleyProtectedOperation(
+            id: UUID(), host: "comunealpha.halleyas.com", recordID: "697")))
+        assert(HalleyProtectedOperation(
+            id: readyCopy.id, host: "example.com", recordID: "697") == nil)
+        assert(HalleyProtectedOperation(
+            id: readyCopy.id, host: "comunealpha.halleyas.com", recordID: "697X") == nil)
+
         print("OK: parsing, multipart, risposta server, monitor, chiusura senza modifiche; cache e recupero post-riavvio verificati.")
     }
 }
