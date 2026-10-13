@@ -63,6 +63,16 @@ struct HalleySessionRegistry {
         return id
     }
 
+    // Prima di ogni POST e senza istruzione associata la richiesta può essere
+    // scartata senza creare un'operazione remota, liberando subito lo slot.
+    mutating func cancelUnregistered(_ id: UUID) throws {
+        guard let record = records[id] else { throw HalleySessionRegistryError.unknownSession }
+        guard record.phase == .preparing && record.instruction == nil else {
+            throw HalleySessionRegistryError.invalidTransition
+        }
+        remove(id)
+    }
+
     // Ricontrolla sempre host e identificatori anche dopo il GET .tmp.
     // Record ID e destinazione sono confrontati SOLO nello stesso tenant.
     mutating func bind(_ instruction: HalleyInstruction, to id: UUID) throws {
