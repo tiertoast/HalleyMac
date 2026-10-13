@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.0-beta] — 2026-10-13 · Build 20 · In preparation
+
+- **Three concurrent Halley documents:** independent UUID sessions, per-document menus, serialized Word monitoring and separate uploads. The fourth request is rejected.
+- **Word reliability:** bounded retries for transient AppleScript `-1700`/`-1712`; tested with rapidly saved and out-of-order closed Word files.
+- **Protected local recovery:** RTF copies remain available after a force-quit of Word or restarting HalleyMac. Uncertain uploads never retry automatically.
+- **Original-operation manual recovery:** new sessions store `host + nrec` in macOS Keychain. The “Invio manuale” action is allowed only before any document POST; the persistent `attempted` flag is set before network transmission.
+- **Notifications:** successfully recovered manual uploads use only the existing silent native confirmation; errors still show alerts.
+- **Author-tested on Apple Silicon Mac mini:** three documents, capacity, force-quit recovery, sleep/wake, app restart and manual completion of original Halley operations. Targeted network/Keychain and two-tenant stress tests remain pending.
+- **Packaging in preparation:** `0.6.0 Beta Build 20`, separate arm64 DMG with macOS 12.0 Mach-O checks; [bilingual notes](docs/RELEASE_0.6.0.md). **Not released until final installed-DMG acceptance.**
+
+
+
 ## [0.5.2-beta] — 2026-10-12 · Build 19 · [Released](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta)
 
 - **Accessibility (PR #17):** VoiceOver names and help for About/Preferences controls, explicit Tab/Shift-Tab focus order, accessible menu-bar comet status and improved contrast for selected secondary text.
