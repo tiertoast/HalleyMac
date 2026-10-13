@@ -339,7 +339,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             actions.addItem(open)
             if copy.allowsExplicitResume(with: saved),
                !recoveredUploadsInProgress.contains(copy.id) {
-                let send = NSMenuItem(title: "Dopo verifica: completa invio originale…",
+                let send = NSMenuItem(title: "Invio manuale",
                                       action: #selector(resumeRecoveredOperation(_:)), keyEquivalent: "")
                 send.target = self
                 send.representedObject = copy.id.uuidString
@@ -520,8 +520,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                             self.log("cache.state_save_failed")
                         }
                         HalleyNotificationService.shared.notifyAcknowledgedUpload()
-                        self.endRecoveredTransfer(copy.id, notice:
-                            "Il server ha risposto HTTP 200 e OK. Controlla che la scheda Halley e il documento risultino effettivamente aggiornati.")
+                        self.endRecoveredTransfer(copy.id, notice: nil)
                     } catch {
                         self.log("cache.state_save_failed")
                         self.endRecoveredTransfer(copy.id, notice:
@@ -541,7 +540,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     @objc private func showRecoveryHelp() {
         let message = NSAlert()
         message.messageText = "Recupero sicuro dopo riavvio"
-        message.informativeText = "Le copie locali sono protette e nessun file viene inviato automaticamente. Se compare «Completa invio originale», il Portachiavi conferma che non risulta alcun tentativo di POST e potrai scegliere esplicitamente l'invio dopo aver salvato e CHIUSO il file in Word e verificato la scheda Halley. Se manca il comando, la copia è precedente a questa funzione o l'invio può essere già stato tentato: non ripeterlo. In quel caso verifica l'atto in Halley e, se necessario, avvia una nuova Modifica testo e trasferisci le modifiche nella nuova sessione."
+        message.informativeText = "Le copie locali sono protette e nessun file viene inviato automaticamente. Se compare «Invio manuale», il Portachiavi conferma che non risulta alcun tentativo di POST e potrai scegliere esplicitamente l'invio dopo aver salvato e CHIUSO il file in Word e verificato la scheda Halley. Se manca il comando, la copia è precedente a questa funzione o l'invio può essere già stato tentato: non ripeterlo. In quel caso verifica l'atto in Halley e, se necessario, avvia una nuova Modifica testo e trasferisci le modifiche nella nuova sessione."
         message.alertStyle = .informational
         message.addButton(withTitle: "Ho capito")
         NSApp.activate(ignoringOtherApps: true)
