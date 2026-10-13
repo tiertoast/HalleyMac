@@ -221,6 +221,53 @@ import Foundation
         assert(HalleyProtectedOperation(
             id: readyCopy.id, host: "comunealpha.halleyas.com", recordID: "697X") == nil)
 
-        print("OK: parsing, multipart, risposta server, monitor, chiusura senza modifiche; cache e recupero post-riavvio verificati.")
+        // Un invio incerto, se esaminato dall'utente, puo' sparire dagli
+        // avvisi senza perdere la copia e SENZA diventare acknowledged.
+        let beforeReview = reloaded.statistics()
+        try reloaded.markReviewed(documentURL: uncertain)
+        assert(fm.fileExists(atPath: uncertain.path))
+        assert(!reloaded.recoverableDocuments().contains {
+            sameDocument($0.documentURL, uncertain)
+        })
+        assert(reloaded.reviewedDocuments().contains {
+            sameDocument($0.documentURL, uncertain) && $0.state == .uncertain
+        })
+        let afterRestart = HalleyDocumentStore(root: testRoot)
+        assert(afterRestart.reviewedDocuments().contains {
+            sameDocument($0.documentURL, uncertain)
+        })
+        assert(afterRestart.statistics().acknowledged == beforeReview.acknowledged)
+        assert(afterRestart.statistics().protected == beforeReview.protected)
+        assert(afterRestart.cleanup(olderThanDays: 0).removed == 0)
+        assert(fm.fileExists(atPath: uncertain.path))
+        // Ripristina l'avviso senza inviare file o cambiare il manifest.
+        try afterRestart.restoreReview(documentURL: uncertain)
+        assert(afterRestart.recoverableDocuments().contains {
+            sameDocument($0.documentURL, uncertain) && $0.state == .uncertain
+        })
+        assert(!afterRestart.reviewedDocuments().contains {
+            sameDocument($0.documentURL, uncertain)
+        })
+
+        // Anche una copia legacy, senza manifest, puo' essere archiviata.
+        try afterRestart.markReviewed(documentURL: legacy)
+        assert(afterRestart.reviewedDocuments().contains {
+            sameDocument($0.documentURL, legacy) && $0.state == .unclassified
+        })
+        // Se l'RTF viene modificato DOPO l'archiviazione, l'avviso ritorna:
+        // un marker creato per una copia vecchia non puo' nascondere la nuova.
+        try Data("{\\\\rtf1\\\\ansi COPIA RIELABORATA}".utf8).write(to: legacy)
+        assert(afterRestart.recoverableDocuments().contains {
+            sameDocument($0.documentURL, legacy)
+        })
+        assert(!afterRestart.reviewedDocuments().contains {
+            sameDocument($0.documentURL, legacy)
+        })
+        // Un RTF simbolico non si puo' archiviare per errore.
+        do {
+            try afterRestart.markReviewed(documentURL: linkFile)
+            fatalError("Archiviazione di un link simbolico accettata")
+        } catch { }
+        print("OK: parsing, multipart, risposta server, monitor, chiusura; copie protette e archivio avvisi reversibile verificati.")
     }
 }
