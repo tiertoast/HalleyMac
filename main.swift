@@ -145,6 +145,10 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     }
 
     @objc private func quitApp() {
+        if !recoveredUploadsInProgress.isEmpty {
+            alert("Un recupero sta inviando dati a Halley. Attendi l'esito prima di chiudere HalleyMac.")
+            return
+        }
         if !registry.isEmpty {
             let confirm = NSAlert()
             confirm.messageText = "È in corso un'operazione Halley"
@@ -323,9 +327,23 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             case .unclassified: status = "Stato sconosciuto"
             }
             let item = NSMenuItem(title: "Copia \(index + 1) · \(status)",
+                                  action: nil, keyEquivalent: "")
+            let actions = NSMenu(title: "Copia \(index + 1)")
+            let open = NSMenuItem(title: "Mostra copia locale",
                                   action: #selector(showRecoveredCopy(_:)), keyEquivalent: "")
-            item.target = self
-            item.representedObject = copy.id.uuidString
+            open.target = self
+            open.representedObject = copy.id.uuidString
+            actions.addItem(open)
+            let saved = try? HalleyOperationKeychain.shared.load(copy.id)
+            if copy.allowsExplicitResume(with: saved),
+               !recoveredUploadsInProgress.contains(copy.id) {
+                let send = NSMenuItem(title: "Dopo verifica: completa invio originale…",
+                                      action: #selector(resumeRecoveredOperation(_:)), keyEquivalent: "")
+                send.target = self
+                send.representedObject = copy.id.uuidString
+                actions.addItem(send)
+            }
+            item.submenu = actions
             submenu.addItem(item)
         }
         if recovered.count > 12 {
@@ -362,7 +380,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     @objc private func showRecoveryHelp() {
         let message = NSAlert()
         message.messageText = "Recupero sicuro dopo riavvio"
-        message.informativeText = "Le copie locali sono state conservate, ma non è possibile determinare in modo affidabile se Halley abbia già ricevuto un invio precedente. Nessun file sarà inviato automaticamente. Apri la copia, verifica nel portale Halley l'atto corretto e l'eventuale invio già ricevuto. Se serve recuperare modifiche non trasmesse, avvia una NUOVA «Modifica testo» per quell'atto e riporta il contenuto salvato nella nuova sessione verificandolo attentamente prima di chiuderla. Non riutilizzare una copia vecchia per un atto diverso."
+        message.informativeText = "Le copie locali sono protette e nessun file viene inviato automaticamente. Se compare «Completa invio originale», il Portachiavi conferma che non risulta alcun tentativo di POST e potrai scegliere esplicitamente l'invio dopo aver salvato e CHIUSO il file in Word e verificato la scheda Halley. Se manca il comando, la copia è precedente a questa funzione o l'invio può essere già stato tentato: non ripeterlo. In quel caso verifica l'atto in Halley e, se necessario, avvia una nuova Modifica testo e trasferisci le modifiche nella nuova sessione."
         message.alertStyle = .informational
         message.addButton(withTitle: "Ho capito")
         NSApp.activate(ignoringOtherApps: true)
