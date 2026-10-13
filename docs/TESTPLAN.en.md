@@ -1,5 +1,26 @@
 # Verification and regression checklist — HalleyMac
 
+## 0.6.0 development — Concurrent controller (macOS acceptance required)
+
+**Not released.** This experimental tranche connects independent sessions to Word and Halley, but **has not yet been built/tested on the Mac mini**. Do not overwrite the official 0.5.2 Beta installation. Use authorized dummy documents and environments only.
+
+1. Build the experimental branch with `bash ./build.sh` and run it only after quitting the official HalleyMac. Run offline checks:
+   ```bash
+   xcrun swiftc HalleyCore.swift HalleySessionRegistry.swift Tests/ConcurrentSessionTests.swift -o /tmp/halley-session-tests
+   /tmp/halley-session-tests
+   ```
+2. Single-document regression: open, edit, save and close one RTF from `halley://`; verify exactly one POST to the correct tenant and acknowledgment notification only after HTTP `200` + `OK`.
+3. Open **two separate acts in the same tenant** and close the second first; each RTF must reach its proper destination, without swaps or duplicate uploads.
+4. Open **three distinct acts**, preferably spanning two authorized tenants, and close out of order. A **fourth request** must be rejected before any opening POST.
+5. Disable automatic upload and verify per-document menu recovery. Submit a document manually only after saving and closing the corresponding Word file.
+6. Try to open the same act twice: the second invocation must be rejected without replacing the first.
+7. Simulate Word termination or denied automation: preserve local documents. Other sessions must remain unaffected and require observed OPEN -> CLOSED plus two stable reads for automatic upload.
+8. Simulate network timeout or missing acknowledgment: mark the session **uncertain**, preserve the RTF and never retry POST automatically. Check the portal before choosing the manual release action.
+9. Confirm cleanup/exit protections, notifications, and privacy-safe diagnostic logs with multiple sessions; no tenant URL, record number or act title in menu/logs. Track any portal **“HPlugin_2 not responding”** warnings separately; do not claim they are fixed by concurrency.
+
+**Do not merge/release** until all scenarios are recorded and overlapping portal requests are verified. No GitHub Actions or DMG publication at this stage.
+
+
 ## 0.6.0 development — session registry foundation QA
 
 `HalleySessionRegistry.swift` is Foundation-only and **is not yet wired into the Word/Halley editing flow**. The current 0.5.2 release remains single-document.
