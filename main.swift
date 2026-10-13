@@ -465,6 +465,14 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                     "Questa operazione non e' piu' idonea all'invio. Controlla Halley; nessuna POST e' partita.")
                 return
             }
+            for otherID in recoveredUploadsInProgress where otherID != copy.id {
+                if let other = try? HalleyOperationKeychain.shared.load(otherID),
+                   other.host == key.host, other.recordID == key.recordID {
+                    endRecoveredTransfer(copy.id, notice:
+                        "Questa stessa operazione e' gia' in fase di recupero. Nessun invio duplicato e' stato avviato.")
+                    return
+                }
+            }
             let bytes = try Data(contentsOf: latest.documentURL)
             let boundary = "HalleyMac-" + UUID().uuidString.replacingOccurrences(of: "-", with: "")
             let uploadName = String(format: "hbfA%06d.RTF", Int.random(in: 0...999_999))
@@ -1034,10 +1042,11 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                     do {
                         try HalleyDocumentStore.shared.markAcknowledged(
                             documentURL: documentURL, uploadedContents: bytes)
-                        try HalleyOperationKeychain.shared.forgetAfterAcknowledgment(id)
+                        // La ricevuta deve essere persistita prima di togliere
+                        // il record protetto che bloccava i nuovi tentativi.
+                        do { try HalleyOperationKeychain.shared.forgetAfterAcknowledgment(id) }
+                        catch { self.log("cache.state_save_failed") }
                     } catch {
-                        // Manifest non aggiornato: copia locale rimane protetta
-                        // e nessun nuovo invio viene tentato.
                         self.log("cache.state_save_failed")
                         self.alert("Il server ha confermato l'invio, ma non è stato possibile aggiornare il registro locale. La copia resta protetta.")
                     }
