@@ -202,7 +202,7 @@ final class HalleyPreferencesWindow: NSObject {
         stack.setCustomSpacing(10, after: notificationNote)
 
         let midnightReminder = NSButton(
-            checkboxWithTitle: "Avvisa alle 23:50 se ci sono documenti Word da inviare",
+            checkboxWithTitle: "Avviso alle 23:50 per documenti Word da inviare",
             target: self, action: #selector(updateMidnightReminder(_:))
         )
         midnightReminder.toolTip = "Solo con sessioni Word in modifica, non ancora inviate. Nessun invio automatico a mezzanotte."
