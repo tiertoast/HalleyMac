@@ -249,6 +249,29 @@ import Foundation
             sameDocument($0.documentURL, uncertain)
         })
 
+        // Il marker locale non cambia il Portachiavi e non toglie la
+        // possibilità di completare in futuro una copia PENDING preparata.
+        try afterRestart.markReviewed(documentURL: pending)
+        assert(afterRestart.reviewedDocuments().contains {
+            sameDocument($0.documentURL, pending)
+        })
+        try afterRestart.restoreReview(documentURL: pending)
+        let restoredPending = afterRestart.recoverableDocuments().first {
+            sameDocument($0.documentURL, pending)
+        }!
+        assert(restoredPending.allowsExplicitResume(with: readyOperation))
+
+        // Marker non valido o alterato: fallimento prudente, l'avviso ritorna.
+        let uncertainMarker = uncertain.deletingLastPathComponent()
+            .appendingPathComponent(HalleyDocumentStore.reviewedFilename)
+        try Data("marker non valido".utf8).write(to: uncertainMarker)
+        assert(afterRestart.recoverableDocuments().contains {
+            sameDocument($0.documentURL, uncertain)
+        })
+        assert(!afterRestart.reviewedDocuments().contains {
+            sameDocument($0.documentURL, uncertain)
+        })
+
         // Anche una copia legacy, senza manifest, puo' essere archiviata.
         try afterRestart.markReviewed(documentURL: legacy)
         assert(afterRestart.reviewedDocuments().contains {
