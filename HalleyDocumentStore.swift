@@ -30,6 +30,20 @@ struct HalleyCleanupResult {
     let skipped: Int
 }
 
+ // Queste informazioni sono ricostruite a ogni avvio dalle copie locali.
+ // Non contengono host, nrec o URL di Halley e non autorizzano un invio.
+enum HalleyRecoveryState {
+    case pending
+    case uncertain
+    case unclassified
+}
+
+struct HalleyRecoverableDocument {
+    let id: UUID
+    let documentURL: URL
+    let state: HalleyRecoveryState
+}
+
 final class HalleyDocumentStore {
     static let shared = HalleyDocumentStore()
     static let manifestFilename = ".halleymac-session.json"
@@ -161,6 +175,45 @@ final class HalleyDocumentStore {
         }
         return HalleyCacheStatistics(total: folders.count, acknowledged: ack,
                                      protected: folders.count - ack)
+    }
+
+    // Ricostruisce le sole copie locali non confermate dopo un riavvio.
+    // Non ricostruisce credenziali, tenant o record ID: non è mai un retry.
+    // Un file senza manifest leggibile rimane protetto e recuperabile.
+    func recoverableDocuments(excluding activeIDs: Set<UUID> = []) -> [HalleyRecoverableDocument] {
+        lock.lock()
+        defer { lock.unlock() }
+
+        var recovered: [HalleyRecoverableDocument] = []
+        for folder in sessionFolders() {
+            guard let identifier = sessionID(for: folder),
+                  let id = UUID(uuidString: identifier),
+                  !activeIDs.contains(id) else { continue }
+
+            let file = folder.appendingPathComponent(Self.documentFilename)
+            guard let values = try? file.resourceValues(forKeys: [
+                .isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey
+            ]),
+                  values.isRegularFile == true, values.isSymbolicLink != true,
+                  let size = values.fileSize, size > 0,
+                  size <= HalleyUploadMessage.maximumDocumentSize else { continue }
+
+            let state: HalleyRecoveryState
+            if let manifest = try? load(from: folder) {
+                switch manifest.state {
+                case .acknowledged: continue
+                case .pending: state = .pending
+                case .uncertain: state = .uncertain
+                }
+            } else {
+                // Manifest mancante o non valido: mai trattarlo come ricevuto.
+                state = .unclassified
+            }
+            recovered.append(HalleyRecoverableDocument(
+                id: id, documentURL: file, state: state))
+        }
+        // Ordinamento deterministico per la navigazione, non per data/file privato.
+        return recovered.sorted { $0.id.uuidString < $1.id.uuidString }
     }
 
     // ageDays=0 è consentito SOLO a seguito della conferma manuale dell'utente.

@@ -1,5 +1,20 @@
 # Verification and regression checklist — HalleyMac
 
+## 0.6.0 — Safe post-restart local-copy recovery (experimental PR)
+
+**Scope:** expose protected RTF copies again, **not** resume interrupted uploads automatically. The on-disk manifest deliberately contains no tenant host, `nrec` or upload instructions, so a safe repeat POST cannot be reconstructed after a restart. Use authorized dummy acts only.
+
+1. Run the complete offline tests; the new `Tests/CoreTests.swift` assertions cover **pending, uncertain, missing manifests, active-session exclusions and symbolic files**.
+2. Build and install `feature/0.6.0-restart-recovery`, quitting any other HalleyMac instance first.
+3. Open **two dummy acts** in Word, save changes but **do not close** the Word documents. Quit HalleyMac from its menu and confirm the pending-session warning, then relaunch it.
+4. The menu should show **“Copie da verificare dopo riavvio”** for the two new copies (older protected items may also be present). Each entry must open a folder with `DocumentoHalley.RTF`; review edits in Word. **No automatic upload** may occur when HalleyMac launches.
+5. Open **“Come recuperare senza invii duplicati…”**: it must explain how to check the right act in the Halley portal first, start a fresh edit request and carefully transfer retained changes into the **new** session if necessary.
+6. Currently active sessions must be excluded from recovered copies; acknowledged documents must not show. Uncertain or missing-manifest copies remain locally recoverable (offline tests avoid real network failures).
+7. Restart repeatedly: the menu must not delete or alter files or send HTTP requests. Confirm access via the general temporary-documents folder.
+
+**Intentional limitation:** session-specific network instructions are not persisted, so automatic POST resumption cannot be performed safely. Always verify the target act on the portal before making another edit request.
+
+
 ## 0.6.0 development — Concurrent controller (macOS acceptance required)
 
 **Not released.** The author has built, installed and tested three concurrent Word/Halley documents on the Mac mini, and passed the force-quit Word scenario with two documents recovered and manually uploaded. Network/uncertain POST, HalleyMac restart and denied Automation permissions remain to be tested. Use authorized dummy documents and environments only.

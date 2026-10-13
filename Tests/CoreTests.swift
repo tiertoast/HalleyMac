@@ -165,6 +165,36 @@ import Foundation
         assert(fm.fileExists(atPath: withChangedContent.path))
         assert(fm.fileExists(atPath: withExtraFile.path))
         assert(reloaded.statistics().total == 6)
-        print("OK: parsing, multipart, risposta server, monitor, chiusura senza modifiche; test offline e protezione cache superati.")
+
+        // Dopo riavvio la cache recupera i soli documenti senza ricevuta.
+        // Nessuna informazione sul tenant/nrec viene ricostruita o inviata.
+        let recovered = reloaded.recoverableDocuments()
+        let expected = Set([pending, uncertain, legacy].map { $0.standardizedFileURL })
+        assert(Set(recovered.map { $0.documentURL.standardizedFileURL }) == expected)
+        assert(recovered.count == 3)
+        assert(recovered.contains {
+            $0.documentURL == pending && $0.state == .pending
+        })
+        assert(recovered.contains {
+            $0.documentURL == uncertain && $0.state == .uncertain
+        })
+        assert(recovered.contains {
+            $0.documentURL == legacy && $0.state == .unclassified
+        })
+        let excludedID = UUID(uuidString: String(
+            pending.deletingLastPathComponent().lastPathComponent.dropFirst("Sessione-".count)))!
+        assert(!reloaded.recoverableDocuments(excluding: [excludedID]).contains {
+            $0.documentURL == pending
+        })
+        // Un file RTF simbolico non deve essere proposto come copia recuperabile.
+        let linkFolder = testRoot.appendingPathComponent("Sessione-\(UUID().uuidString)",
+                                                         isDirectory: true)
+        try fm.createDirectory(at: linkFolder, withIntermediateDirectories: true)
+        try reloaded.registerSession(folder: linkFolder)
+        let linkFile = linkFolder.appendingPathComponent(HalleyDocumentStore.documentFilename)
+        try fm.createSymbolicLink(at: linkFile, withDestinationURL: pending)
+        assert(!reloaded.recoverableDocuments().contains { $0.documentURL == linkFile })
+
+        print("OK: parsing, multipart, risposta server, monitor, chiusura senza modifiche; cache e recupero post-riavvio verificati.")
     }
 }

@@ -60,7 +60,9 @@
 - [x] Fourth request rejected, and manual recovery succeeded during the initial -1700 incident. Halley web itself blocked duplicate edits of the same act; app-level duplicate rejection remains covered by offline tests only.
 - [x] Force-quit Word with two active Halley documents: two independent alerts, local copies preserved and manual recovery uploads succeeded for both acts (author-tested 2026-10-13).
 - [ ] Remaining failure-mode QA: network/uncertain POST, denied automation permissions, two distinct tenants, HalleyMac restart during editing and portal timeouts.
-- [ ] Post-restart recovery and persistent-session presentation; validate overlapping Halley portal requests separately.
+- [x] Initial restart recovery on a dedicated branch: safely list pending/uncertain/unclassified local copies and expose their folders in a menu, without posting or reconstructing tenant/record/credential data. Active session copies are excluded.
+- [ ] On-device restart QA with two pending sessions: confirm the menu, local files and no automatic uploads. Full network-session resumption is **not supported** and must not be inferred from a preserved RTF.
+- [ ] Validate overlapping portal requests separately; any future secure network-session restoration must preserve privacy and prevent duplicate posts.
 
 **Published release unchanged:** 0.5.2 Beta Build 19. Core concurrent editing passed on-device QA, while resilience and recovery acceptance remains outstanding.
 
