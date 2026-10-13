@@ -10,13 +10,15 @@ The upload-attempt marker is persisted BEFORE sending. Network timeouts, crashes
 
 1. Compile the new branch and run the offline CoreTests, ConcurrentSessionTests and ProtectedOperationTests. Then run the normal macOS build.
 2. Create TWO fresh test documents from two waiting Halley browser tabs; save them in Word but leave Word open.
-3. Quit and relaunch HalleyMac. Confirm both new local copies and the explicit original-operation action appear.
+3. Quit and relaunch HalleyMac. Confirm both new local copies and the manual upload action appear.
 4. Try the action while Word still has the file open; it must refuse to upload. Save and close both documents.
 5. Explicitly complete the first original operation and verify both HTTP confirmation and the ORIGINAL web tab's state and content.
 6. Repeat for the second document. Confirm there is no file swap, duplicate POST or second recovery action after acknowledgment.
 7. Confirm that older, uncertain and missing-Keychain copies do not expose the upload action.
 
-### Further tests before merge
+**Author-reported result (2026-10-13):** successful on-device recovery of the original Halley operation following restart. UX refinement: the recovered-copy menu action is now «Invio manuale» (Manual upload); a confirmed HTTP 200 + OK upload uses the same **silent native notification** as normal uploads, with no debug success alert. Errors and uncertain responses still show alerts. Verify this UI change after rebuilding.
+
+### Acceptance results and further tests before merge
 
 - Denied Keychain access: fail safely, retain files and never POST.
 - Interrupted POST: preserve uncertain state; never offer another attempt after restart.
