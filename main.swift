@@ -3,15 +3,17 @@ import Carbon
 import Foundation
 
 // Client menu-bar: coordina protocollo Halley, Word e interfaccia macOS.
-final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDelegate {
+final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem?
-    private var statusMenuItem: NSMenuItem?
+    private var statusMenuItems: [NSMenuItem] = []
     private var sessionMenuItem: NSMenuItem?
     private var recoveredMenuItem: NSMenuItem?
+    private var archivedMenuItem: NSMenuItem?
     private var recoveredUploadsInProgress: Set<UUID> = []
     private var autoUploadMenuItem: NSMenuItem?
     private var autoUploadEnabled = true
     private var cleanupTimer: Timer?
+    private var midnightReminderTimer: Timer?
     private var monitorTimer: Timer?
     private var monitorInFlight: UUID?
     private var monitorGeneration = UUID()
@@ -72,6 +74,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             item.button?.setAccessibilityHelp("Apri il menu di HalleyMac per conoscere lo stato delle operazioni")
         }
         let menu = NSMenu()
+        menu.delegate = self
         menu.appearance = HalleySettings.appearanceMode.nativeAppearance
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
         let heading = NSMenuItem(title: "HalleyMac \(version) Beta", action: nil, keyEquivalent: "")
@@ -82,15 +85,15 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         )
         heading.isEnabled = false
         menu.addItem(heading)
-        let state = NSMenuItem(title: "Stato: Pronto", action: nil, keyEquivalent: "")
-        state.attributedTitle = NSAttributedString(
-            string: "Stato: Pronto",
-            attributes: [.font: NSFont.systemFont(ofSize: 12),
-                         .foregroundColor: NSColor.secondaryLabelColor]
-        )
-        state.isEnabled = false
-        menu.addItem(state)
-        statusMenuItem = state
+        // Una riga grigia per ciascuna fase reale: modifica, verifica,
+        // invio e preparazione non vengono sommate in un generico errore.
+        for index in 0..<5 {
+            let row = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+            row.isEnabled = false
+            row.isHidden = index != 0
+            menu.addItem(row)
+            statusMenuItems.append(row)
+        }
         menu.addItem(NSMenuItem.separator())
         let autoItem = NSMenuItem(title: "Invio automatico alla chiusura di Word", action: #selector(toggleAutoUpload), keyEquivalent: "")
         autoItem.target = self
@@ -101,11 +104,16 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         active.submenu = NSMenu(title: "Documenti in lavorazione")
         sessionMenuItem = active
         menu.addItem(active)
-        let recovered = NSMenuItem(title: "Copie da verificare dopo riavvio", action: nil, keyEquivalent: "")
-        recovered.submenu = NSMenu(title: "Copie da verificare dopo riavvio")
+        let recovered = NSMenuItem(title: "Copie locali da verificare", action: nil, keyEquivalent: "")
+        recovered.submenu = NSMenu(title: "Copie locali da verificare")
         recovered.isHidden = true
         recoveredMenuItem = recovered
         menu.addItem(recovered)
+        let archived = NSMenuItem(title: "Copie archiviate", action: nil, keyEquivalent: "")
+        archived.submenu = NSMenu(title: "Copie archiviate")
+        archived.isHidden = true
+        archivedMenuItem = archived
+        menu.addItem(archived)
         let documents = NSMenuItem(title: "Apri cartella documenti temporanei", action: #selector(showAllDocuments), keyEquivalent: "")
         documents.target = self
         menu.addItem(documents)
@@ -130,6 +138,58 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         runDocumentMaintenance()
         cleanupTimer = Timer.scheduledTimer(withTimeInterval: 12 * 60 * 60, repeats: true) {
             [weak self] _ in self?.runDocumentMaintenance()
+        }
+        // Un controllo leggero ogni 30 secondi: così vengono coperte anche
+        // sessioni Word iniziate dopo le 23:50 e il ritorno dallo standby.
+        midnightReminderTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) {
+            [weak self] _ in self?.checkMidnightReminder()
+        }
+        midnightReminderTimer?.tolerance = 5
+        checkMidnightReminder()
+    }
+
+    private func hasWordSessionAwaitingUpload() -> Bool {
+        // Non includere semplici copie recuperabili, fasi di preparazione,
+        // upload in corso, ACK incerti o Word non ancora aperto.
+        guard HalleyMidnightReminderPolicy.hasWordDocumentAwaitingUpload(
+            registry, wordMonitorIDs: Set(wordMonitors.keys)) else { return false }
+
+        // In caso di un tentativo di POST gia' persistito nel Portachiavi,
+        // il documento NON e' piu' in attesa di essere inviato per la prima volta.
+        return registry.sessionsInAdmissionOrder.contains { item in
+            guard item.phase == .editing,
+                  item.localDocumentURL != nil,
+                  wordMonitors[item.id] != nil,
+                  let instruction = item.instruction,
+                  let protected = try? HalleyOperationKeychain.shared.load(item.id) else {
+                return false
+            }
+            return protected.authorizesUpload(toHost: instruction.host,
+                                             recordID: instruction.recordID)
+        }
+    }
+
+    private func checkMidnightReminder() {
+        let now = Date()
+        guard HalleySettings.midnightReminderEnabled,
+              HalleyMidnightReminderPolicy.isReminderWindow(now) else { return }
+
+        let day = HalleyMidnightReminderPolicy.dayIdentifier(for: now)
+        guard HalleySettings.lastMidnightReminderDay != day,
+              hasWordSessionAwaitingUpload(),
+              HalleyMidnightReminderPolicy.shouldNotify(
+                  at: now, enabled: HalleySettings.midnightReminderEnabled,
+                  hasWordDocumentAwaitingUpload: true,
+                  lastNotificationDay: HalleySettings.lastMidnightReminderDay) else { return }
+
+        // Memorizzato prima della richiesta asincrona al centro notifiche.
+        // Se macOS nega il permesso non verranno prodotti popup o ripetizioni.
+        HalleySettings.lastMidnightReminderDay = day
+        HalleyNotificationService.shared.notifyPendingWordAtMidnight {
+            [weak self] in
+            guard let self = self, HalleySettings.midnightReminderEnabled,
+                  HalleyMidnightReminderPolicy.isReminderWindow(Date()) else { return false }
+            return self.hasWordSessionAwaitingUpload()
         }
     }
 
@@ -167,24 +227,42 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         }
         stopWordMonitor()
         cleanupTimer?.invalidate()
+        midnightReminderTimer?.invalidate()
         NSApp.terminate(nil)
     }
-    private func updateStatus(_ label: String) {
-        let title = "Stato: \(label)"
-        statusMenuItem?.title = title
-        // L’elemento della barra dei menu espone lo stato anche a VoiceOver.
+    private func updateStatus(_ lines: [String]) {
+        for (index, item) in statusMenuItems.enumerated() {
+            guard index < lines.count else {
+                item.isHidden = true
+                continue
+            }
+            let title = lines[index]
+            item.isHidden = false
+            item.title = title
+            item.attributedTitle = NSAttributedString(
+                string: title,
+                attributes: [.font: NSFont.systemFont(ofSize: 12),
+                             .foregroundColor: NSColor.secondaryLabelColor]
+            )
+        }
+        // Sintesi delle diverse fasi anche in VoiceOver.
         if let button = statusItem?.button {
-            button.setAccessibilityLabel("HalleyMac, stato: \(label)")
+            button.setAccessibilityLabel("HalleyMac, " + lines.joined(separator: ". "))
             NSAccessibility.post(element: button, notification: .valueChanged)
         }
-        statusMenuItem?.attributedTitle = NSAttributedString(
-            string: title,
-            attributes: [.font: NSFont.systemFont(ofSize: 12),
-                         .foregroundColor: NSColor.secondaryLabelColor]
-        )
+    }
+
+    // Ricostruisce le voci a ogni apertura del menu: copre anche
+    // cancellazioni effettuate nel Finder quando l'app era già avviata.
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        guard menu === statusItem?.menu else { return }
+        refreshSessionMenu()
     }
 
     @objc private func showPreferencesWindow() {
+        HalleyPreferencesWindow.shared.onDocumentMenuChanged = { [weak self] in
+            self?.refreshSessionMenu()
+        }
         HalleyPreferencesWindow.shared.onAppearanceChanged = { [weak self] in
             guard let self = self else { return }
             self.statusItem?.menu?.appearance = HalleySettings.appearanceMode.nativeAppearance
@@ -240,26 +318,40 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
               let record = registry.session(id: id),
               record.phase == .needsAttention || record.phase == .uncertain else { return }
         let warning = NSAlert()
-        warning.messageText = "Liberare questa sessione?"
-        warning.informativeText = "Controlla prima il risultato sul portale Halley. L'operazione NON invia alcun documento. La copia locale viene conservata per il recupero. Un invio precedente potrebbe essere già stato ricevuto dal server."
-        warning.alertStyle = .warning
-        warning.addButton(withTitle: "Ho verificato: libera sessione")
+        warning.messageText = "Rimuovere l'avviso?"
+        warning.informativeText = """
+            Questa segnalazione riguarda HalleyMac, non la scheda Halley nel browser.
+
+            Rimuoverla non invia o elimina documenti: la copia RTF viene conservata tra le «Copie archiviate». L'invio NON viene considerato confermato.
+
+            Potrai riaprire la copia o ripristinare l'avviso in qualsiasi momento. Prima di una nuova modifica, controlla l'esito su Halley per evitare duplicati.
+            """
+        warning.alertStyle = .informational
+        warning.addButton(withTitle: "Ho capito, rimuovi avviso")
         warning.addButton(withTitle: "Annulla")
         NSApp.activate(ignoringOtherApps: true)
         guard warning.runModal() == .alertFirstButtonReturn else { return }
         do {
+            // Archiviare PRIMA di liberare lo slot: dopo un riavvio l'avviso
+            // non deve ricomparire. Se la scrittura locale fallisce, lo slot
+            // resta protetto e nessun esito HTTP viene falsificato.
+            if let localCopy = record.localDocumentURL {
+                try HalleyDocumentStore.shared.markReviewed(documentURL: localCopy)
+            }
             try registry.releaseAfterManualReview(id)
             sessionNumbers.removeValue(forKey: id)
             wordMonitors.removeValue(forKey: id)
-            log("operation.reviewed")
+            log("operation.notice_dismissed")
             refreshSessionMenu()
-        } catch { alert("Non è stato possibile liberare la sessione.") }
+        } catch { alert("Non è stato possibile rimuovere l'avviso. La copia locale resta protetta.") }
     }
 
     private func refreshSessionMenu() {
         let list = registry.sessionsInAdmissionOrder
-        sessionMenuItem?.title = "Documenti in lavorazione (\(list.count)/3)"
-        let submenu = NSMenu(title: "Documenti in lavorazione")
+        // Anche le sessioni da verificare occupano uno dei 3 slot finché
+        // l'utente non le rimuove esplicitamente.
+        sessionMenuItem?.title = "Sessioni Halley (\(list.count)/3)"
+        let submenu = NSMenu(title: "Sessioni Halley")
         if list.isEmpty {
             let empty = NSMenuItem(title: "Nessun documento", action: nil, keyEquivalent: "")
             empty.isEnabled = false
@@ -286,12 +378,19 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             }
             if record.localDocumentURL != nil {
                 action("Mostra copia locale", #selector(showDocumentFolder(_:)))
-                if record.phase == .editing || record.phase == .needsAttention {
+                // Il menu non propone un secondo invio se nel Portachiavi
+                // risulta gia' salvato attempted, anche quando il registro
+                // runtime e' rimasto in needsAttention dopo un errore locale.
+                let protected = try? HalleyOperationKeychain.shared.load(record.id)
+                if (record.phase == .editing || record.phase == .needsAttention),
+                   let instruction = record.instruction,
+                   protected?.authorizesUpload(toHost: instruction.host,
+                                                recordID: instruction.recordID) == true {
                     action("Invia documento salvato a Halley…", #selector(sendSavedDocument(_:)))
                 }
             }
             if record.phase == .needsAttention || record.phase == .uncertain {
-                action("Dopo verifica in Halley: libera sessione…", #selector(releaseReviewedSession(_:)))
+                action("Rimuovi avviso…", #selector(releaseReviewedSession(_:)))
             }
             if actions.items.isEmpty {
                 let waiting = NSMenuItem(title: "Operazione in corso", action: nil, keyEquivalent: "")
@@ -303,86 +402,169 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         }
         sessionMenuItem?.submenu = submenu
 
-        let state: String
-        if !recoveredUploadsInProgress.isEmpty { state = "Verifica o invio recuperato in corso" }
-        else if list.isEmpty { state = "Pronto" }
-        else if list.contains(where: { $0.phase == .uncertain || $0.phase == .needsAttention }) {
-            state = "Intervento necessario · \(list.count) documenti"
-        } else if list.contains(where: { $0.phase == .uploading }) {
-            state = "Invio in corso · \(list.count) documenti"
-        } else if list.contains(where: { $0.phase == .preparing }) {
-            state = "Apertura documento · \(list.count)/3"
-        } else { state = "Documento in modifica · \(list.count)/3" }
-        updateStatus(state)
+        let summary = HalleySessionStatusSummary(
+            sessions: list, recoveredUploads: recoveredUploadsInProgress.count)
+        updateStatus(summary.lines)
         refreshRecoveryMenu()
     }
 
     // Le copie protette hanno metadati minimi e sopravvivono all'uscita
     // imprevista dell'app. Non ripristiniamo automaticamente l'upload:
     // host, nrec e stato di ricezione del server non sono ricostruibili.
+    // Queste copie non sono necessariamente dovute a un crash: comprendono
+    // anche sessioni con esito incerto chiuse o rimosse dal registro attivo.
+    // Archiviazione ≠ ricevuta server; gli RTF restano recuperabili.
     private func refreshRecoveryMenu() {
         let active = Set(registry.sessionsInAdmissionOrder.map(\.id))
-        let recovered = HalleyDocumentStore.shared.recoverableDocuments(excluding: active)
-        recoveredMenuItem?.isHidden = recovered.isEmpty
-        recoveredMenuItem?.title = "Copie da verificare dopo riavvio (\(recovered.count))"
-        let submenu = NSMenu(title: "Copie da verificare dopo riavvio")
-        for (index, copy) in recovered.prefix(12).enumerated() {
-            let saved = try? HalleyOperationKeychain.shared.load(copy.id)
+        let store = HalleyDocumentStore.shared
+        let recovered = store.recoverableDocuments(excluding: active)
+        // Nascondere il sottomenu e' una scelta grafica: il marker locale
+        // e le copie RTF archiviate NON vengono modificati.
+        let archived = HalleySettings.showArchivedCopiesInMenu
+            ? store.reviewedDocuments(excluding: active) : []
+
+        let formatter = DateFormatter()
+        formatter.dateStyle = .short
+        formatter.timeStyle = .short
+        func copyLabel(_ copy: HalleyRecoverableDocument, index: Int) -> String {
             let status: String
+            let saved = try? HalleyOperationKeychain.shared.load(copy.id)
             switch copy.state {
             case .pending:
                 status = saved?.stage == .attempted ? "Invio da verificare" : "Invio non confermato"
             case .uncertain: status = "Esito incerto"
             case .unclassified: status = "Stato sconosciuto"
             }
-            let item = NSMenuItem(title: "Copia \(index + 1) · \(status)",
+            let when = copy.createdAt == .distantPast ? "" :
+                " · " + formatter.string(from: copy.createdAt)
+            return "Copia \(index + 1) · \(status)\(when)"
+        }
+        func makeAction(_ title: String, selector: Selector, id: UUID) -> NSMenuItem {
+            let item = NSMenuItem(title: title, action: selector, keyEquivalent: "")
+            item.target = self
+            item.representedObject = id.uuidString
+            return item
+        }
+
+        recoveredMenuItem?.isHidden = recovered.isEmpty
+        recoveredMenuItem?.title = "Copie locali da verificare (\(recovered.count))"
+        let pendingMenu = NSMenu(title: "Copie locali da verificare")
+        for (index, copy) in recovered.prefix(12).enumerated() {
+            let item = NSMenuItem(title: copyLabel(copy, index: index),
                                   action: nil, keyEquivalent: "")
             let actions = NSMenu(title: "Copia \(index + 1)")
-            let open = NSMenuItem(title: "Mostra copia locale",
-                                  action: #selector(showRecoveredCopy(_:)), keyEquivalent: "")
-            open.target = self
-            open.representedObject = copy.id.uuidString
-            actions.addItem(open)
+            actions.addItem(makeAction("Mostra copia locale",
+                                       selector: #selector(showRecoveredCopy(_:)), id: copy.id))
+            let saved = try? HalleyOperationKeychain.shared.load(copy.id)
             if copy.allowsExplicitResume(with: saved),
                !recoveredUploadsInProgress.contains(copy.id) {
-                let send = NSMenuItem(title: "Invio manuale",
-                                      action: #selector(resumeRecoveredOperation(_:)), keyEquivalent: "")
-                send.target = self
-                send.representedObject = copy.id.uuidString
-                actions.addItem(send)
+                actions.addItem(makeAction("Invio manuale",
+                                           selector: #selector(resumeRecoveredOperation(_:)),
+                                           id: copy.id))
+            }
+            if !recoveredUploadsInProgress.contains(copy.id) {
+                actions.addItem(makeAction("Archivia avviso…",
+                                           selector: #selector(archiveRecoveredCopy(_:)),
+                                           id: copy.id))
             }
             item.submenu = actions
-            submenu.addItem(item)
+            pendingMenu.addItem(item)
         }
         if recovered.count > 12 {
-            let remaining = NSMenuItem(title: "Altre \(recovered.count - 12) copie nella cartella…",
-                                       action: #selector(showAllDocuments), keyEquivalent: "")
-            remaining.target = self
-            submenu.addItem(remaining)
+            pendingMenu.addItem(makeAction(
+                "Altre \(recovered.count - 12) copie nella cartella…",
+                selector: #selector(showAllDocuments), id: UUID()))
         }
         if !recovered.isEmpty {
-            submenu.addItem(NSMenuItem.separator())
-            let help = NSMenuItem(title: "Come recuperare senza invii duplicati…",
-                                  action: #selector(showRecoveryHelp), keyEquivalent: "")
-            help.target = self
-            submenu.addItem(help)
+            pendingMenu.addItem(NSMenuItem.separator())
+            pendingMenu.addItem(makeAction("Perché queste copie sono qui?…",
+                                           selector: #selector(showRecoveryHelp), id: UUID()))
         }
-        recoveredMenuItem?.submenu = submenu
+        recoveredMenuItem?.submenu = pendingMenu
+
+        archivedMenuItem?.isHidden = archived.isEmpty
+        archivedMenuItem?.title = "Copie archiviate (\(archived.count))"
+        let archiveMenu = NSMenu(title: "Copie archiviate")
+        for (index, copy) in archived.prefix(12).enumerated() {
+            let item = NSMenuItem(title: copyLabel(copy, index: index),
+                                  action: nil, keyEquivalent: "")
+            let actions = NSMenu(title: "Copia archiviata \(index + 1)")
+            actions.addItem(makeAction("Mostra copia locale",
+                                       selector: #selector(showRecoveredCopy(_:)), id: copy.id))
+            actions.addItem(makeAction("Ripristina avviso",
+                                       selector: #selector(restoreArchivedCopy(_:)), id: copy.id))
+            item.submenu = actions
+            archiveMenu.addItem(item)
+        }
+        if archived.count > 12 {
+            archiveMenu.addItem(makeAction(
+                "Altre \(archived.count - 12) copie nella cartella…",
+                selector: #selector(showAllDocuments), id: UUID()))
+        }
+        archivedMenuItem?.submenu = archiveMenu
     }
 
     @objc private func showRecoveredCopy(_ sender: NSMenuItem) {
         guard let raw = sender.representedObject as? String,
               let id = UUID(uuidString: raw) else { return }
-        // Rileggere dallo store: il file potrebbe essere stato spostato o cancellato.
         let active = Set(registry.sessionsInAdmissionOrder.map(\.id))
-        guard let copy = HalleyDocumentStore.shared
-            .recoverableDocuments(excluding: active)
-            .first(where: { $0.id == id }) else {
+        let store = HalleyDocumentStore.shared
+        let copy = (store.recoverableDocuments(excluding: active) +
+                    store.reviewedDocuments(excluding: active)).first { $0.id == id }
+        guard let file = copy?.documentURL else {
             refreshRecoveryMenu()
             alert("Questa copia locale non è più disponibile.")
             return
         }
-        NSWorkspace.shared.open(copy.documentURL.deletingLastPathComponent())
+        NSWorkspace.shared.open(file.deletingLastPathComponent())
+    }
+
+    @objc private func archiveRecoveredCopy(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String,
+              let id = UUID(uuidString: raw),
+              !recoveredUploadsInProgress.contains(id),
+              registry.session(id: id) == nil else { return }
+        let store = HalleyDocumentStore.shared
+        guard let copy = store.recoverableDocuments().first(where: { $0.id == id }) else {
+            refreshRecoveryMenu()
+            return
+        }
+        let confirm = NSAlert()
+        confirm.messageText = "Archiviare l'avviso di questa copia?"
+        confirm.informativeText = """
+            Questo documento non risulta confermato da Halley.
+
+            Archiviando l'avviso, la copia RTF resta protetta nella cartella locale e sarà accessibile da «Copie archiviate». Potrai ripristinare l'avviso quando vuoi.
+
+            Nessun documento viene inviato o cancellato.
+            """
+        confirm.alertStyle = .informational
+        confirm.addButton(withTitle: "Archivia avviso")
+        confirm.addButton(withTitle: "Annulla")
+        NSApp.activate(ignoringOtherApps: true)
+        guard confirm.runModal() == .alertFirstButtonReturn else { return }
+        do {
+            try store.markReviewed(documentURL: copy.documentURL)
+            log("operation.notice_dismissed")
+            refreshRecoveryMenu()
+        } catch {
+            alert("Impossibile archiviare l'avviso. La copia locale resta protetta.")
+        }
+    }
+
+    @objc private func restoreArchivedCopy(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String,
+              let id = UUID(uuidString: raw),
+              !recoveredUploadsInProgress.contains(id),
+              registry.session(id: id) == nil,
+              let copy = HalleyDocumentStore.shared.reviewedDocuments()
+                  .first(where: { $0.id == id }) else { return }
+        do {
+            try HalleyDocumentStore.shared.restoreReview(documentURL: copy.documentURL)
+            refreshRecoveryMenu()
+        } catch {
+            alert("Impossibile ripristinare l'avviso. La copia locale resta protetta.")
+        }
     }
 
     private func endRecoveredTransfer(_ id: UUID, notice: String?) {
@@ -508,16 +690,15 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                 DispatchQueue.main.async {
                     guard let self = self,
                           self.recoveredUploadsInProgress.contains(copy.id) else { return }
-                    guard error == nil,
-                          let http = response as? HTTPURLResponse,
-                          http.url?.scheme == "https", http.url?.host == key.host,
-                          http.url?.path == HalleyStartMessage.endpointPath,
-                          http.statusCode == 200,
-                          let data = data, data.count <= 1024,
-                          HalleyStartMessage.acknowledges(data) else {
+                    let outcome = HalleyUploadOutcomePolicy.evaluate(
+                        response: response as? HTTPURLResponse, data: data,
+                        error: error, expectedHost: key.host,
+                        expectedPath: HalleyStartMessage.endpointPath)
+                    if case .uncertain(let reason) = outcome {
+                        self.log(reason.rawValue)
                         self.log("upload.uncertain")
                         self.endRecoveredTransfer(copy.id, notice:
-                            "L'invio dell'operazione originale NON e' confermato. La copia rimane protetta; non ritentare senza verifica in Halley.")
+                            "L'invio originale NON è confermato. \(reason.message)\n\nLa copia locale è protetta. Verifica Halley prima di qualsiasi nuova modifica.")
                         return
                     }
                     self.log("upload.ok")
@@ -549,8 +730,16 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
 
     @objc private func showRecoveryHelp() {
         let message = NSAlert()
-        message.messageText = "Recupero sicuro dopo riavvio"
-        message.informativeText = "Le copie locali sono protette e nessun file viene inviato automaticamente. Se compare «Invio manuale», il Portachiavi conferma che non risulta alcun tentativo di POST e potrai scegliere esplicitamente l'invio dopo aver salvato e CHIUSO il file in Word e verificato la scheda Halley. Se manca il comando, la copia è precedente a questa funzione o l'invio può essere già stato tentato: non ripeterlo. In quel caso verifica l'atto in Halley e, se necessario, avvia una nuova Modifica testo e trasferisci le modifiche nella nuova sessione."
+        message.messageText = "Perché ci sono copie da verificare?"
+        message.informativeText = """
+            HalleyMac conserva l'RTF quando non può confermare che sia stato ricevuto. Può essere una copia di un test precedente, un invio interrotto, una sessione rimossa dall'elenco o un documento rimasto aperto dopo la chiusura dell'app.
+
+            La data nel menu indica quando è stata creata la copia locale. Non significa che il documento sia stato riaperto o inviato di nuovo.
+
+            «Mostra copia locale» permette di recuperare il file. Dopo aver controllato il portale, «Archivia avviso» toglie la segnalazione, senza cancellare l'RTF né registrare una ricevuta. Puoi sempre ripristinarla da «Copie archiviate».
+
+            «Invio manuale» compare soltanto quando il Portachiavi indica che nessuna POST è stata tentata. In caso di esito incerto non ripetere l'invio.
+            """
         message.alertStyle = .informational
         message.addButton(withTitle: "Ho capito")
         NSApp.activate(ignoringOtherApps: true)
@@ -1022,6 +1211,14 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
 
             // Scrittura persistente PRIMA della POST: dopo un crash non
             // consentire alcun secondo tentativo automatico o manuale.
+            // Fail-closed prima di qualunque segnale di invio. Un UUID con
+            // Portachiavi mancante, corrotto o gia' attempted NON puo' essere
+            // riutilizzato per una seconda POST (anche su un tenant diverso).
+            guard let protected = try HalleyOperationKeychain.shared.load(id),
+                  protected.authorizesUpload(toHost: pending.host,
+                                              recordID: pending.recordID) else {
+                throw localError("La sessione protetta non autorizza un nuovo invio. Verifica prima il portale Halley.")
+            }
             try HalleyOperationKeychain.shared.markAttempted(id)
             try HalleyDocumentStore.shared.markUncertain(documentURL: documentURL)
             if automatic { try registry.beginUpload(id) }
@@ -1034,17 +1231,13 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             session.dataTask(with: request) { [weak self] data, response, error in
                 DispatchQueue.main.async {
                     guard let self = self, self.registry.session(id: id)?.phase == .uploading else { return }
-                    if let error = error {
-                        self.uploadFailed(sessionID: id, details: "Errore di rete: \(error.localizedDescription)")
-                        return
-                    }
-                    guard let http = response as? HTTPURLResponse,
-                          http.url?.scheme == "https", http.url?.host == pending.host,
-                          http.url?.path == HalleyStartMessage.endpointPath,
-                          http.statusCode == 200,
-                          let data = data, data.count <= 1024,
-                          HalleyStartMessage.acknowledges(data) else {
-                        self.uploadFailed(sessionID: id, details: "Il server non ha confermato con HTTP 200 e OK.")
+                    let outcome = HalleyUploadOutcomePolicy.evaluate(
+                        response: response as? HTTPURLResponse, data: data,
+                        error: error, expectedHost: pending.host,
+                        expectedPath: HalleyStartMessage.endpointPath)
+                    if case .uncertain(let reason) = outcome {
+                        self.log(reason.rawValue)
+                        self.uploadFailed(sessionID: id, details: reason.message)
                         return
                     }
                     self.log("upload.ok")
@@ -1090,7 +1283,27 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         try? registry.markUncertain(id)
         log("upload.uncertain")
         refreshSessionMenu()
-        alert("L'invio di un documento NON è confermato. \(details) La copia locale è protetta. Non ripetere la richiesta senza prima controllare il gestionale.")
+        let localCopy = record.localDocumentURL
+        DispatchQueue.main.async {
+            let warning = NSAlert()
+            warning.messageText = "Invio non confermato"
+            warning.informativeText = """
+                HalleyMac non ha ricevuto una conferma dell'invio.
+
+                Motivo: \(details)
+
+                La copia locale è protetta. Controlla l'esito nel portale Halley prima di iniziare una nuova modifica.
+                """
+            warning.alertStyle = .warning
+            warning.addButton(withTitle: "Ho capito")
+            if localCopy != nil {
+                warning.addButton(withTitle: "Mostra copia locale")
+            }
+            NSApp.activate(ignoringOtherApps: true)
+            if warning.runModal() == .alertSecondButtonReturn, let localCopy = localCopy {
+                NSWorkspace.shared.open(localCopy.deletingLastPathComponent())
+            }
+        }
     }
 
     private func localError(_ message: String) -> NSError {

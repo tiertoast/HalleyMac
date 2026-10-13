@@ -167,24 +167,29 @@ import Foundation
         assert(reloaded.statistics().total == 6)
 
         // Dopo riavvio la cache recupera i soli documenti senza ricevuta.
-        // Nessuna informazione sul tenant/nrec viene ricostruita o inviata.
+        // Il FileManager può rappresentare la stessa cartella temporanea
+        // tramite /var o /private/var: confrontiamo sempre gli URL normalizzati
+        // (come già verificato nel set iniziale), non la loro forma testuale.
+        func sameDocument(_ first: URL, _ second: URL) -> Bool {
+            first.standardizedFileURL == second.standardizedFileURL
+        }
         let recovered = reloaded.recoverableDocuments()
         let expected = Set([pending, uncertain, legacy].map { $0.standardizedFileURL })
         assert(Set(recovered.map { $0.documentURL.standardizedFileURL }) == expected)
         assert(recovered.count == 3)
         assert(recovered.contains {
-            $0.documentURL == pending && $0.state == .pending
+            sameDocument($0.documentURL, pending) && $0.state == .pending
         })
         assert(recovered.contains {
-            $0.documentURL == uncertain && $0.state == .uncertain
+            sameDocument($0.documentURL, uncertain) && $0.state == .uncertain
         })
         assert(recovered.contains {
-            $0.documentURL == legacy && $0.state == .unclassified
+            sameDocument($0.documentURL, legacy) && $0.state == .unclassified
         })
         let excludedID = UUID(uuidString: String(
             pending.deletingLastPathComponent().lastPathComponent.dropFirst("Sessione-".count)))!
         assert(!reloaded.recoverableDocuments(excluding: [excludedID]).contains {
-            $0.documentURL == pending
+            sameDocument($0.documentURL, pending)
         })
         // Un file RTF simbolico non deve essere proposto come copia recuperabile.
         let linkFolder = testRoot.appendingPathComponent("Sessione-\(UUID().uuidString)",
@@ -193,13 +198,13 @@ import Foundation
         try reloaded.registerSession(folder: linkFolder)
         let linkFile = linkFolder.appendingPathComponent(HalleyDocumentStore.documentFilename)
         try fm.createSymbolicLink(at: linkFile, withDestinationURL: pending)
-        assert(!reloaded.recoverableDocuments().contains { $0.documentURL == linkFile })
+        assert(!reloaded.recoverableDocuments().contains { sameDocument($0.documentURL, linkFile) })
 
         // Recupero originale consentito solo se l'RTF e' pendente, l'UUID
         // corrisponde e nel Portachiavi non risulta nessuna POST precedente.
-        let readyCopy = recovered.first { $0.documentURL == pending }!
-        let uncertainCopy = recovered.first { $0.documentURL == uncertain }!
-        let legacyCopy = recovered.first { $0.documentURL == legacy }!
+        let readyCopy = recovered.first { sameDocument($0.documentURL, pending) }!
+        let uncertainCopy = recovered.first { sameDocument($0.documentURL, uncertain) }!
+        let legacyCopy = recovered.first { sameDocument($0.documentURL, legacy) }!
         let readyOperation = HalleyProtectedOperation(
             id: readyCopy.id, host: "comunealpha.halleyas.com", recordID: "697")!
         assert(readyCopy.allowsExplicitResume(with: readyOperation))
@@ -216,6 +221,87 @@ import Foundation
         assert(HalleyProtectedOperation(
             id: readyCopy.id, host: "comunealpha.halleyas.com", recordID: "697X") == nil)
 
-        print("OK: parsing, multipart, risposta server, monitor, chiusura senza modifiche; cache e recupero post-riavvio verificati.")
+        // Un invio incerto, se esaminato dall'utente, puo' sparire dagli
+        // avvisi senza perdere la copia e SENZA diventare acknowledged.
+        let beforeReview = reloaded.statistics()
+        try reloaded.markReviewed(documentURL: uncertain)
+        assert(fm.fileExists(atPath: uncertain.path))
+        assert(!reloaded.recoverableDocuments().contains {
+            sameDocument($0.documentURL, uncertain)
+        })
+        assert(reloaded.reviewedDocuments().contains {
+            sameDocument($0.documentURL, uncertain) && $0.state == .uncertain
+        })
+        let afterRestart = HalleyDocumentStore(root: testRoot)
+        assert(afterRestart.reviewedDocuments().contains {
+            sameDocument($0.documentURL, uncertain)
+        })
+        assert(afterRestart.statistics().acknowledged == beforeReview.acknowledged)
+        assert(afterRestart.statistics().protected == beforeReview.protected)
+        assert(afterRestart.cleanup(olderThanDays: 0).removed == 0)
+        assert(fm.fileExists(atPath: uncertain.path))
+        // Ripristina l'avviso senza inviare file o cambiare il manifest.
+        try afterRestart.restoreReview(documentURL: uncertain)
+        assert(afterRestart.recoverableDocuments().contains {
+            sameDocument($0.documentURL, uncertain) && $0.state == .uncertain
+        })
+        assert(!afterRestart.reviewedDocuments().contains {
+            sameDocument($0.documentURL, uncertain)
+        })
+
+        // Il marker locale non cambia il Portachiavi e non toglie la
+        // possibilità di completare in futuro una copia PENDING preparata.
+        try afterRestart.markReviewed(documentURL: pending)
+        assert(afterRestart.reviewedDocuments().contains {
+            sameDocument($0.documentURL, pending)
+        })
+        try afterRestart.restoreReview(documentURL: pending)
+        let restoredPending = afterRestart.recoverableDocuments().first {
+            sameDocument($0.documentURL, pending)
+        }!
+        assert(restoredPending.allowsExplicitResume(with: readyOperation))
+
+        // Marker non valido o alterato: fallimento prudente, l'avviso ritorna.
+        let uncertainMarker = uncertain.deletingLastPathComponent()
+            .appendingPathComponent(HalleyDocumentStore.reviewedFilename)
+        try Data("marker non valido".utf8).write(to: uncertainMarker)
+        assert(afterRestart.recoverableDocuments().contains {
+            sameDocument($0.documentURL, uncertain)
+        })
+        assert(!afterRestart.reviewedDocuments().contains {
+            sameDocument($0.documentURL, uncertain)
+        })
+
+        // Anche una copia legacy, senza manifest, puo' essere archiviata.
+        try afterRestart.markReviewed(documentURL: legacy)
+        assert(afterRestart.reviewedDocuments().contains {
+            sameDocument($0.documentURL, legacy) && $0.state == .unclassified
+        })
+        // Se l'RTF viene modificato DOPO l'archiviazione, l'avviso ritorna:
+        // un marker creato per una copia vecchia non puo' nascondere la nuova.
+        try Data("{\\rtf1\\ansi COPIA RIELABORATA}".utf8).write(to: legacy)
+        assert(afterRestart.recoverableDocuments().contains {
+            sameDocument($0.documentURL, legacy)
+        })
+        assert(!afterRestart.reviewedDocuments().contains {
+            sameDocument($0.documentURL, legacy)
+        })
+        // Un RTF simbolico non si puo' archiviare per errore.
+        do {
+            try afterRestart.markReviewed(documentURL: linkFile)
+            fatalError("Archiviazione di un link simbolico accettata")
+        } catch { }
+
+        // Simulazione isolata della rimozione TOTALE della cartella nel
+        // Cestino, seguita dalla ricreazione: nessuna vecchia voce deve
+        // sopravvivere nel catalogo, neppure tra le copie archiviate.
+        // Si opera esclusivamente dentro testRoot creato da questa suite.
+        try fm.removeItem(at: testRoot)
+        try fm.createDirectory(at: testRoot, withIntermediateDirectories: true)
+        let afterTrash = HalleyDocumentStore(root: testRoot)
+        assert(afterTrash.statistics().total == 0)
+        assert(afterTrash.recoverableDocuments().isEmpty)
+        assert(afterTrash.reviewedDocuments().isEmpty)
+        print("OK: parsing, multipart, risposta server, monitor, chiusura; archivio reversibile e pulizia completa della cache verificati.")
     }
 }

@@ -55,9 +55,20 @@ struct HalleyRecoverableDocument {
     }
 }
 
+// Marker locale di sola PRESENTAZIONE: non e' una ricevuta del server, non
+// autorizza invii e non contiene dati di tenant o identificativi remoti.
+// Il digest evita di nascondere una copia RTF modificata dopo l'archiviazione.
+private struct HalleyReviewedCopyMarker: Codable {
+    let schemaVersion: Int
+    let sessionID: String
+    let reviewedAt: Date
+    let documentSHA256: String
+}
+
 final class HalleyDocumentStore {
     static let shared = HalleyDocumentStore()
     static let manifestFilename = ".halleymac-session.json"
+    static let reviewedFilename = ".halleymac-reviewed.json"
     static let documentFilename = "DocumentoHalley.RTF"
 
     static var documentsRoot: URL {
@@ -90,6 +101,74 @@ final class HalleyDocumentStore {
 
     private func manifestURL(in folder: URL) -> URL {
         folder.appendingPathComponent(Self.manifestFilename, isDirectory: false)
+    }
+
+    private func reviewedURL(in folder: URL) -> URL {
+        folder.appendingPathComponent(Self.reviewedFilename, isDirectory: false)
+    }
+
+    private func isReviewed(folder: URL, sessionID: String, documentURL: URL) -> Bool {
+        let markerURL = reviewedURL(in: folder)
+        guard let values = try? markerURL.resourceValues(forKeys: [
+            .isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey
+        ]), values.isRegularFile == true, values.isSymbolicLink != true,
+              let markerSize = values.fileSize, markerSize > 0, markerSize <= 1024,
+              let markerData = try? Data(contentsOf: markerURL),
+              let marker = try? decoder.decode(HalleyReviewedCopyMarker.self, from: markerData),
+              marker.schemaVersion == 1, marker.sessionID == sessionID,
+              marker.documentSHA256.count == 64,
+              let bytes = try? Data(contentsOf: documentURL) else { return false }
+        return digest(bytes) == marker.documentSHA256
+    }
+
+    // L'utente puo' togliere l'avviso SENZA cancellare la copia locale e
+    // SENZA segnare come riuscito un invio che resta incerto.
+    // Disponibile anche per RTF legacy privi di manifest.
+    func markReviewed(documentURL: URL) throws {
+        lock.lock()
+        defer { lock.unlock() }
+        let folder = documentURL.deletingLastPathComponent()
+        guard documentURL.lastPathComponent == Self.documentFilename,
+              let identifier = sessionID(for: folder),
+              let folderProperties = try? folder.resourceValues(forKeys: [
+                .isDirectoryKey, .isSymbolicLinkKey
+              ]), folderProperties.isDirectory == true,
+              folderProperties.isSymbolicLink != true,
+              let values = try? documentURL.resourceValues(forKeys: [
+                .isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey
+              ]), values.isRegularFile == true, values.isSymbolicLink != true,
+              let size = values.fileSize, size > 0,
+              size <= HalleyUploadMessage.maximumDocumentSize,
+              let bytes = try? Data(contentsOf: documentURL),
+              !bytes.isEmpty, bytes.count <= HalleyUploadMessage.maximumDocumentSize else {
+            throw localError("La copia da archiviare non è disponibile o non è sicura")
+        }
+        if let manifest = try? load(from: folder), manifest.state == .acknowledged {
+            throw localError("Una copia con ricevuta OK non richiede archiviazione")
+        }
+        let markerURL = reviewedURL(in: folder)
+        if let properties = try? markerURL.resourceValues(forKeys: [.isSymbolicLinkKey]),
+           properties.isSymbolicLink == true {
+            throw localError("Segnalazione locale non sicura")
+        }
+        let marker = HalleyReviewedCopyMarker(
+            schemaVersion: 1, sessionID: identifier,
+            reviewedAt: Date(), documentSHA256: digest(bytes))
+        try encoder.encode(marker).write(to: markerURL, options: .atomic)
+        try fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: markerURL.path)
+    }
+
+    func restoreReview(documentURL: URL) throws {
+        lock.lock()
+        defer { lock.unlock() }
+        let folder = documentURL.deletingLastPathComponent()
+        guard documentURL.lastPathComponent == Self.documentFilename,
+              let identifier = sessionID(for: folder),
+              isReviewed(folder: folder, sessionID: identifier,
+                         documentURL: documentURL) else {
+            throw localError("Copia archiviata non disponibile")
+        }
+        try fm.removeItem(at: reviewedURL(in: folder))
     }
 
     private func write(_ manifest: HalleySessionManifest, to folder: URL) throws {
@@ -188,10 +267,18 @@ final class HalleyDocumentStore {
                                      protected: folders.count - ack)
     }
 
-    // Ricostruisce le sole copie locali non confermate dopo un riavvio.
-    // Non ricostruisce credenziali, tenant o record ID: non è mai un retry.
-    // Un file senza manifest leggibile rimane protetto e recuperabile.
+    // Elenca tutte le copie non confermate, da controllare o gia' revisionate
+    // dall'utente. Il flag revisionato e' SOLO LOCALE, mai un ACK HTTP.
     func recoverableDocuments(excluding activeIDs: Set<UUID> = []) -> [HalleyRecoverableDocument] {
+        protectedDocuments(excluding: activeIDs, reviewed: false)
+    }
+
+    func reviewedDocuments(excluding activeIDs: Set<UUID> = []) -> [HalleyRecoverableDocument] {
+        protectedDocuments(excluding: activeIDs, reviewed: true)
+    }
+
+    private func protectedDocuments(excluding activeIDs: Set<UUID>,
+                                    reviewed: Bool) -> [HalleyRecoverableDocument] {
         lock.lock()
         defer { lock.unlock() }
 
@@ -222,6 +309,8 @@ final class HalleyDocumentStore {
                 // Manifest mancante o non valido: mai trattarlo come ricevuto.
                 state = .unclassified
             }
+            guard isReviewed(folder: folder, sessionID: identifier,
+                             documentURL: file) == reviewed else { continue }
             recovered.append(HalleyRecoverableDocument(
                 id: id, documentURL: file, state: state, createdAt: createdAt))
         }

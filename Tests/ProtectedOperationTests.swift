@@ -24,6 +24,13 @@ import Foundation
             HalleyProtectedOperation.self, from: JSONEncoder().encode(attempted))
         assert(attemptedRoundTrip.stage == .attempted)
 
+        // Fail-closed: una POST gia' tentata, tenant diverso o nrec
+        // non corrispondente non deve mai autorizzare un nuovo invio.
+        assert(prepared.authorizesUpload(toHost: "COMUNEPROVA.HALLEYAS.COM", recordID: "697"))
+        assert(!attempted.authorizesUpload(toHost: "comuneprova.halleyas.com", recordID: "697"))
+        assert(!prepared.authorizesUpload(toHost: "altroente.halleyas.com", recordID: "697"))
+        assert(!prepared.authorizesUpload(toHost: "comuneprova.halleyas.com", recordID: "698"))
+
         assert(HalleyProtectedOperation(id: id, host: "evil.example", recordID: "697") == nil)
         assert(HalleyProtectedOperation(id: id, host: "comuneprova.halleyas.com", recordID: "") == nil)
         assert(HalleyProtectedOperation(id: id, host: "comuneprova.halleyas.com", recordID: "1A") == nil)

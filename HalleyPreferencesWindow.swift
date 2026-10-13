@@ -46,12 +46,33 @@ enum HalleySettings {
     private static let retentionKey = "HalleyMac.documentRetentionDays"
     private static let appearanceKey = "HalleyMac.appearanceMode"
     private static let notificationsKey = "HalleyMac.uploadNotificationsEnabled"
+    private static let midnightReminderKey = "HalleyMac.midnightReminderEnabled"
+    private static let lastMidnightReminderKey = "HalleyMac.lastMidnightReminderDay"
+    private static let showArchivedCopiesKey = "HalleyMac.showArchivedCopiesInMenu"
 
     // Gli aggiornamenti dalla 0.5.0 mantengono le notifiche abilitate
     // finché l'utente non sceglie esplicitamente di disattivarle.
     static var uploadNotificationsEnabled: Bool {
         get { UserDefaults.standard.object(forKey: notificationsKey) as? Bool ?? true }
         set { UserDefaults.standard.set(newValue, forKey: notificationsKey) }
+    }
+
+    // Avviso preventivo delle 23:50, separato dalle notifiche di ricezione.
+    // Nessun dominio/numero di atto e nessuna sessione Web in UserDefaults.
+    static var midnightReminderEnabled: Bool {
+        get { UserDefaults.standard.object(forKey: midnightReminderKey) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: midnightReminderKey) }
+    }
+
+    static var lastMidnightReminderDay: String? {
+        get { UserDefaults.standard.string(forKey: lastMidnightReminderKey) }
+        set { UserDefaults.standard.set(newValue, forKey: lastMidnightReminderKey) }
+    }
+
+    // Soltanto visibilità del sottomenu: non cambia manifest, RTF o Portachiavi.
+    static var showArchivedCopiesInMenu: Bool {
+        get { UserDefaults.standard.object(forKey: showArchivedCopiesKey) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: showArchivedCopiesKey) }
     }
 
     static var appearanceMode: HalleyAppearanceMode {
@@ -90,7 +111,10 @@ final class HalleyPreferencesWindow: NSObject {
     private var retentionPopup: NSPopUpButton?
     private var appearancePopup: NSPopUpButton?
     private var notificationsCheckbox: NSButton?
+    private var midnightReminderCheckbox: NSButton?
+    private var archivedCopiesCheckbox: NSButton?
     var onAppearanceChanged: (() -> Void)?
+    var onDocumentMenuChanged: (() -> Void)?
     private var statisticsLabel: NSTextField?
     // Fornita dal delegate: vieta la pulizia durante una richiesta Halley.
     var mayRemoveAllDocuments: (() -> Bool)?
@@ -102,13 +126,17 @@ final class HalleyPreferencesWindow: NSObject {
             selectCurrentValue()
             selectAppearanceValue()
             selectNotificationsValue()
+            selectMidnightReminderValue()
+            selectArchivedCopiesValue()
             refreshStatistics()
             NSApp.activate(ignoringOtherApps: true)
             existing.makeKeyAndOrderFront(nil)
             return
         }
-        let width: CGFloat = 475
-        let height: CGFloat = 520
+
+        let width: CGFloat = 520
+        let height: CGFloat = 585
+        let contentWidth = width - 50
         let created = NSWindow(
             contentRect: CGRect(x: 0, y: 0, width: width, height: height),
             styleMask: [.titled, .closable],
@@ -119,9 +147,8 @@ final class HalleyPreferencesWindow: NSObject {
         created.center()
         created.minSize = NSSize(width: width, height: height)
         created.maxSize = created.minSize
-
-        // Segue l'aspetto globale di HalleyMac: automatico / chiaro / scuro.
         created.appearance = nil
+
         let background = HalleyAdaptiveBackgroundView(
             frame: CGRect(x: 0, y: 0, width: width, height: height)
         )
@@ -131,124 +158,212 @@ final class HalleyPreferencesWindow: NSObject {
         let stack = NSStackView()
         stack.orientation = .vertical
         stack.alignment = .leading
-        stack.spacing = 12
+        stack.spacing = 9
         stack.translatesAutoresizingMaskIntoConstraints = false
         background.addSubview(stack)
         NSLayoutConstraint.activate([
             stack.leadingAnchor.constraint(equalTo: background.leadingAnchor, constant: 25),
             stack.trailingAnchor.constraint(equalTo: background.trailingAnchor, constant: -25),
-            stack.topAnchor.constraint(equalTo: background.topAnchor, constant: 30)
+            stack.topAnchor.constraint(equalTo: background.topAnchor, constant: 24),
+            stack.bottomAnchor.constraint(lessThanOrEqualTo: background.bottomAnchor, constant: -16)
         ])
 
-        stack.addArrangedSubview(label("Documenti temporanei", size: 19, weight: .semibold))
-        let description = label("HalleyMac conserva copie locali dei documenti aperti in Word.",
-                                size: 12, color: .secondaryLabelColor)
-        stack.addArrangedSubview(description)
-        stack.setCustomSpacing(16, after: description)
+        // Larghezze esplicite per evitare il taglio delle note su macOS:
+        // multilinea e misure effettive definite PRIMA di Auto Layout.
+        func help(_ text: String, size: CGFloat = 11.5) -> NSTextField {
+            let field = label(text, size: size, color: .secondaryLabelColor)
+            field.maximumNumberOfLines = 0
+            field.lineBreakMode = .byWordWrapping
+            field.preferredMaxLayoutWidth = contentWidth
+            field.widthAnchor.constraint(equalToConstant: contentWidth).isActive = true
+            return field
+        }
+        func divider() -> NSBox {
+            let line = NSBox()
+            line.boxType = .separator
+            line.widthAnchor.constraint(equalToConstant: contentWidth).isActive = true
+            return line
+        }
+        func sectionTitle(_ text: String) -> NSTextField {
+            label(text, size: 17, weight: .semibold)
+        }
 
+        // MARK: Aspetto
+        stack.addArrangedSubview(sectionTitle("Aspetto"))
         let appearanceRow = NSStackView()
         appearanceRow.orientation = .horizontal
         appearanceRow.alignment = .centerY
-        appearanceRow.spacing = 25
-        appearanceRow.addArrangedSubview(label("Aspetto:", size: 13, weight: .medium))
+        appearanceRow.spacing = 20
+        appearanceRow.addArrangedSubview(label("Tema:", size: 13, weight: .medium))
         let appearance = NSPopUpButton(
             frame: NSRect(x: 0, y: 0, width: 215, height: 28), pullsDown: false
         )
-        appearance.addItems(withTitles: [
-            "Automatico (come macOS)", "Chiaro", "Scuro"
-        ])
+        appearance.addItems(withTitles: ["Automatico (come macOS)", "Chiaro", "Scuro"])
         appearance.target = self
         appearance.action = #selector(updateAppearance(_:))
         appearance.setAccessibilityLabel("Aspetto dell'applicazione")
-        appearance.setAccessibilityHelp("Automatico segue l'aspetto di macOS; Chiaro e Scuro lo impostano per HalleyMac")
+        appearance.setAccessibilityHelp("Automatico segue macOS; Chiaro e Scuro scelgono un tema per HalleyMac")
         appearancePopup = appearance
         appearanceRow.addArrangedSubview(appearance)
         stack.addArrangedSubview(appearanceRow)
         selectAppearanceValue()
-        stack.setCustomSpacing(12, after: appearanceRow)
+        stack.setCustomSpacing(16, after: appearanceRow)
 
+        // MARK: Notifiche
+        stack.addArrangedSubview(divider())
+        stack.addArrangedSubview(sectionTitle("Notifiche"))
         let notification = NSButton(
-            checkboxWithTitle: "Notifiche di ricezione documenti",
+            checkboxWithTitle: "Conferma ricezione documenti",
             target: self, action: #selector(updateNotifications(_:))
         )
-        notification.toolTip = "Mostra una notifica silenziosa solo dopo la conferma HTTP del server Halley."
-        notification.setAccessibilityHelp("Le notifiche sono mostrate soltanto dopo la conferma di ricezione del server")
+        notification.toolTip = "Notifica silenziosa solo dopo la conferma HTTP del server Halley."
+        notification.setAccessibilityHelp("Avvisa soltanto dopo la conferma di ricezione del documento da Halley")
         notificationsCheckbox = notification
         stack.addArrangedSubview(notification)
         selectNotificationsValue()
-        let notificationNote = label(
-            "Attive per impostazione predefinita, senza suoni. macOS può richiedere l'autorizzazione.",
-            size: 11, color: .secondaryLabelColor
-        )
-        notificationNote.maximumNumberOfLines = 2
-        notificationNote.preferredMaxLayoutWidth = width - 60
-        stack.addArrangedSubview(notificationNote)
-        stack.setCustomSpacing(16, after: notificationNote)
 
-        let row = NSStackView()
-        row.orientation = .horizontal
-        row.alignment = .centerY
-        row.spacing = 16
-        row.addArrangedSubview(label("Conservazione:", size: 13, weight: .medium))
-        let popup = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 175, height: 28),
-                                  pullsDown: false)
+        let notificationNote = help("Notifica silenziosa dopo la conferma dell'invio da parte di Halley.", size: 11)
+        stack.addArrangedSubview(notificationNote)
+        stack.setCustomSpacing(12, after: notificationNote)
+
+        let midnightReminder = NSButton(
+            checkboxWithTitle: "Avviso alle 23:50 per documenti Word da inviare",
+            target: self, action: #selector(updateMidnightReminder(_:))
+        )
+        midnightReminder.toolTip = "Nessun avviso se non ci sono documenti Word da inviare. Nessun invio forzato."
+        midnightReminder.setAccessibilityHelp(
+            "Avviso alle 23:50 soltanto se Word ha documenti ancora in lavorazione e non inviati"
+        )
+        midnightReminderCheckbox = midnightReminder
+        stack.addArrangedSubview(midnightReminder)
+        selectMidnightReminderValue()
+
+        let midnightNote = help(
+            "Halley interrompe normalmente le sessioni web a mezzanotte. " +
+            "Se Word ha documenti ancora da inviare, ti ricordiamo di salvarli e chiuderli in tempo.",
+            size: 11
+        )
+        stack.addArrangedSubview(midnightNote)
+        stack.setCustomSpacing(16, after: midnightNote)
+
+        // MARK: Documenti temporanei
+        stack.addArrangedSubview(divider())
+        stack.addArrangedSubview(sectionTitle("Documenti temporanei"))
+        let documentsNote = help("Le copie RTF locali rimangono disponibili anche se l'invio non si completa.", size: 11)
+        stack.addArrangedSubview(documentsNote)
+
+        let retentionRow = NSStackView()
+        retentionRow.orientation = .horizontal
+        retentionRow.alignment = .centerY
+        retentionRow.spacing = 18
+        retentionRow.addArrangedSubview(label("Conservazione:", size: 13, weight: .medium))
+        let popup = NSPopUpButton(
+            frame: NSRect(x: 0, y: 0, width: 195, height: 28), pullsDown: false
+        )
         popup.addItems(withTitles: ["1 giorno", "7 giorni (consigliato)", "30 giorni", "Mai"])
         popup.target = self
         popup.action = #selector(updateRetention(_:))
         popup.setAccessibilityLabel("Conservazione dei documenti temporanei")
-        popup.setAccessibilityHelp("Seleziona dopo quanti giorni eliminare solo le copie con ricezione confermata")
+        popup.setAccessibilityHelp("Le copie pendenti, incerte e non classificate non vengono eliminate automaticamente")
         retentionPopup = popup
-        row.addArrangedSubview(popup)
-        stack.addArrangedSubview(row)
+        retentionRow.addArrangedSubview(popup)
+        stack.addArrangedSubview(retentionRow)
         selectCurrentValue()
-        let explanation = label("La pulizia automatica riguarderà soltanto documenti con ricezione confermata dal server. Le copie con invio pendente, incerto o non classificato saranno protette.",
-                                size: 11.5, color: .secondaryLabelColor)
-        explanation.maximumNumberOfLines = 3
-        explanation.lineBreakMode = .byWordWrapping
-        explanation.preferredMaxLayoutWidth = width - 60
-        stack.addArrangedSubview(explanation)
-        stack.setCustomSpacing(14, after: explanation)
 
-        let statistics = label("", size: 12, weight: .medium,
-                               color: .secondaryLabelColor)
+        let explanation = help(
+            "La pulizia automatica elimina soltanto le copie con ricezione confermata. " +
+            "I documenti pendenti, incerti o modificati dopo l'invio restano protetti.",
+            size: 11
+        )
+        stack.addArrangedSubview(explanation)
+        stack.setCustomSpacing(11, after: explanation)
+
+        let statistics = label("", size: 12, weight: .medium, color: .secondaryLabelColor)
         statisticsLabel = statistics
         statistics.setAccessibilityLabel("Statistiche dei documenti temporanei")
         stack.addArrangedSubview(statistics)
         refreshStatistics()
+        stack.setCustomSpacing(11, after: statistics)
+
+        let showArchived = NSButton(
+            checkboxWithTitle: "Mostra copie archiviate nel menu",
+            target: self, action: #selector(updateArchivedCopiesVisibility(_:))
+        )
+        showArchived.toolTip = "Nasconde soltanto il sottomenu; i documenti locali non vengono cancellati."
+        showArchived.setAccessibilityHelp(
+            "Mostra o nasconde il sottomenu Copie archiviate senza eliminare i file"
+        )
+        archivedCopiesCheckbox = showArchived
+        stack.addArrangedSubview(showArchived)
+        selectArchivedCopiesValue()
+        let archiveNote = help(
+            "Se disattivato, i file restano conservati e accessibili dalla cartella.",
+            size: 11
+        )
+        stack.addArrangedSubview(archiveNote)
+        stack.setCustomSpacing(13, after: archiveNote)
+
+        // Comandi ordinari: due pulsanti AppKit allineati, senza superficie
+        // Liquid Glass aggiuntiva. Le larghezze sono esplicite e il pulsante
+        // distruttivo occupa ESATTAMENTE la larghezza complessiva del gruppo.
         let actions = NSStackView()
         actions.orientation = .horizontal
         actions.alignment = .centerY
         actions.spacing = 10
+
         let folder = NSButton(title: "Apri cartella", target: self,
                               action: #selector(openDocuments))
         folder.bezelStyle = .rounded
         folder.setAccessibilityHelp("Apre la cartella locale protetta dei documenti HalleyMac")
+        folder.widthAnchor.constraint(equalToConstant: 135).isActive = true
         actions.addArrangedSubview(folder)
-        let clean = NSButton(title: "Pulisci documenti già inviati…", target: self,
+
+        let clean = NSButton(title: "Pulisci copie inviate…", target: self,
                              action: #selector(cleanAcknowledgedDocuments))
         clean.bezelStyle = .rounded
-        clean.setAccessibilityHelp("Elimina soltanto le copie locali già inviate e verificate, dopo conferma")
+        clean.setAccessibilityHelp("Elimina soltanto copie inviate e verificate, dopo conferma")
+        clean.widthAnchor.constraint(equalToConstant: 195).isActive = true
         actions.addArrangedSubview(clean)
         stack.addArrangedSubview(actions)
+
         let removeAll = NSButton(title: "Elimina tutto…", target: self,
                                  action: #selector(removeAllDocuments))
         removeAll.bezelStyle = .rounded
-        removeAll.toolTip = "Anche copie pendenti, incerte o create da versioni precedenti"
-        removeAll.setAccessibilityHelp("Operazione distruttiva: sposta tutte le copie locali nel Cestino dopo due conferme")
+        // Rosso semibold nativo, senza un nuovo sfondo o un controllo custom.
+        removeAll.attributedTitle = NSAttributedString(
+            string: "Elimina tutto…",
+            attributes: [
+                .font: NSFont.systemFont(ofSize: NSFont.systemFontSize, weight: .semibold),
+                .foregroundColor: NSColor.systemRed
+            ]
+        )
+        removeAll.toolTip = "Include anche copie pendenti, incerte o create da versioni precedenti"
+        removeAll.setAccessibilityHelp(
+            "Operazione distruttiva: sposta tutte le copie locali nel Cestino dopo due conferme"
+        )
+        stack.setCustomSpacing(12, after: actions)
         stack.addArrangedSubview(removeAll)
+        // I due controlli hanno ora un antenato comune (stack).
+        // Attivare il vincolo PRIMA di addArrangedSubview genera un'eccezione
+        // AppKit e impedisce l'apertura della finestra Impostazioni.
+        NSLayoutConstraint.activate([
+            removeAll.widthAnchor.constraint(equalTo: actions.widthAnchor),
+            removeAll.leadingAnchor.constraint(equalTo: actions.leadingAnchor)
+        ])
 
-        let note = label("La pulizia automatica protegge le copie non verificate. «Elimina tutto» le sposta nel Cestino solo dopo una doppia conferma.",
-                         size: 11, color: .secondaryLabelColor)
-        note.maximumNumberOfLines = 2
-        note.lineBreakMode = .byWordWrapping
-        note.preferredMaxLayoutWidth = width - 60
-        stack.setCustomSpacing(9, after: removeAll)
-        stack.addArrangedSubview(note)
+        let finalNote = help(
+            "«Elimina tutto» sposta nel Cestino anche le copie non confermate, " +
+            "solo dopo due conferme esplicite.",
+            size: 11
+        )
+        stack.addArrangedSubview(finalNote)
 
-        // Navigazione coerente con Tab e Shift-Tab, senza modificare il layout.
+        // Ordine Tab e Shift-Tab coerente con le tre sezioni.
         appearance.nextKeyView = notification
-        notification.nextKeyView = popup
-        popup.nextKeyView = folder
+        notification.nextKeyView = midnightReminder
+        midnightReminder.nextKeyView = popup
+        popup.nextKeyView = showArchived
+        showArchived.nextKeyView = folder
         folder.nextKeyView = clean
         clean.nextKeyView = removeAll
         removeAll.nextKeyView = appearance
@@ -274,6 +389,27 @@ final class HalleyPreferencesWindow: NSObject {
 
     private func selectNotificationsValue() {
         notificationsCheckbox?.state = HalleySettings.uploadNotificationsEnabled ? .on : .off
+    }
+
+    private func selectMidnightReminderValue() {
+        midnightReminderCheckbox?.state = HalleySettings.midnightReminderEnabled ? .on : .off
+    }
+
+    @objc private func updateMidnightReminder(_ sender: NSButton) {
+        HalleySettings.midnightReminderEnabled = (sender.state == .on)
+        if HalleySettings.midnightReminderEnabled {
+            HalleyNotificationService.shared.requestPermissionForMidnightReminderIfNeeded()
+        }
+    }
+
+    private func selectArchivedCopiesValue() {
+        archivedCopiesCheckbox?.state = HalleySettings.showArchivedCopiesInMenu ? .on : .off
+    }
+
+    @objc private func updateArchivedCopiesVisibility(_ sender: NSButton) {
+        HalleySettings.showArchivedCopiesInMenu = (sender.state == .on)
+        // Rifrescare subito il menu senza modificare gli RTF archiviati.
+        onDocumentMenuChanged?()
     }
 
     @objc private func updateNotifications(_ sender: NSButton) {
@@ -338,6 +474,7 @@ final class HalleyPreferencesWindow: NSObject {
 
         let result = HalleyDocumentStore.shared.cleanup(olderThanDays: 0)
         refreshStatistics()
+        onDocumentMenuChanged?()
         let outcome = NSAlert()
         outcome.messageText = "Pulizia completata"
         outcome.informativeText =
@@ -427,6 +564,12 @@ final class HalleyPreferencesWindow: NSObject {
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 self.removalInProgress = false
+                // Il Cestino opera in asincrono. Qualunque sia l'esito,
+                // ricostruire le voci del menu dal filesystem alla fine.
+                defer {
+                    self.refreshStatistics()
+                    self.onDocumentMenuChanged?()
+                }
                 if let error = error {
                     let failure = NSAlert()
                     failure.messageText = "Impossibile spostare i documenti nel Cestino"
@@ -436,7 +579,6 @@ final class HalleyPreferencesWindow: NSObject {
                     do {
                         try fm.createDirectory(at: root, withIntermediateDirectories: true)
                         try fm.setAttributes([.posixPermissions: 0o700], ofItemAtPath: root.path)
-                        self.refreshStatistics()
                         let success = NSAlert()
                         success.messageText = "Copie locali spostate nel Cestino"
                         success.informativeText = "I file possono essere recuperati dal Cestino finché non viene svuotato."

@@ -36,6 +36,13 @@ struct HalleyProtectedOperation: Codable {
                                         recordID: recordID, stage: .attempted)
     }
 
+    // Un record gia' attempted, corrotto o riferito a un altro tenant/nrec
+    // non autorizza MAI una seconda POST.
+    func authorizesUpload(toHost targetHost: String, recordID targetRecordID: String) -> Bool {
+        isValid && stage == .prepared &&
+        host == targetHost.lowercased() && recordID == targetRecordID
+    }
+
     var isValid: Bool {
         schemaVersion == Self.currentSchema &&
         HalleyProtectedOperation(id: sessionID, host: host,

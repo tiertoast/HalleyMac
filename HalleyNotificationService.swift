@@ -1,7 +1,7 @@
 import Foundation
 import UserNotifications
 
-/// Gestisce esclusivamente le notifiche di conferma della ricezione HTTP.
+/// Gestisce le conferme HTTP e l'avviso locale delle 23:50.
 /// Nessun nome di file, indirizzo o identificativo amministrativo nei messaggi.
 final class HalleyNotificationService: NSObject, UNUserNotificationCenterDelegate {
     static let shared = HalleyNotificationService()
@@ -25,6 +25,55 @@ final class HalleyNotificationService: NSObject, UNUserNotificationCenterDelegat
             self?.center.requestAuthorization(options: [.alert]) { _, _ in
                 // Le preferenze di sistema prevalgono sulla scelta interna all'app.
             }
+        }
+    }
+
+    func requestPermissionForMidnightReminderIfNeeded() {
+        guard HalleySettings.midnightReminderEnabled else { return }
+        center.getNotificationSettings { [weak self] settings in
+            guard settings.authorizationStatus == .notDetermined else { return }
+            self?.center.requestAuthorization(options: [.alert]) { _, _ in
+                // Rispettare le preferenze macOS e non forzare notifiche.
+            }
+        }
+    }
+
+    // Il chiamante controlla che esista una sessione Word ancora da inviare,
+    // e persiste l'avviso una volta per giorno. Ricontrolliamo l'eleggibilità
+    // appena prima di presentare il banner, dopo gli eventuali callback macOS.
+    func notifyPendingWordAtMidnight(shouldStillNotify: @escaping () -> Bool) {
+        guard HalleySettings.midnightReminderEnabled else { return }
+        center.getNotificationSettings { [weak self] settings in
+            guard let self = self else { return }
+            switch settings.authorizationStatus {
+            case .authorized, .provisional:
+                self.postMidnightReminder(shouldStillNotify: shouldStillNotify)
+            case .notDetermined:
+                self.center.requestAuthorization(options: [.alert]) { [weak self] granted, _ in
+                    guard granted else { return }
+                    self?.postMidnightReminder(shouldStillNotify: shouldStillNotify)
+                }
+            default:
+                break // Autorizzazione negata o limitata: niente popup intrusivi.
+            }
+        }
+    }
+
+    private func postMidnightReminder(shouldStillNotify: @escaping () -> Bool) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self,
+                  HalleySettings.midnightReminderEnabled,
+                  shouldStillNotify() else { return }
+
+            let content = UNMutableNotificationContent()
+            content.title = "HalleyMac · Sessioni in scadenza"
+            content.body = "Halley potrebbe chiudere le sessioni a mezzanotte. Salva e chiudi i documenti Word ancora in lavorazione per completare gli invii."
+            // Solo informativa: niente suono e, soprattutto, nessuna POST.
+            let request = UNNotificationRequest(
+                identifier: "it.local.halleymac.midnight.\(UUID().uuidString)",
+                content: content, trigger: nil
+            )
+            self.center.add(request) { _ in }
         }
     }
 
@@ -65,6 +114,12 @@ final class HalleyNotificationService: NSObject, UNUserNotificationCenterDelegat
                                 willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler:
                                 @escaping (UNNotificationPresentationOptions) -> Void) {
-        completionHandler(HalleySettings.uploadNotificationsEnabled ? [.banner] : [])
+        let isMidnightReminder = notification.request.identifier.hasPrefix(
+            "it.local.halleymac.midnight."
+        )
+        let enabled = isMidnightReminder
+            ? HalleySettings.midnightReminderEnabled
+            : HalleySettings.uploadNotificationsEnabled
+        completionHandler(enabled ? [.banner] : [])
     }
 }

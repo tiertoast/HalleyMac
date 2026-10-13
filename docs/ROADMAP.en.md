@@ -59,14 +59,18 @@ Version 0.6.0 supports up to **three concurrent Halley document operations**, ea
 Open tracking: [issue #4](https://github.com/tiertoast/HalleyMac/issues/4) (reliability), [#3](https://github.com/tiertoast/HalleyMac/issues/3) (compatibility) and [#2](https://github.com/tiertoast/HalleyMac/issues/2) (optional error notifications).
 
 ### High priority — 0.6.1
+
+**First tranche in progress on `feature/0.6.1-upload-outcomes`:** fail-closed uploads, one-time POST guards, conditional 23:50 Word reminder and independent menu phase counters. **Six offline suites and the macOS build passed;** the author confirmed normal upload and offline-on-Word-close behavior. Reversible local alert archiving is implemented but **awaits Mac acceptance**; interrupted in-flight POST and denied Keychain QA remain open. [0.6.1 test plan](TESTPLAN_0.6.1.md).
 - [ ] **Network loss or timeout during POST:** simulate an interrupted upload, retain RTF and persistent `attempted` state, never retry without verifying the server.
 - [ ] **Denied or locked Keychain:** safely refuse unprotected transfers, keep the RTF and audit stale Keychain records.
 - [ ] **Crash/restart around the upload attempt:** verify no duplicate uploads and no false confirmation before and after `attempted`.
-- [ ] **Concurrent tenants:** prove isolation of host/nrec, out-of-order closes and browser-tab behavior in two authorized Halley environments.
+- [x] **Several browsers on one Halley tenant/host:** author-tested 2–3 concurrent documents with separate logins in different browsers.
+- [ ] **Two distinct Halley tenants/hosts:** verify host/nrec isolation across separate authorized hosts if access to another tenant is available; offline tests already cover tenant separation.
 
 ### Subsequent refinement — 0.6.2+
-- [ ] **Expired browser operation:** guide users when the original Halley tab stays waiting but its server operation is no longer valid; do not resend an uncertain POST.
-- [ ] **Pending/legacy local copies:** allow an explicit locally *reviewed* or archived state, distinct from `acknowledged` receipt and without accidental automatic deletion.
+- [ ] **23:50 reminder only for unsent Word edits (0.6.1 implementation pending Mac QA):** a once-per-day silent alert only if a Word document is actively being edited and no POST was attempted, with an independent toggle in Settings. No forced midnight upload.
+- [ ] **Expired operation and midnight web-session reset:** the author reports that Halley web resets sessions at **00:00** and requires re-login. Never assume that an old nrec is still valid or retry an uncertain POST; investigate with dummy documents.
+- [ ] **Reversible archived notices for pending, uncertain and legacy RTF copies (implemented, pending Mac QA):** separate local reviewed marker (never `acknowledged`), accessible archived-copy menu, restore action, and automatic reappearance if the protected RTF changes; no automatic cleanup of unconfirmed files.
 - [ ] **macOS/Word/browser matrix**, VoiceOver, keyboard, Light/Dark, increased contrast and reduced transparency.
 - [ ] **Subtle Liquid Glass for native window controls** on macOS 26+ with `NSGlassEffectView`, preserving an AppKit fallback on macOS 12–25. Keep native system menus and safety alerts intact.
 - [ ] Consider native failure notifications only where useful, maintaining privacy-preserving event logs without tenant hostnames, nrec or act titles.
