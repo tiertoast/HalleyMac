@@ -79,6 +79,7 @@ Attività aperte nelle [issue #4](https://github.com/tiertoast/HalleyMac/issues/
 - [ ] **Due tenant/enti Halley distinti:** verificare isolamento host/nrec **tra host differenti**, se si dispone di accesso autorizzato a un secondo ente; il caso è già coperto dai test offline.
 
 ### Miglioramenti successivi — 0.6.2 e oltre
+- [ ] **Avviso delle 23:50 soltanto con documenti Word non inviati (implementato su branch 0.6.1, da collaudare sul Mac):** banner silenzioso al massimo una volta al giorno, solo per sessioni Word in modifica e POST non tentata; opzione separata nelle Impostazioni. Mai POST automatica alle 23:59.
 - [ ] **Operazione scaduta nel portale e reset a mezzanotte:** secondo l'osservazione dell'autore Halley web resetta le sessioni alle **00:00**, richiedendo un nuovo login. Non assumere validità del vecchio nrec né ripetere una POST incerta. Verificare la procedura su atti fittizi.
 - [ ] **Gestione copie pendenti/legacy:** consentire di archiviare o segnare come *revisionata* una copia, senza confonderlo con `acknowledged`; evitare cancellazioni automatiche di documenti non confermati.
 - [ ] **Matrice macOS/Word/browser** e controlli VoiceOver, tastiera, modalità Chiara/Scura, maggiore contrasto e riduzione della trasparenza.
