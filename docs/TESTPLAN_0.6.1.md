@@ -77,10 +77,12 @@ La prima revisione che allineava `Elimina tutto…` ai due pulsanti superiori ha
 **Correzione su PR #29:** prima `stack.addArrangedSubview(removeAll)`, poi `NSLayoutConstraint.activate` per larghezza e allineamento sinistro rispetto a `actions`. Il pulsante resta 340 pt, testo rosso semibold, nessun vetro o modifica alle azioni di cancellazione.
 
 **Regressione da confermare sul Mac mini:**
-- [ ] Apertura di `Impostazioni…` dalla barra dei menu senza arresti o eccezioni.
+- [x] Apertura di `Impostazioni…` dalla barra dei menu ripristinata: l'autore ha condiviso gli screenshot della finestra aperta dopo il fix Auto Layout (13/10/2026).
 - [ ] Riapertura dopo aver chiuso la finestra; opzioni e statistiche correttamente conservate.
-- [ ] I tre pulsanti sono visibili, allineati e rispondono; non è necessario eseguire `Elimina tutto…` sui documenti reali.
-- [ ] Modalità Chiara/Scura, passaggio con Tab e doppia conferma distruttiva senza eliminare file.
+- [x] I tre pulsanti sono **visibili e correttamente allineati**, con «Elimina tutto…» esteso alla larghezza complessiva, verificato dagli screenshot Chiaro/Scuro dell'autore.
+- [ ] Le **azioni** dei tre pulsanti e le protezioni di cancellazione richiedono ancora conferma funzionale; non usare documenti reali per prove distruttive.
+- [x] Impaginazione, assenza di vetro e rosso semibold verificati negli screenshot **Chiaro/Scuro** dell'autore.
+- [ ] Navigazione Tab/VoiceOver e doppia conferma distruttiva senza eliminare file ancora da verificare.
 - [ ] `bash ./scripts/test_0.6.1.sh` e `bash ./build.sh` superati dopo `git pull`.
 
 ## Collaudi su Mac — solo documenti fittizi e ambiente autorizzato
@@ -101,7 +103,8 @@ Per ogni prova annotare solo build, pass/fail, tipo di errore e presenza della c
 - [x] Verifica pre-invio del Portachiavi per sessione e tenant; menu manuale disabilitato quando `attempted`.
 - [x] **Tutte e cinque le suite offline superate sul Mac mini (13/10/2026):** UploadOutcome, ProtectedOperation, ConcurrentSession, MidnightReminder e CoreTests. L'autore conferma anche `bash ./build.sh` superato sulla revisione con promemoria delle 23:50, compresi AppleScript, icone, verifica Mach-O arm64/macOS 12.0 e firma ad hoc.
 - [x] **Avviso 23:50 — test offline Mac mini superato (13/10/2026):** quinto gruppo `MidnightReminderTests` passato, inclusi fascia 23:50–23:59, nessuna sessione, deduplicazione giornaliera e sessioni già in POST.
-- [ ] **Ultima rifinitura Impostazioni — compilazione e test visuale Mac mini:** controllare assenza del vetro, pulsanti allineati, «Elimina tutto…» largo 340 pt con testo rosso semibold, temi Chiaro/Scuro, navigazione Tab/VoiceOver e permessi macOS. Il banner reale delle 23:50 con Word ancora aperto non è stato ancora verificato.
+- [x] **Impostazioni — collaudo grafico Mac mini completato:** screenshot Chiaro/Scuro confermati dall'autore, tre pulsanti allineati e «Elimina tutto…» rosso semibold, senza effetto vetro aggiuntivo. La finestra si apre dopo il fix Auto Layout.
+- [ ] **Controlli ancora aperti:** azioni dei pulsanti, Tab/VoiceOver, permessi macOS, banner reale delle 23:50 con Word aperto e prove di rete/Portachiavi.
 - [ ] **Prova end-to-end di rete interrotta** su dati fittizi.
 - [ ] **Prova Portachiavi negato/bloccato** e crash/riavvio post-`attempted`.
 - [ ] Conferma della regressione funzionale su documenti 1/3 e della separazione di due tenant.
