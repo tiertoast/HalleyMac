@@ -29,13 +29,26 @@ La suite verifica:
 
 **Nota:** questi test sono deterministici e offline, ma non simulano il comportamento di un server Halley reale né il Portachiavi macOS in condizioni di errore. Non considerarli automaticamente come collaudo end-to-end.
 
+## Chiarimenti sul comportamento osservato di Halley web
+
+**Prove multi-browser già effettuate dall'autore:** 2–3 documenti simultanei su più schede dello stesso browser **e** su browser diversi, con autenticazione distinta per ogni pagina, risultano funzionanti nella 0.6.0. Queste prove verificano richieste indipendenti dello **stesso ambiente/ente**, non la separazione fra tenant differenti.
+
+**Due tenant distinti** significa due gestionali Halley con **host differenti**, ad esempio `ente-a.halleyas.com` e `ente-b.halleyas.com` (nomi solo illustrativi), ciascuno con proprio `nrec`: anche usando due browser/login sul medesimo host si tratta comunque dello stesso tenant. **Se non si dispone di un secondo ente autorizzato, non effettuare questo collaudo end-to-end**: l'isolamento è già coperto dai test offline e la prova reale rimane non eseguita.
+
+**Attesa del browser:** secondo l'osservazione dell'autore, ogni scheda Halley resta in attesa finché il plugin non restituisce la risposta; non riceve automaticamente lo stato di Word. La sessione del browser/gestionale è distinta dalla sessione locale conservata in HalleyMac.
+
+**Reset quotidiano segnalato alle ore 00:00:** l'autore osserva che Halley web azzera le sessioni aperte e richiede un nuovo login. Non assumere che un `nrec` salvato prima della mezzanotte resti valido o che un HTTP `200 + OK` dopo il reset sblocchi la vecchia scheda. Per questa prima tranche evitare test distruttivi attraversando la mezzanotte. Verificare prima lo stato sul portale dopo il nuovo accesso; per un RTF ancora da consegnare, avviare eventualmente una nuova richiesta e riportare il testo salvato **senza ripetere una POST incerta**. La validità server effettiva dopo il reset resta da collaudare.
+
+**Nota sui test locali:** il primo run su Mac mini ha superato UploadOutcome, ProtectedOperation e ConcurrentSession, ma `CoreTests.swift:175` è fallito per un confronto di URL non normalizzati. Il confronto precedente dello stesso insieme di file, effettuato con `standardizedFileURL`, era passato. Il test è stato corretto per normalizzare tutti gli URL recuperati; rieseguire la suite e segnalare eventuali ulteriori asserzioni.
+
 ## Collaudi su Mac — solo documenti fittizi e ambiente autorizzato
 
 1. **Regressione funzionale:** un documento, poi tre contemporanei con chiusura fuori ordine; nessuna regressione dell'invio confermato, notifica silenziosa solo dopo HTTP 200 + OK.
 2. **Rete interrotta durante una POST di prova:** interrompere la connessione solamente su un'operazione **fittizia e sacrificabile**. Non presupporre che la richiesta non abbia raggiunto Halley. Controllare che app e Portachiavi lascino l'esito come incerto, conservino RTF, **non consentano un secondo POST** e invitino a verificare il portale.
 3. **Ripresa dopo riavvio con esito incerto:** dopo l'interruzione, riavviare HalleyMac. La copia deve essere disponibile nel menu di recupero, ma **senza «Invio manuale»** per lo stesso nrec già tentato.
 4. **Portachiavi non disponibile:** in un ambiente di test separato e senza modificare il Portachiavi di lavoro, simulare accesso negato/bloccato. L'app deve conservare l'RTF e non inviare quando non può verificare lo stato protetto.
-5. **Due tenant autorizzati (se disponibili):** non confondere i documenti o l'identificativo di operazione; un host diverso non deve autorizzare il POST. Non pubblicare URL o numeri reali.
+5. **Due tenant distinti (solo se disponibili e autorizzati):** il collaudo multi-browser sullo stesso ente è già stato superato nella 0.6.0. Un secondo tenant richiede un **host Halley differente**. Non confondere i documenti o l'identificativo `nrec`; un host diverso non deve autorizzare il POST. Non pubblicare URL o numeri reali.
+6. **Reset sessioni alle 00:00 (da verificare con cautela):** non assumere che le vecchie operazioni rimangano valide dopo il nuovo login; nessuna ritrasmissione di una POST incerta. Usare solo copie fittizie e verificare il comportamento del portale prima di qualsiasi invio.
 
 Per ogni prova annotare solo build, pass/fail, tipo di errore e presenza della copia locale. **Non** pubblicare screenshot contenenti atti amministrativi, URL del tenant o ID.
 
