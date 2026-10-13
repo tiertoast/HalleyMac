@@ -400,69 +400,157 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     // Le copie protette hanno metadati minimi e sopravvivono all'uscita
     // imprevista dell'app. Non ripristiniamo automaticamente l'upload:
     // host, nrec e stato di ricezione del server non sono ricostruibili.
+    // Queste copie non sono necessariamente dovute a un crash: comprendono
+    // anche sessioni con esito incerto chiuse o rimosse dal registro attivo.
+    // Archiviazione ≠ ricevuta server; gli RTF restano recuperabili.
     private func refreshRecoveryMenu() {
         let active = Set(registry.sessionsInAdmissionOrder.map(\.id))
-        let recovered = HalleyDocumentStore.shared.recoverableDocuments(excluding: active)
-        recoveredMenuItem?.isHidden = recovered.isEmpty
-        recoveredMenuItem?.title = "Copie da verificare dopo riavvio (\(recovered.count))"
-        let submenu = NSMenu(title: "Copie da verificare dopo riavvio")
-        for (index, copy) in recovered.prefix(12).enumerated() {
-            let saved = try? HalleyOperationKeychain.shared.load(copy.id)
+        let store = HalleyDocumentStore.shared
+        let recovered = store.recoverableDocuments(excluding: active)
+        let archived = store.reviewedDocuments(excluding: active)
+
+        let formatter = DateFormatter()
+        formatter.dateStyle = .short
+        formatter.timeStyle = .short
+        func copyLabel(_ copy: HalleyRecoverableDocument, index: Int) -> String {
             let status: String
+            let saved = try? HalleyOperationKeychain.shared.load(copy.id)
             switch copy.state {
             case .pending:
                 status = saved?.stage == .attempted ? "Invio da verificare" : "Invio non confermato"
             case .uncertain: status = "Esito incerto"
             case .unclassified: status = "Stato sconosciuto"
             }
-            let item = NSMenuItem(title: "Copia \(index + 1) · \(status)",
+            let when = copy.createdAt == .distantPast ? "" :
+                " · " + formatter.string(from: copy.createdAt)
+            return "Copia \(index + 1) · \(status)\(when)"
+        }
+        func makeAction(_ title: String, selector: Selector, id: UUID) -> NSMenuItem {
+            let item = NSMenuItem(title: title, action: selector, keyEquivalent: "")
+            item.target = self
+            item.representedObject = id.uuidString
+            return item
+        }
+
+        recoveredMenuItem?.isHidden = recovered.isEmpty
+        recoveredMenuItem?.title = "Copie locali da verificare (\(recovered.count))"
+        let pendingMenu = NSMenu(title: "Copie locali da verificare")
+        for (index, copy) in recovered.prefix(12).enumerated() {
+            let item = NSMenuItem(title: copyLabel(copy, index: index),
                                   action: nil, keyEquivalent: "")
             let actions = NSMenu(title: "Copia \(index + 1)")
-            let open = NSMenuItem(title: "Mostra copia locale",
-                                  action: #selector(showRecoveredCopy(_:)), keyEquivalent: "")
-            open.target = self
-            open.representedObject = copy.id.uuidString
-            actions.addItem(open)
+            actions.addItem(makeAction("Mostra copia locale",
+                                       selector: #selector(showRecoveredCopy(_:)), id: copy.id))
+            let saved = try? HalleyOperationKeychain.shared.load(copy.id)
             if copy.allowsExplicitResume(with: saved),
                !recoveredUploadsInProgress.contains(copy.id) {
-                let send = NSMenuItem(title: "Invio manuale",
-                                      action: #selector(resumeRecoveredOperation(_:)), keyEquivalent: "")
-                send.target = self
-                send.representedObject = copy.id.uuidString
-                actions.addItem(send)
+                actions.addItem(makeAction("Invio manuale",
+                                           selector: #selector(resumeRecoveredOperation(_:)),
+                                           id: copy.id))
+            }
+            if !recoveredUploadsInProgress.contains(copy.id) {
+                actions.addItem(makeAction("Archivia avviso…",
+                                           selector: #selector(archiveRecoveredCopy(_:)),
+                                           id: copy.id))
             }
             item.submenu = actions
-            submenu.addItem(item)
+            pendingMenu.addItem(item)
         }
         if recovered.count > 12 {
-            let remaining = NSMenuItem(title: "Altre \(recovered.count - 12) copie nella cartella…",
-                                       action: #selector(showAllDocuments), keyEquivalent: "")
-            remaining.target = self
-            submenu.addItem(remaining)
+            pendingMenu.addItem(makeAction(
+                "Altre \(recovered.count - 12) copie nella cartella…",
+                selector: #selector(showAllDocuments), id: UUID()))
         }
         if !recovered.isEmpty {
-            submenu.addItem(NSMenuItem.separator())
-            let help = NSMenuItem(title: "Come recuperare senza invii duplicati…",
-                                  action: #selector(showRecoveryHelp), keyEquivalent: "")
-            help.target = self
-            submenu.addItem(help)
+            pendingMenu.addItem(NSMenuItem.separator())
+            pendingMenu.addItem(makeAction("Perché queste copie sono qui?…",
+                                           selector: #selector(showRecoveryHelp), id: UUID()))
         }
-        recoveredMenuItem?.submenu = submenu
+        recoveredMenuItem?.submenu = pendingMenu
+
+        archivedMenuItem?.isHidden = archived.isEmpty
+        archivedMenuItem?.title = "Copie archiviate (\(archived.count))"
+        let archiveMenu = NSMenu(title: "Copie archiviate")
+        for (index, copy) in archived.prefix(12).enumerated() {
+            let item = NSMenuItem(title: copyLabel(copy, index: index),
+                                  action: nil, keyEquivalent: "")
+            let actions = NSMenu(title: "Copia archiviata \(index + 1)")
+            actions.addItem(makeAction("Mostra copia locale",
+                                       selector: #selector(showRecoveredCopy(_:)), id: copy.id))
+            actions.addItem(makeAction("Ripristina avviso",
+                                       selector: #selector(restoreArchivedCopy(_:)), id: copy.id))
+            item.submenu = actions
+            archiveMenu.addItem(item)
+        }
+        if archived.count > 12 {
+            archiveMenu.addItem(makeAction(
+                "Altre \(archived.count - 12) copie nella cartella…",
+                selector: #selector(showAllDocuments), id: UUID()))
+        }
+        archivedMenuItem?.submenu = archiveMenu
     }
 
     @objc private func showRecoveredCopy(_ sender: NSMenuItem) {
         guard let raw = sender.representedObject as? String,
               let id = UUID(uuidString: raw) else { return }
-        // Rileggere dallo store: il file potrebbe essere stato spostato o cancellato.
         let active = Set(registry.sessionsInAdmissionOrder.map(\.id))
-        guard let copy = HalleyDocumentStore.shared
-            .recoverableDocuments(excluding: active)
-            .first(where: { $0.id == id }) else {
+        let store = HalleyDocumentStore.shared
+        let copy = (store.recoverableDocuments(excluding: active) +
+                    store.reviewedDocuments(excluding: active)).first { $0.id == id }
+        guard let file = copy?.documentURL else {
             refreshRecoveryMenu()
             alert("Questa copia locale non è più disponibile.")
             return
         }
-        NSWorkspace.shared.open(copy.documentURL.deletingLastPathComponent())
+        NSWorkspace.shared.open(file.deletingLastPathComponent())
+    }
+
+    @objc private func archiveRecoveredCopy(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String,
+              let id = UUID(uuidString: raw),
+              !recoveredUploadsInProgress.contains(id),
+              registry.session(id: id) == nil else { return }
+        let store = HalleyDocumentStore.shared
+        guard let copy = store.recoverableDocuments().first(where: { $0.id == id }) else {
+            refreshRecoveryMenu()
+            return
+        }
+        let confirm = NSAlert()
+        confirm.messageText = "Archiviare l'avviso di questa copia?"
+        confirm.informativeText = """
+            Questo documento non risulta confermato da Halley.
+
+            Archiviando l'avviso, la copia RTF resta protetta nella cartella locale e sarà accessibile da «Copie archiviate». Potrai ripristinare l'avviso quando vuoi.
+
+            Nessun documento viene inviato o cancellato.
+            """
+        confirm.alertStyle = .informational
+        confirm.addButton(withTitle: "Archivia avviso")
+        confirm.addButton(withTitle: "Annulla")
+        NSApp.activate(ignoringOtherApps: true)
+        guard confirm.runModal() == .alertFirstButtonReturn else { return }
+        do {
+            try store.markReviewed(documentURL: copy.documentURL)
+            log("operation.notice_dismissed")
+            refreshRecoveryMenu()
+        } catch {
+            alert("Impossibile archiviare l'avviso. La copia locale resta protetta.")
+        }
+    }
+
+    @objc private func restoreArchivedCopy(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String,
+              let id = UUID(uuidString: raw),
+              !recoveredUploadsInProgress.contains(id),
+              registry.session(id: id) == nil,
+              let copy = HalleyDocumentStore.shared.reviewedDocuments()
+                  .first(where: { $0.id == id }) else { return }
+        do {
+            try HalleyDocumentStore.shared.restoreReview(documentURL: copy.documentURL)
+            refreshRecoveryMenu()
+        } catch {
+            alert("Impossibile ripristinare l'avviso. La copia locale resta protetta.")
+        }
     }
 
     private func endRecoveredTransfer(_ id: UUID, notice: String?) {
