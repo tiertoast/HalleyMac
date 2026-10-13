@@ -8,8 +8,9 @@ mkdir -p "$OUTPUT_DIR"
 OUTPUT_DIR="$(cd "$OUTPUT_DIR" && pwd)"
 APP="$PWD/dist/HalleyMac.app"
 DMG="$OUTPUT_DIR/HalleyMac-0.6.1-beta-build21-arm64.dmg"
-if [ -e "$DMG" ]; then
-  echo "ERRORE: DMG Build 21 già presente: spostalo o scegli una cartella output diversa prima di procedere."
+if [ -e "$DMG" ] || [ -e "$OUTPUT_DIR/DMG_SHA256SUMS.txt" ]; then
+  echo "ERRORE: il DMG Build 21 o il file dei checksum esiste già nella cartella $OUTPUT_DIR."
+  echo "Scegli una cartella output nuova (ad esempio artifacts-061) per non sovrascrivere altri rilasci."
   exit 1
 fi
 BG=""
