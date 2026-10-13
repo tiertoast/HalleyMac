@@ -1,8 +1,8 @@
 # Piano di verifica e regressione — HalleyMac
 
-## Release candidate 0.6.0 Beta · Build 20 — collaudo prima della pubblicazione
+## Collaudo storico della 0.6.0 Beta · Build 20 (pubblicata il 13 ottobre 2026)
 
-**Release in preparazione.** Il software della tranche Keychain e' stato collaudato dall'autore sul Mac mini, inclusa la notifica silenziosa; resta obbligatoria la prova della **build installata dal DMG definitivo** prima di tag e GitHub Release.
+**Release pubblicata:** l'autore ha confermato i collaudi su Mac mini, inclusa la Build 20 installata dal DMG, notifica silenziosa e dialoghi finali. La checklist seguente resta una procedura di regressione ripetibile per gli aggiornamenti futuri. Per test di guasto ancora aperti, vedere la [roadmap 0.6.x](ROADMAP.md).
 
 1. Dal branch `release/0.6.0-beta-build20`, chiudi gli altri HalleyMac e salva tutte le modifiche Word. Esegui i tre test offline:
    ```bash
@@ -29,7 +29,7 @@
 
 
 
-## 0.6.0 — Ripresa manuale originale tramite Portachiavi (quarta tranche, NON pubblicata)
+## 0.6.0 — Ripresa manuale originale tramite Portachiavi (test storico della Build 20)
 
 **Obiettivo:** se HalleyMac viene chiuso mentre Word ha uno o più documenti in modifica, Halley web rimane in attesa. Il recupero di RTF locali da solo non conclude l'operazione. Per le nuove sessioni di questa tranche, l'app conserva **host e nrec** nel Portachiavi macOS e permette **un solo completamento manuale** quando nessuna POST documento risulta tentata.
 
@@ -66,10 +66,10 @@ bash ./build.sh
 - [ ] Sessione web scaduta: verificare cosa fa Halley dopo HTTP 200 + OK; la risposta di trasporto da sola non prova l'aggiornamento del tab.
 - [ ] Il nuovo sistema non riprende invii gia' tentati e non ripristina automaticamente Word/il browser.
 
-**La versione distribuita rimane 0.5.2 Beta Build 19.** Nessuna Action o DMG di rilascio durante questa fase.
+**Questa sezione descrive test eseguiti prima della pubblicazione 0.6.0 Beta Build 20.** Le prove di guasto ancora indicate non sono da considerare superate per effetto della pubblicazione.
 
 
-## 0.6.0 — Recupero sicuro delle copie dopo riavvio (PR sperimentale)
+## 0.6.0 — Recupero sicuro delle copie dopo riavvio (test storico)
 
 **Ambito:** rendere nuovamente accessibili i file RTF protetti, non riprendere automaticamente il caricamento interrotto. Il manifest locale non contiene l'host, il numero `nrec` o le istruzioni di invio: **non è possibile effettuare una POST di recupero sicura dopo il riavvio**. Non sperimentare su atti amministrativi reali.
 
@@ -84,7 +84,7 @@ bash ./build.sh
 **Limitazione intenzionale:** al riavvio non esiste un token/istruzione di rete persistente per reinviare automaticamente lo stesso RTF. Se il documento è stato già ricevuto da Halley, non ripetere il POST senza verifica. Il completamento end-to-end del recupero deve essere provato con atti fittizi e autorizzati.
 
 
-## Sviluppo 0.6.0 — Controller multi-documento (collaudo Mac obbligatorio)
+## 0.6.0 — Controller multi-documento (regressioni e test residui)
 
 **Non pubblicato.** Questa tranche è stata compilata, installata e collaudata sul Mac mini per l'editing simultaneo di tre documenti. È stato inoltre superato il test di chiusura forzata di Word con due copie recuperate e inviate manualmente. Restano da collaudare perdita di rete/POST incerto, riavvio di HalleyMac e permessi di Automazione negati. Usare esclusivamente documenti fittizi e ambienti autorizzati.
 
