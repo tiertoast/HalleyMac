@@ -7,6 +7,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     private var statusItem: NSStatusItem?
     private var statusMenuItem: NSMenuItem?
     private var sessionMenuItem: NSMenuItem?
+    private var recoveredMenuItem: NSMenuItem?
     private var autoUploadMenuItem: NSMenuItem?
     private var autoUploadEnabled = true
     private var cleanupTimer: Timer?
@@ -99,6 +100,11 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         active.submenu = NSMenu(title: "Documenti in lavorazione")
         sessionMenuItem = active
         menu.addItem(active)
+        let recovered = NSMenuItem(title: "Copie da verificare dopo riavvio", action: nil, keyEquivalent: "")
+        recovered.submenu = NSMenu(title: "Copie da verificare dopo riavvio")
+        recovered.isHidden = true
+        recoveredMenuItem = recovered
+        menu.addItem(recovered)
         let documents = NSMenuItem(title: "Apri cartella documenti temporanei", action: #selector(showAllDocuments), keyEquivalent: "")
         documents.target = self
         menu.addItem(documents)
@@ -296,6 +302,70 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             state = "Apertura documento · \(list.count)/3"
         } else { state = "Documento in modifica · \(list.count)/3" }
         updateStatus(state)
+        refreshRecoveryMenu()
+    }
+
+    // Le copie protette hanno metadati minimi e sopravvivono all'uscita
+    // imprevista dell'app. Non ripristiniamo automaticamente l'upload:
+    // host, nrec e stato di ricezione del server non sono ricostruibili.
+    private func refreshRecoveryMenu() {
+        let active = Set(registry.sessionsInAdmissionOrder.map(\.id))
+        let recovered = HalleyDocumentStore.shared.recoverableDocuments(excluding: active)
+        recoveredMenuItem?.isHidden = recovered.isEmpty
+        recoveredMenuItem?.title = "Copie da verificare dopo riavvio (\(recovered.count))"
+        let submenu = NSMenu(title: "Copie da verificare dopo riavvio")
+        for (index, copy) in recovered.prefix(12).enumerated() {
+            let status: String
+            switch copy.state {
+            case .pending: status = "Invio non confermato"
+            case .uncertain: status = "Esito incerto"
+            case .unclassified: status = "Stato sconosciuto"
+            }
+            let item = NSMenuItem(title: "Copia \(index + 1) · \(status)",
+                                  action: #selector(showRecoveredCopy(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = copy.id.uuidString
+            submenu.addItem(item)
+        }
+        if recovered.count > 12 {
+            let remaining = NSMenuItem(title: "Altre \(recovered.count - 12) copie nella cartella…",
+                                       action: #selector(showAllDocuments), keyEquivalent: "")
+            remaining.target = self
+            submenu.addItem(remaining)
+        }
+        if !recovered.isEmpty {
+            submenu.addItem(NSMenuItem.separator())
+            let help = NSMenuItem(title: "Come recuperare senza invii duplicati…",
+                                  action: #selector(showRecoveryHelp), keyEquivalent: "")
+            help.target = self
+            submenu.addItem(help)
+        }
+        recoveredMenuItem?.submenu = submenu
+    }
+
+    @objc private func showRecoveredCopy(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String,
+              let id = UUID(uuidString: raw) else { return }
+        // Rileggere dallo store: il file potrebbe essere stato spostato o cancellato.
+        let active = Set(registry.sessionsInAdmissionOrder.map(\.id))
+        guard let copy = HalleyDocumentStore.shared
+            .recoverableDocuments(excluding: active)
+            .first(where: { $0.id == id }) else {
+            refreshRecoveryMenu()
+            alert("Questa copia locale non è più disponibile.")
+            return
+        }
+        NSWorkspace.shared.open(copy.documentURL.deletingLastPathComponent())
+    }
+
+    @objc private func showRecoveryHelp() {
+        let message = NSAlert()
+        message.messageText = "Recupero sicuro dopo riavvio"
+        message.informativeText = "Le copie locali sono state conservate, ma non è possibile determinare in modo affidabile se Halley abbia già ricevuto un invio precedente. Nessun file sarà inviato automaticamente. Apri la copia, verifica nel portale Halley l'atto corretto e l'eventuale invio già ricevuto. Se serve recuperare modifiche non trasmesse, avvia una NUOVA «Modifica testo» per quell'atto e riporta il contenuto salvato nella nuova sessione verificandolo attentamente prima di chiuderla. Non riutilizzare una copia vecchia per un atto diverso."
+        message.alertStyle = .informational
+        message.addButton(withTitle: "Ho capito")
+        NSApp.activate(ignoringOtherApps: true)
+        message.runModal()
     }
 
     @objc private func showLog() {
