@@ -3,7 +3,7 @@ import Carbon
 import Foundation
 
 // Client menu-bar: coordina protocollo Halley, Word e interfaccia macOS.
-final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDelegate {
+final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem?
     private var statusMenuItems: [NSMenuItem] = []
     private var sessionMenuItem: NSMenuItem?
@@ -74,6 +74,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             item.button?.setAccessibilityHelp("Apri il menu di HalleyMac per conoscere lo stato delle operazioni")
         }
         let menu = NSMenu()
+        menu.delegate = self
         menu.appearance = HalleySettings.appearanceMode.nativeAppearance
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
         let heading = NSMenuItem(title: "HalleyMac \(version) Beta", action: nil, keyEquivalent: "")
@@ -251,7 +252,17 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         }
     }
 
+    // Ricostruisce le voci a ogni apertura del menu: copre anche
+    // cancellazioni effettuate nel Finder quando l'app era già avviata.
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        guard menu === statusItem?.menu else { return }
+        refreshSessionMenu()
+    }
+
     @objc private func showPreferencesWindow() {
+        HalleyPreferencesWindow.shared.onDocumentMenuChanged = { [weak self] in
+            self?.refreshSessionMenu()
+        }
         HalleyPreferencesWindow.shared.onAppearanceChanged = { [weak self] in
             guard let self = self else { return }
             self.statusItem?.menu?.appearance = HalleySettings.appearanceMode.nativeAppearance
@@ -407,7 +418,10 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         let active = Set(registry.sessionsInAdmissionOrder.map(\.id))
         let store = HalleyDocumentStore.shared
         let recovered = store.recoverableDocuments(excluding: active)
-        let archived = store.reviewedDocuments(excluding: active)
+        // Nascondere il sottomenu e' una scelta grafica: il marker locale
+        // e le copie RTF archiviate NON vengono modificati.
+        let archived = HalleySettings.showArchivedCopiesInMenu
+            ? store.reviewedDocuments(excluding: active) : []
 
         let formatter = DateFormatter()
         formatter.dateStyle = .short
