@@ -85,6 +85,21 @@ La prima revisione che allineava `Elimina tutto…` ai due pulsanti superiori ha
 - [ ] Navigazione Tab/VoiceOver e doppia conferma distruttiva senza eliminare file ancora da verificare.
 - [ ] `bash ./scripts/test_0.6.1.sh` e `bash ./build.sh` superati dopo `git pull`.
 
+## Test 1 e Test 2 sul nuovo Mac — esiti osservati (13/10/2026)
+
+L'autore ha confermato **Test 1 positivo**: il normale invio Word → Halley funziona nella build sperimentale 0.6.1.
+
+Per il **Test 2**, l'autore ha disconnesso il Mac dopo aver aperto un documento di prova in Word e prima di chiuderlo. L'app ha mostrato correttamente il messaggio di invio non confermato per connessione interrotta/scaduta; dopo la riconnessione è rimasto lo stato «Invio da verificare», con «Mostra copia locale» e **senza comando per ritentare la POST**. L'autore ha inoltre osservato che la scheda Halley web si è liberata. **Questa prova non dimostra un'interruzione avvenuta a metà di una POST realmente già in transito**, né che tutti i server Halley liberino la scheda in caso di perdita rete.
+
+### Rifiniture UX richieste in conseguenza dei test — implementate, da collaudare
+
+- **Errore invio:** titolo «Invio non confermato» e tre paragrafi separati (mancata conferma, motivo, copia protetta e verifica sul portale), pulsanti «Ho capito» / «Mostra copia locale».
+- **Elenco sessioni:** comando rinominato **«Ho verificato: rimuovi avviso…»**. La conferma spiega che rimuove soltanto la segnalazione dal registro attivo, **non** modifica la scheda web, **non** invia il documento e **non** registra un ACK. La copia locale resta protetta e compare nell'elenco copie recuperabili.
+- **Riepilogo in alto al menu:** fase modifica separata da fase da verificare, in **righe grigie distinte**; anche invio e apertura hanno contatori propri. «Sessioni Halley (N/3)» indica quanti **slot locali** sono occupati, comprese le segnalazioni da verificare finché non vengono rimosse.
+- **Nuova suite offline `SessionStatusTests.swift`:** deve verificare 1 modifica + 1 invio incerto, altre fasi, rilascio dell'avviso e capacità ancora occupata. È stata aggiunta a `scripts/test_0.6.1.sh` (ora **sei** suite).
+
+**Retest Mac necessario:** `bash ./scripts/test_0.6.1.sh && bash ./build.sh`; riprodurre un documento in modifica più uno da verificare, controllare due righe grigie, verificare «Mostra copia locale», annullare una volta la rimozione dell'avviso e poi completarla senza cancellare file né inviare un secondo POST. Il test di Portachiavi negato e la simulazione di perdita rete a metà POST restano aperti.
+
 ## Collaudi su Mac — solo documenti fittizi e ambiente autorizzato
 
 1. **Regressione funzionale:** un documento, poi tre contemporanei con chiusura fuori ordine; nessuna regressione dell'invio confermato, notifica silenziosa solo dopo HTTP 200 + OK.
@@ -104,8 +119,10 @@ Per ogni prova annotare solo build, pass/fail, tipo di errore e presenza della c
 - [x] **Tutte e cinque le suite offline superate sul Mac mini (13/10/2026):** UploadOutcome, ProtectedOperation, ConcurrentSession, MidnightReminder e CoreTests. L'autore conferma anche `bash ./build.sh` superato sulla revisione con promemoria delle 23:50, compresi AppleScript, icone, verifica Mach-O arm64/macOS 12.0 e firma ad hoc.
 - [x] **Avviso 23:50 — test offline Mac mini superato (13/10/2026):** quinto gruppo `MidnightReminderTests` passato, inclusi fascia 23:50–23:59, nessuna sessione, deduplicazione giornaliera e sessioni già in POST.
 - [x] **Impostazioni — collaudo grafico Mac mini completato:** screenshot Chiaro/Scuro confermati dall'autore, tre pulsanti allineati e «Elimina tutto…» rosso semibold, senza effetto vetro aggiuntivo. La finestra si apre dopo il fix Auto Layout.
-- [ ] **Controlli ancora aperti:** Tab/VoiceOver, doppia conferma distruttiva annullata senza eliminazioni, permessi macOS, banner reale delle 23:50 con Word aperto e prove di rete/Portachiavi. I pulsanti sono stati confermati funzionanti dall'autore.
-- [ ] **Prova end-to-end di rete interrotta** su dati fittizi.
+- [ ] **Controlli ancora aperti:** Tab/VoiceOver, doppia conferma distruttiva annullata senza eliminazioni, permessi macOS, banner reale delle 23:50 con Word aperto e Portachiavi negato. I pulsanti sono stati confermati funzionanti dall'autore.
+- [ ] **Nuova presentazione avvisi e stati separati:** sei suite offline e compilazione Mac; test UI 1 Word in modifica + 1 invio incerto, conferma di sola rimozione avviso, file ancora recuperabile e nessun secondo POST.
+- [x] **Disconnessione prima della chiusura Word su documento fittizio:** esito incerto, RTF protetto, nessun comando di re-POST, scheda Halley liberata secondo l'osservazione dell'autore.
+- [ ] **Perdita di rete esattamente durante la POST in transito**, distinta dalla prova precedente, ancora da simulare in ambiente controllato.
 - [ ] **Prova Portachiavi negato/bloccato** e crash/riavvio post-`attempted`.
 - [ ] Conferma della regressione funzionale su documenti 1/3 e della separazione di due tenant.
 - [ ] Build/DMG, checksum, test installazione e successiva approvazione al rilascio.
