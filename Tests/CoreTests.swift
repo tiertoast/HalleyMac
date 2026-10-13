@@ -256,7 +256,7 @@ import Foundation
         })
         // Se l'RTF viene modificato DOPO l'archiviazione, l'avviso ritorna:
         // un marker creato per una copia vecchia non puo' nascondere la nuova.
-        try Data("{\\\\rtf1\\\\ansi COPIA RIELABORATA}".utf8).write(to: legacy)
+        try Data("{\\rtf1\\ansi COPIA RIELABORATA}".utf8).write(to: legacy)
         assert(afterRestart.recoverableDocuments().contains {
             sameDocument($0.documentURL, legacy)
         })
