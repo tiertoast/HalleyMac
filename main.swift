@@ -22,6 +22,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     // originale. La richiesta AppleScript, invece, viene serializzata.
     private struct WordMonitor {
         var closeTracker = DocumentCloseTracker()
+        var consecutiveTransientErrors = 0
         let original: Data
         let startedAt: Date
         var enabled: Bool = true
@@ -583,10 +584,22 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                   self.wordMonitors[id] != nil else { return }
             switch result {
             case .success(let state):
+                // Anche una risposta CLOSED ripristina il conteggio, ma la POST
+                // richiede comunque OPEN osservato e due letture stabili.
+                self.wordMonitors[id]?.consecutiveTransientErrors = 0
                 self.processWordStatus(state, sessionID: id, file: file)
             case .failure(let error):
                 let code = (error as NSError).code
                 self.log("word.monitor_osascript_error_code.\(code)")
+                if var monitor = self.wordMonitors[id] {
+                    monitor.consecutiveTransientErrors += 1
+                    self.wordMonitors[id] = monitor
+                    if WordMonitorRetryPolicy.shouldRetry(
+                        code: code, consecutiveFailures: monitor.consecutiveTransientErrors) {
+                        self.log("word.monitor_transient_retry")
+                        return  // La sessione resta in modifica; nessun upload.
+                    }
+                }
                 let message: String
                 switch code {
                 case -1743:
@@ -597,6 +610,8 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                     message = "Microsoft Word non ha gestito il comando AppleScript (codice -1708)."
                 case -1728:
                     message = "Microsoft Word non riconosce una proprietà del documento (codice -1728)."
+                case -1700:
+                    message = "Word ha restituito un percorso documento temporaneamente non leggibile (codice -1700). Dopo alcuni tentativi non è stato possibile verificare la chiusura."
                 case -1712:
                     message = "Microsoft Word non ha risposto entro il limite previsto (codice -1712)."
                 default:
