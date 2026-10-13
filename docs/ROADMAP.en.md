@@ -59,6 +59,8 @@ Version 0.6.0 supports up to **three concurrent Halley document operations**, ea
 Open tracking: [issue #4](https://github.com/tiertoast/HalleyMac/issues/4) (reliability), [#3](https://github.com/tiertoast/HalleyMac/issues/3) (compatibility) and [#2](https://github.com/tiertoast/HalleyMac/issues/2) (optional error notifications).
 
 ### High priority — 0.6.1
+
+**First tranche in progress on branch `feature/0.6.1-upload-outcomes`:** fail-closed upload outcome classification shared by standard and recovered operations, synthetic offline tests for transport failures/wrong response host/status/ACK, and explicit denial of another POST when the Keychain record is already `attempted` or does not match the current tenant. **Not yet built/tested on the Mac mini.** See [0.6.1 test plan](TESTPLAN_0.6.1.md).
 - [ ] **Network loss or timeout during POST:** simulate an interrupted upload, retain RTF and persistent `attempted` state, never retry without verifying the server.
 - [ ] **Denied or locked Keychain:** safely refuse unprotected transfers, keep the RTF and audit stale Keychain records.
 - [ ] **Crash/restart around the upload attempt:** verify no duplicate uploads and no false confirmation before and after `attempted`.
