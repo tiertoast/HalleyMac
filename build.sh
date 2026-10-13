@@ -25,7 +25,8 @@ if [ "$PLIST_MIN_MACOS" != "$MIN_MACOS" ]; then
 fi
 xcrun swiftc -target "arm64-apple-macosx${MIN_MACOS}" -O \
   -framework AppKit -framework Carbon -framework UserNotifications -framework Security \
-  HalleyCore.swift HalleyUploadOutcome.swift HalleySessionRegistry.swift HalleyProtectedOperation.swift \
+  HalleyCore.swift HalleyUploadOutcome.swift HalleySessionRegistry.swift HalleyMidnightReminderPolicy.swift \
+  HalleyProtectedOperation.swift \
   HalleyOperationKeychain.swift HalleyDocumentStore.swift \
   HalleyEventLogger.swift HalleyNotificationService.swift \
   HalleyAboutWindow.swift HalleyPreferencesWindow.swift main.swift \
