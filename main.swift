@@ -516,16 +516,15 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                 DispatchQueue.main.async {
                     guard let self = self,
                           self.recoveredUploadsInProgress.contains(copy.id) else { return }
-                    guard error == nil,
-                          let http = response as? HTTPURLResponse,
-                          http.url?.scheme == "https", http.url?.host == key.host,
-                          http.url?.path == HalleyStartMessage.endpointPath,
-                          http.statusCode == 200,
-                          let data = data, data.count <= 1024,
-                          HalleyStartMessage.acknowledges(data) else {
+                    let outcome = HalleyUploadOutcomePolicy.evaluate(
+                        response: response as? HTTPURLResponse, data: data,
+                        error: error, expectedHost: key.host,
+                        expectedPath: HalleyStartMessage.endpointPath)
+                    if case .uncertain(let reason) = outcome {
+                        self.log(reason.rawValue)
                         self.log("upload.uncertain")
                         self.endRecoveredTransfer(copy.id, notice:
-                            "L'invio dell'operazione originale NON e' confermato. La copia rimane protetta; non ritentare senza verifica in Halley.")
+                            "L'invio originale NON è confermato. \(reason.message)\n\nLa copia locale è protetta. Verifica Halley prima di qualsiasi nuova modifica.")
                         return
                     }
                     self.log("upload.ok")
@@ -1051,17 +1050,13 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             session.dataTask(with: request) { [weak self] data, response, error in
                 DispatchQueue.main.async {
                     guard let self = self, self.registry.session(id: id)?.phase == .uploading else { return }
-                    if let error = error {
-                        self.uploadFailed(sessionID: id, details: "Errore di rete: \(error.localizedDescription)")
-                        return
-                    }
-                    guard let http = response as? HTTPURLResponse,
-                          http.url?.scheme == "https", http.url?.host == pending.host,
-                          http.url?.path == HalleyStartMessage.endpointPath,
-                          http.statusCode == 200,
-                          let data = data, data.count <= 1024,
-                          HalleyStartMessage.acknowledges(data) else {
-                        self.uploadFailed(sessionID: id, details: "Il server non ha confermato con HTTP 200 e OK.")
+                    let outcome = HalleyUploadOutcomePolicy.evaluate(
+                        response: response as? HTTPURLResponse, data: data,
+                        error: error, expectedHost: pending.host,
+                        expectedPath: HalleyStartMessage.endpointPath)
+                    if case .uncertain(let reason) = outcome {
+                        self.log(reason.rawValue)
+                        self.uploadFailed(sessionID: id, details: reason.message)
                         return
                     }
                     self.log("upload.ok")
