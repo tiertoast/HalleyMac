@@ -312,9 +312,15 @@ final class HalleyPreferencesWindow: NSObject {
         removeAll.setAccessibilityHelp(
             "Operazione distruttiva: sposta tutte le copie locali nel Cestino dopo due conferme"
         )
-        removeAll.widthAnchor.constraint(equalTo: actions.widthAnchor).isActive = true
         stack.setCustomSpacing(12, after: actions)
         stack.addArrangedSubview(removeAll)
+        // I due controlli hanno ora un antenato comune (stack).
+        // Attivare il vincolo PRIMA di addArrangedSubview genera un'eccezione
+        // AppKit e impedisce l'apertura della finestra Impostazioni.
+        NSLayoutConstraint.activate([
+            removeAll.widthAnchor.constraint(equalTo: actions.widthAnchor),
+            removeAll.leadingAnchor.constraint(equalTo: actions.leadingAnchor)
+        ])
 
         let finalNote = help(
             "«Elimina tutto» sposta nel Cestino anche le copie non confermate, " +
