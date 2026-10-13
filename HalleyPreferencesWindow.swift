@@ -274,46 +274,46 @@ final class HalleyPreferencesWindow: NSObject {
         stack.addArrangedSubview(statistics)
         refreshStatistics()
 
-        // Un singolo gruppo di comandi non distruttivi usa Liquid Glass
-        // sui sistemi supportati; altrimenti resta un normale NSStackView.
-        // Non applicare il vetro a contenuti, note o comandi distruttivi.
+        // Comandi ordinari: due pulsanti AppKit allineati, senza superficie
+        // Liquid Glass aggiuntiva. Le larghezze sono esplicite e il pulsante
+        // distruttivo occupa ESATTAMENTE la larghezza complessiva del gruppo.
         let actions = NSStackView()
         actions.orientation = .horizontal
         actions.alignment = .centerY
         actions.spacing = 10
-        actions.edgeInsets = NSEdgeInsets(top: 5, left: 7, bottom: 5, right: 7)
 
         let folder = NSButton(title: "Apri cartella", target: self,
                               action: #selector(openDocuments))
         folder.bezelStyle = .rounded
         folder.setAccessibilityHelp("Apre la cartella locale protetta dei documenti HalleyMac")
+        folder.widthAnchor.constraint(equalToConstant: 135).isActive = true
         actions.addArrangedSubview(folder)
 
         let clean = NSButton(title: "Pulisci copie inviate…", target: self,
                              action: #selector(cleanAcknowledgedDocuments))
         clean.bezelStyle = .rounded
         clean.setAccessibilityHelp("Elimina soltanto copie inviate e verificate, dopo conferma")
+        clean.widthAnchor.constraint(equalToConstant: 195).isActive = true
         actions.addArrangedSubview(clean)
-
-        let actionsSurface: NSView
-        if #available(macOS 26.0, *) {
-            let glass = NSGlassEffectView()
-            glass.cornerRadius = 16
-            glass.contentView = actions
-            actionsSurface = glass
-        } else {
-            actionsSurface = actions
-        }
-        stack.addArrangedSubview(actionsSurface)
+        stack.addArrangedSubview(actions)
 
         let removeAll = NSButton(title: "Elimina tutto…", target: self,
                                  action: #selector(removeAllDocuments))
         removeAll.bezelStyle = .rounded
+        // Rosso semibold nativo, senza un nuovo sfondo o un controllo custom.
+        removeAll.attributedTitle = NSAttributedString(
+            string: "Elimina tutto…",
+            attributes: [
+                .font: NSFont.systemFont(ofSize: NSFont.systemFontSize, weight: .semibold),
+                .foregroundColor: NSColor.systemRed
+            ]
+        )
         removeAll.toolTip = "Include anche copie pendenti, incerte o create da versioni precedenti"
         removeAll.setAccessibilityHelp(
             "Operazione distruttiva: sposta tutte le copie locali nel Cestino dopo due conferme"
         )
-        stack.setCustomSpacing(12, after: actionsSurface)
+        removeAll.widthAnchor.constraint(equalTo: actions.widthAnchor).isActive = true
+        stack.setCustomSpacing(12, after: actions)
         stack.addArrangedSubview(removeAll)
 
         let finalNote = help(
