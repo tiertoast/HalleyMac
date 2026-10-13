@@ -71,7 +71,9 @@ Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzat
 - [x] Quarta richiesta rifiutata; recupero con invio manuale riuscito durante la prova iniziale con errore -1700. La seconda modifica dello stesso atto è impedita dal portale Halley (protezione interna non collaudata end-to-end).
 - [x] Chiusura forzata di Word con due documenti in modifica: due avvisi indipendenti, copie locali conservate e invii manuali conclusi correttamente su entrambi gli atti (test dell'autore, 13/10/2026).
 - [ ] Restano da provare: perdita rete/POST incerto, permessi Automazione revocati, due tenant distinti, riavvio di HalleyMac durante attività e timeout del portale; verificare la correttezza degli invii senza duplicazioni.
-- [ ] Recupero dopo riavvio app e rappresentazione affidabile di tutte le sessioni persistenti; verificare che il portale tolleri richieste sovrapposte.
+- [x] Prima fase del recupero dopo riavvio su branch dedicato: scansione sicura delle copie locali pendenti/incerte/non classificate e menu per aprire le cartelle senza eseguire POST o ricostruire credenziali/tenant/nrec. Le copie legate a sessioni attive sono escluse dall'elenco.
+- [ ] Collaudo su Mac del recupero dopo riavvio con due sessioni pendenti: verifica del menu, dell'accesso alle copie e dell'assenza di upload automatici. La ripresa automatica della sessione di rete **non è supportata** e non va dedotta dalla sola presenza del file.
+- [ ] Verificare che il portale tolleri richieste sovrapposte; considerare separatamente un'eventuale ripresa sicura delle operazioni solo con una futura soluzione che preservi privacy e impedisca invii duplicati.
 
 **Versione pubblica invariata:** 0.5.2 Beta Build 19. Il flusso simultaneo principale è stato collaudato su Mac mini; prima della Release 0.6.0 restano da completare i test di recupero e guasto.
 
