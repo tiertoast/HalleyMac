@@ -1,8 +1,8 @@
 # Verification and regression checklist — HalleyMac
 
-## 0.6.0 Beta · Build 20 release candidate — required installed-DMG acceptance
+## 0.6.0 Beta · Build 20 historical release acceptance (published October 13, 2026)
 
-**Not released yet.** The author reported successful multi-document and restart recovery tests on the Mac mini; the final Build 20 packaged installer **must** be independently checked before publishing the tag and GitHub Release.
+**Published pre-release:** the author confirmed installed Build 20 DMG acceptance, silent notifications and final dialog layout. The steps below are retained for future regression testing. Remaining fault scenarios are listed in the [0.6.x roadmap](ROADMAP.en.md).
 
 1. On `release/0.6.0-beta-build20`, close all HalleyMac processes and save any open Word files. Run `Tests/ProtectedOperationTests.swift`, `Tests/CoreTests.swift` and `Tests/ConcurrentSessionTests.swift` with the source files listed in the Italian test plan, followed by `bash ./build.sh`.
 2. Verify `CFBundleShortVersionString=0.6.0`, `CFBundleVersion=20`, arm64 and Mach-O `LC_BUILD_VERSION minos 12.0`. Run `plutil -lint` and strict code-signing checks and confirm `LICENSE`/`NOTICE` are bundled.
@@ -18,7 +18,7 @@
 
 
 
-## 0.6.0: Keychain-protected manual completion (experimental)
+## 0.6.0: Keychain-protected manual completion (historical Build 20 QA)
 
 The new recovery flow keeps the Halley host and operation ID in macOS Keychain, associated with the local session UUID. No upload is restarted automatically. A manual completion action is available only for a pending RTF with a valid prepared Keychain record and no prior document POST attempt.
 
@@ -44,10 +44,10 @@ The upload-attempt marker is persisted BEFORE sending. Network timeouts, crashes
 - Expired portal operation: verify browser behavior separately from HTTP acknowledgment.
 - If possible, test two authorized tenants without including identifying URLs, IDs or document content in the report.
 
-The published release remains 0.5.2 Beta Build 19. No GitHub Actions or new DMG is authorized.
+This section documents pre-release testing. 0.6.0 Beta Build 20 is now published; the unresolved failure-mode tests remain open.
 
 
-## 0.6.0 — Safe post-restart local-copy recovery (experimental PR)
+## 0.6.0 — Safe post-restart local-copy recovery (historical QA)
 
 **Scope:** expose protected RTF copies again, **not** resume interrupted uploads automatically. The on-disk manifest deliberately contains no tenant host, `nrec` or upload instructions, so a safe repeat POST cannot be reconstructed after a restart. Use authorized dummy acts only.
 
@@ -62,7 +62,7 @@ The published release remains 0.5.2 Beta Build 19. No GitHub Actions or new DMG 
 **Intentional limitation:** session-specific network instructions are not persisted, so automatic POST resumption cannot be performed safely. Always verify the target act on the portal before making another edit request.
 
 
-## 0.6.0 development — Concurrent controller (macOS acceptance required)
+## 0.6.0 — Concurrent controller (regression and remaining QA)
 
 **Not released.** The author has built, installed and tested three concurrent Word/Halley documents on the Mac mini, and passed the force-quit Word scenario with two documents recovered and manually uploaded. Network/uncertain POST, HalleyMac restart and denied Automation permissions remain to be tested. Use authorized dummy documents and environments only.
 
