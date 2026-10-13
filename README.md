@@ -4,20 +4,20 @@
 
 **Client macOS indipendente per la modifica dei documenti RTF negli ambienti web Halley.**
 
-**Ultima versione pubblicata: 0.6.0 Beta · Build 20** — [Scarica il DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.0-beta/HalleyMac-0.6.0-beta-build20-arm64.dmg) · [Checksum SHA-256](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.0-beta/DMG_SHA256SUMS.txt) · [Note di rilascio](docs/RELEASE_0.6.0.md)
+**Ultima versione pubblicata: 0.6.1 Beta · Build 21** — [Scarica il DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.1-beta/HalleyMac-0.6.1-beta-build21-arm64.dmg) · [Checksum SHA-256](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.1-beta/DMG_SHA256SUMS.txt) · [Note di rilascio](docs/RELEASE_0.6.1.md)
 
-**Release candidate in preparazione: 0.6.1 Beta · Build 21** — [Novità e limiti](docs/RELEASE_0.6.1.md). Migliora gli invii incerti, introduce il riepilogo distinto dei documenti, l'archiviazione reversibile degli avvisi, il promemoria delle 23:50 solo per Word non inviati e le nuove Impostazioni. **Il DMG 0.6.1 non è ancora pubblicato.**
+**Novità 0.6.1:** conferme di invio più rigorose, **stato separato dei documenti**, archiviazione reversibile degli avvisi, menu sempre aggiornato dopo la pulizia, **promemoria delle 23:50 solo con Word da inviare** e Impostazioni riorganizzate.
 
-**Novità 0.6.0:** fino a **3 documenti Halley simultanei**, invii indipendenti e recupero manuale dell'operazione originale dopo il riavvio. I dati minimi sono conservati nel Portachiavi macOS; gli invii incerti non vengono ritentati. [Versione precedente 0.5.2 Beta · Build 19](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta).
+**Confermato dalla 0.6.0:** fino a **3 documenti Halley simultanei** e ripresa manuale dell'operazione originale dopo riavvio, se nessuna POST è stata tentata. [Versione precedente: 0.6.0 Beta · Build 20](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta).
 
-> **Compatibilità:** la Build 20 è stata collaudata su Mac mini Apple Silicon. Il target dichiarato è macOS 12.0, ma la compatibilità con tutte le versioni macOS 12+ non è stata verificata. App firmata ad hoc e non notarizzata.
+> **Compatibilità:** Build 21 per **Apple Silicon**; il target dichiarato è macOS 12.0, ma non tutte le versioni 12+ sono state collaudate. App firmata ad hoc e **non notarizzata**. Un test con rete disconnessa prima della chiusura Word è passato; restano da testare Portachiavi negato e disconnessione durante una POST già in corso.
 
 
 HalleyMac collega il protocollo `halley://` al flusso di modifica in **Microsoft Word per macOS**. Gestisce l'apertura del documento, ne monitora la chiusura e trasmette al gestionale il file RTF salvato, anche quando non sono state apportate modifiche.
 
 > **Progetto non ufficiale.** HalleyMac è sviluppato in modo indipendente, non è affiliato né ufficialmente supportato da Halley. È distribuito come **Beta** per ambienti autorizzati; non è garantita la compatibilità con tutte le installazioni. Il sorgente è concesso secondo [PolyForm Noncommercial 1.0.0](LICENSE): la disponibilità pubblica del codice non autorizza usi commerciali.
 
-## Funzionalità attuali (0.6.0 Beta)
+## Funzionalità attuali (0.6.1 Beta)
 
 ### Integrazione con Halley e Word
 
@@ -60,8 +60,8 @@ HalleyMac è un'app della **barra dei menu**: normalmente non compare nel Dock. 
 
 ## Installazione
 
-1. Apri la [Release 0.6.0 Beta — Build 20](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta) e scarica **`HalleyMac-0.6.0-beta-build20-arm64.dmg`** e il relativo **`DMG_SHA256SUMS.txt`**. Verifica con `shasum -a 256 -c DMG_SHA256SUMS.txt` dalla stessa cartella.
-2. Chiudi eventuali istanze di HalleyMac già aperte.
+1. Apri la [Release 0.6.1 Beta — Build 21](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta) e scarica **`HalleyMac-0.6.1-beta-build21-arm64.dmg`** e **`DMG_SHA256SUMS.txt`**. Verifica con `shasum -a 256 -c DMG_SHA256SUMS.txt` dalla stessa cartella.
+2. Completa e chiudi le sessioni Word/Halley eventualmente in corso, poi esci da HalleyMac.
 3. Apri il DMG e trascina **HalleyMac** nella cartella **Applicazioni**; sostituisci la versione precedente se richiesto.
 4. Avvia HalleyMac da Applicazioni e autorizza il controllo di Word quando macOS lo richiede.
 5. Quando HalleyMac è attivo, usa la **cometa nella barra dei menu** per aprire Impostazioni, Informazioni o il registro diagnostico.
@@ -97,14 +97,13 @@ Per creare localmente il DMG dopo la compilazione (richiede Python **3.9+** e ac
 
 ```bash
 bash ./scripts/build_dmg.sh artifacts
-# Installer: artifacts/HalleyMac-0.6.0-beta-build20-arm64.dmg
+# Installer: artifacts/HalleyMac-0.6.1-beta-build21-arm64.dmg
 ```
 
 Test offline del protocollo e della gestione dei documenti:
 
 ```bash
-xcrun swiftc HalleyCore.swift HalleyProtectedOperation.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests
-/tmp/halley-core-tests
+bash ./scripts/test_0.6.1.sh
 ```
 
 **GitHub Actions è configurato per l'avvio manuale:** i push e le Pull Request non attivano compilazioni macOS. Lo sviluppo e il packaging locale non consumano minuti Actions.
@@ -125,6 +124,7 @@ Le Pull Request seguono le [linee guida sui contributi](CONTRIBUTING.md); il pro
 
 ## Documentazione
 
+- [Note di rilascio Build 21](docs/RELEASE_0.6.1.md)
 - [Note di rilascio Build 20](docs/RELEASE_0.6.0.md)
 - [Note di rilascio Build 19](docs/RELEASE_0.5.2.md)
 - [Note di rilascio Build 18](docs/RELEASE_0.5.1_BUILD18.md)
