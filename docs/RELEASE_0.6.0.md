@@ -1,6 +1,6 @@
 # HalleyMac 0.6.0 Beta — Build 20
 
-**13 ottobre 2026 · Release in preparazione, NON ancora pubblicata**
+**13 ottobre 2026 · [GitHub pre-release pubblicata](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta)**
 
 **Italiano** · [English](#english)
 
@@ -25,7 +25,7 @@
 - Chiusura forzata di Word con due sessioni: copie recuperabili e invii manuali corretti.
 - Standby e ripresa del Mac con due documenti ancora aperti.
 - Uscita e riavvio di HalleyMac: individuazione delle copie e completamento manuale dell'**operazione originale** in Halley, con successiva verifica della notifica silenziosa.
-- **Ancora da eseguire prima della pubblicazione:** test offline sulla revisione finale, compilazione e controllo del **DMG Build 20 installato**; verifica distinta delle condizioni di guasto più rare.
+- **Verifica del rilascio completata:** l'autore ha confermato installazione del **DMG Build 20** e funzionamento dei dialoghi finali. Asset, digest SHA-256 e tag annotato sono stati verificati su GitHub. Restano test dedicati alle condizioni di guasto più rare.
 
 **Limiti noti e precauzioni:**
 
@@ -35,11 +35,11 @@
 - Test dedicati su perdita rete durante l'upload, Portachiavi non disponibile, identificativo remoto scaduto e permesso Automazione negato sono ancora da completare. Usare solo ambienti e documenti autorizzati.
 - **Architettura:** solo Apple Silicon (`arm64`). **Target binario:** macOS **12.0**; non significa compatibilità verificata con tutte le versioni macOS 12+. App firmata *ad hoc*, **non notarizzata**.
 
-## Installazione — dopo la pubblicazione
+## Download e installazione
 
-La Release sarà disponibile al tag `v0.6.0-beta` con due asset separati:
-- `HalleyMac-0.6.0-beta-build20-arm64.dmg`
-- `DMG_SHA256SUMS.txt` (digest SHA-256 del DMG)
+La [pre-release `v0.6.0-beta`](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta) include:
+- [HalleyMac-0.6.0-beta-build20-arm64.dmg](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.0-beta/HalleyMac-0.6.0-beta-build20-arm64.dmg)
+- [DMG_SHA256SUMS.txt](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.0-beta/DMG_SHA256SUMS.txt) (digest SHA-256 del DMG)
 
 Scaricare entrambi i file dalla stessa Release, poi verificare:
 
@@ -63,9 +63,9 @@ Sorgenti *source-available* secondo **PolyForm Noncommercial 1.0.0**; `LICENSE` 
 
 # English
 
-## HalleyMac 0.6.0 Beta — Build 20 (release preparation)
+## HalleyMac 0.6.0 Beta — Build 20 (published pre-release)
 
-**October 13, 2026 · Not yet published.**
+**October 13, 2026 · [Published on GitHub](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta).**
 
 **What's new:** up to **three concurrently edited Halley RTF documents**, each with its own Word close monitor and upload operation. The fourth request is rejected. Word monitoring was hardened against transient AppleScript errors `-1700`/`-1712` without treating errors as confirmed document closure.
 
@@ -79,7 +79,7 @@ An irreversible `attempted` marker is persisted **before** any document POST; un
 
 **Platform:** Apple Silicon `arm64` only, binary deployment target macOS 12.0 (not every macOS 12+ release tested). Ad-hoc signed and **not Apple notarized**.
 
-**Installer once published:** `HalleyMac-0.6.0-beta-build20-arm64.dmg` and `DMG_SHA256SUMS.txt` from the same `v0.6.0-beta` GitHub Release. Verify with `shasum -a 256 -c DMG_SHA256SUMS.txt`, quit the previous app with all Halley operations finished, then drag the new app to Applications.
+**Published installer:** download [HalleyMac-0.6.0-beta-build20-arm64.dmg](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.0-beta/HalleyMac-0.6.0-beta-build20-arm64.dmg) and [DMG_SHA256SUMS.txt](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.0-beta/DMG_SHA256SUMS.txt) from the same [GitHub pre-release](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta). Verify with `shasum -a 256 -c DMG_SHA256SUMS.txt`, quit the previous app with all Halley operations finished, then drag the new app to Applications.
 
 **Previous version:** [0.5.2 Beta Build 19](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta).
 
