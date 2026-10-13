@@ -125,7 +125,7 @@ final class HalleyPreferencesWindow: NSObject {
         }
 
         let width: CGFloat = 520
-        let height: CGFloat = 555
+        let height: CGFloat = 585
         let contentWidth = width - 50
         let created = NSWindow(
             contentRect: CGRect(x: 0, y: 0, width: width, height: height),
