@@ -1,5 +1,21 @@
 # Verification and regression checklist — HalleyMac
 
+## 0.6.0 Beta · Build 20 release candidate — required installed-DMG acceptance
+
+**Not released yet.** The author reported successful multi-document and restart recovery tests on the Mac mini; the final Build 20 packaged installer **must** be independently checked before publishing the tag and GitHub Release.
+
+1. On `release/0.6.0-beta-build20`, close all HalleyMac processes and save any open Word files. Run `Tests/ProtectedOperationTests.swift`, `Tests/CoreTests.swift` and `Tests/ConcurrentSessionTests.swift` with the source files listed in the Italian test plan, followed by `bash ./build.sh`.
+2. Verify `CFBundleShortVersionString=0.6.0`, `CFBundleVersion=20`, arm64 and Mach-O `LC_BUILD_VERSION minos 12.0`. Run `plutil -lint` and strict code-signing checks and confirm `LICENSE`/`NOTICE` are bundled.
+3. Run `bash ./scripts/build_dmg.sh artifacts`. Check for `HalleyMac-0.6.0-beta-build20-arm64.dmg` and `DMG_SHA256SUMS.txt`. The packager validates version, Mach-O deployment target, mounted volume and Finder background, while refusing to overwrite an existing output.
+4. In the artifacts folder run `shasum -a 256 -c DMG_SHA256SUMS.txt`, mount **that DMG** and install by dragging the app to Applications. Start the installed app and verify About displays **0.6.0 Beta Build 20**.
+5. With authorized dummy acts, repeat one normal Word/Halley upload, three concurrent edits closed out of order and one original-operation manual recovery after restarting HalleyMac. The original Halley tab must finish waiting and show the intended content; acknowledged uploads should use **silent native notifications**, without success debug alerts.
+6. Confirm the previously released 0.5.2 Beta Build 19 and protected local copies remain intact.
+7. If any check fails, **do not** publish `v0.6.0-beta` or start GitHub Actions. Document the failure and fix it before tagging.
+
+**Known Beta QA gaps:** interrupted network POST, denied Keychain access, expired remote sessions and concurrent cross-tenant stress testing. An HTTP acknowledgment does not by itself prove downstream portal processing.
+
+
+
 ## 0.6.0: Keychain-protected manual completion (experimental)
 
 The new recovery flow keeps the Halley host and operation ID in macOS Keychain, associated with the local session UUID. No upload is restarted automatically. A manual completion action is available only for a pending RTF with a valid prepared Keychain record and no prior document POST attempt.
