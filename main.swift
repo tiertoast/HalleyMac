@@ -151,7 +151,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         }
         if !registry.isEmpty {
             let confirm = NSAlert()
-            confirm.messageText = "Documenti ancora in lavorazione"
+            confirm.messageText = "Documenti in lavorazione"
             confirm.informativeText = """
                 Uscendo ora, Halley potrebbe rimanere in attesa dell'invio.
 
