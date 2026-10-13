@@ -43,6 +43,23 @@ La suite verifica:
 
 **Nota sui test locali:** il primo run su Mac mini ha superato UploadOutcome, ProtectedOperation e ConcurrentSession, ma `CoreTests.swift:175` è fallito per un confronto di URL non normalizzati. Il confronto precedente dello stesso insieme di file, effettuato con `standardizedFileURL`, era passato. Il test è stato corretto per normalizzare tutti gli URL recuperati; rieseguire la suite e segnalare eventuali ulteriori asserzioni.
 
+## Avviso facoltativo delle 23:50 — **solo Word in attesa di invio**
+
+**Richiesta approvata dall'autore:** notifica silenziosa alle **23:50** (o nel resto della fascia 23:50–23:59 quando una sessione nasce più tardi), **solo se esiste almeno un documento Word effettivamente avviato tramite HalleyMac, ancora in modifica e mai inviato**.
+
+- L'app verifica `registry.phase == .editing`, RTF locale presente, monitor Word attivo per quello specifico UUID e record Portachiavi `prepared` valido per host/`nrec` correnti.
+- **Nessun avviso** quando HalleyMac è inattivo; quando esistono soltanto sessioni `preparing`, `uploading`, `uncertain` o `needsAttention`; quando ci sono solo vecchie copie recuperabili; quando la POST risulta già `attempted`; quando Word non è stato ancora aperto; o dopo mezzanotte.
+- **Al massimo una notifica al giorno** con data locale persistita in `UserDefaults` anche dopo il riavvio. Nessun nome atto, host, URL, nrec o contenuto nei banner e nei dati di preferenza.
+- Checkbox indipendente in **Impostazioni**, inizialmente attiva: «Avviso alle 23:50 per documenti Word da inviare». Rispettare l'autorizzazione notifiche di macOS. Non usare l'opzione delle notifiche di ricezione per silenziare gli avvisi di scadenza: sono preferenze indipendenti.
+- **Nessuna POST alle 23:59, chiusura forzata di Word o cambio di stato per l'avviso**. Alla chiusura volontaria di Word l'invio continua secondo i controlli ordinari.
+- Il reset giornaliero delle sessioni web alle 00:00 è un comportamento osservato dall'autore, non un meccanismo di handshake documentato. Non assumere che il vecchio `nrec` funzioni dopo tale orario.
+
+### Test deterministici
+
+`Tests/MidnightReminderTests.swift` verifica 23:49 (no), 23:50/23:59 (sì), 00:00 (no), nessuna sessione (no), opzione disattivata (no), seconda notifica nello stesso giorno (no), giorno successivo (sì), e fasi Word `preparing/editing/uploading/uncertain/needsAttention` con/senza monitor.
+
+Integrazione UI da verificare visivamente sul Mac mini: impaginazione delle Impostazioni (tema Chiaro/Scuro), checkbox e navigazione VoiceOver/Tab, permesso notifiche negato, banner silenzioso e nessun avviso con zero documenti. **Non modificare l'orologio di sistema della postazione di lavoro** per il test: la verifica di fasce orarie avviene offline tramite date simulate.
+
 ## Collaudi su Mac — solo documenti fittizi e ambiente autorizzato
 
 1. **Regressione funzionale:** un documento, poi tre contemporanei con chiusura fuori ordine; nessuna regressione dell'invio confermato, notifica silenziosa solo dopo HTTP 200 + OK.
@@ -60,6 +77,7 @@ Per ogni prova annotare solo build, pass/fail, tipo di errore e presenza della c
 - [x] Suite offline per risposte HTTP, timeout, host e percorso non autorizzati.
 - [x] Verifica pre-invio del Portachiavi per sessione e tenant; menu manuale disabilitato quando `attempted`.
 - [x] **Test offline sul Mac mini superati (13/10/2026):** UploadOutcome, ProtectedOperation, ConcurrentSession e CoreTests dopo correzione dei confronti URL. Anche `build.sh` era già stato eseguito correttamente sulla prima revisione; riconfermare la compilazione sul commit finale prima del merge.
+- [ ] **Avviso 23:50:** eseguire la quinta suite offline su Mac mini e verificare la nuova opzione di Impostazioni in Chiaro/Scuro, il banner e l'assenza di notifiche con nessun Word da inviare.
 - [ ] **Prova end-to-end di rete interrotta** su dati fittizi.
 - [ ] **Prova Portachiavi negato/bloccato** e crash/riavvio post-`attempted`.
 - [ ] Conferma della regressione funzionale su documenti 1/3 e della separazione di due tenant.
