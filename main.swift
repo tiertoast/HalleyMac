@@ -292,9 +292,8 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                 let protected = try? HalleyOperationKeychain.shared.load(record.id)
                 if (record.phase == .editing || record.phase == .needsAttention),
                    let instruction = record.instruction,
-                   protected?.stage == .prepared,
-                   protected?.host == instruction.host,
-                   protected?.recordID == instruction.recordID {
+                   protected?.authorizesUpload(toHost: instruction.host,
+                                                recordID: instruction.recordID) == true {
                     action("Invia documento salvato a Halley…", #selector(sendSavedDocument(_:)))
                 }
             }
@@ -1033,9 +1032,8 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             // Portachiavi mancante, corrotto o gia' attempted NON puo' essere
             // riutilizzato per una seconda POST (anche su un tenant diverso).
             guard let protected = try HalleyOperationKeychain.shared.load(id),
-                  protected.stage == .prepared,
-                  protected.host == pending.host,
-                  protected.recordID == pending.recordID else {
+                  protected.authorizesUpload(toHost: pending.host,
+                                              recordID: pending.recordID) else {
                 throw localError("La sessione protetta non autorizza un nuovo invio. Verifica prima il portale Halley.")
             }
             try HalleyOperationKeychain.shared.markAttempted(id)
