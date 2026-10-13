@@ -8,6 +8,8 @@
 2. Verify `CFBundleShortVersionString=0.6.0`, `CFBundleVersion=20`, arm64 and Mach-O `LC_BUILD_VERSION minos 12.0`. Run `plutil -lint` and strict code-signing checks and confirm `LICENSE`/`NOTICE` are bundled.
 3. Run `bash ./scripts/build_dmg.sh artifacts`. Check for `HalleyMac-0.6.0-beta-build20-arm64.dmg` and `DMG_SHA256SUMS.txt`. The packager validates version, Mach-O deployment target, mounted volume and Finder background, while refusing to overwrite an existing output.
 4. In the artifacts folder run `shasum -a 256 -c DMG_SHA256SUMS.txt`, mount **that DMG** and install by dragging the app to Applications. Start the installed app and verify About displays **0.6.0 Beta Build 20**.
+**Final dialog-layout refinement (pending visual QA):** the exit confirmation now has the short title “Documenti in lavorazione” and three short paragraphs. The restored-operation confirmation uses “Invio manuale a Halley”, two separated paragraphs, and “Verifica e invia” / “Annulla”. Check both dialogs in Light and Dark appearances. Ensure cancel still means **no upload** and an explicit confirmation still requires two Word CLOSED observations.
+
 5. With authorized dummy acts, repeat one normal Word/Halley upload, three concurrent edits closed out of order and one original-operation manual recovery after restarting HalleyMac. The original Halley tab must finish waiting and show the intended content; acknowledged uploads should use **silent native notifications**, without success debug alerts.
 6. Confirm the previously released 0.5.2 Beta Build 19 and protected local copies remain intact.
 7. If any check fails, **do not** publish `v0.6.0-beta` or start GitHub Actions. Document the failure and fix it before tagging.
