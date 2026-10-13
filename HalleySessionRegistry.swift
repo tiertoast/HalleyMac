@@ -110,6 +110,18 @@ struct HalleySessionRegistry {
         records[id] = record
     }
 
+    // L'invio manuale è permesso dopo il monitor fallito, ma mai dopo un POST
+    // incerto: in quel caso il server potrebbe avere già ricevuto il file.
+    mutating func beginManualUpload(_ id: UUID) throws {
+        guard var record = records[id] else { throw HalleySessionRegistryError.unknownSession }
+        guard (record.phase == .editing || record.phase == .needsAttention),
+              record.instruction != nil, record.localDocumentURL != nil else {
+            throw HalleySessionRegistryError.invalidTransition
+        }
+        record.phase = .uploading
+        records[id] = record
+    }
+
     // Nessuna seconda POST in assenza di conferma. La sessione incerta conserva
     // il posto nel registro fino a una risoluzione umana esplicita.
     mutating func markUncertain(_ id: UUID) throws {
