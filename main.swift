@@ -12,6 +12,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     private var autoUploadMenuItem: NSMenuItem?
     private var autoUploadEnabled = true
     private var cleanupTimer: Timer?
+    private var midnightReminderTimer: Timer?
     private var monitorTimer: Timer?
     private var monitorInFlight: UUID?
     private var monitorGeneration = UUID()
@@ -131,6 +132,58 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         cleanupTimer = Timer.scheduledTimer(withTimeInterval: 12 * 60 * 60, repeats: true) {
             [weak self] _ in self?.runDocumentMaintenance()
         }
+        // Un controllo leggero ogni 30 secondi: così vengono coperte anche
+        // sessioni Word iniziate dopo le 23:50 e il ritorno dallo standby.
+        midnightReminderTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) {
+            [weak self] _ in self?.checkMidnightReminder()
+        }
+        midnightReminderTimer?.tolerance = 5
+        checkMidnightReminder()
+    }
+
+    private func hasWordSessionAwaitingUpload() -> Bool {
+        // Non includere semplici copie recuperabili, fasi di preparazione,
+        // upload in corso, ACK incerti o Word non ancora aperto.
+        guard HalleyMidnightReminderPolicy.hasWordDocumentAwaitingUpload(
+            registry, wordMonitorIDs: Set(wordMonitors.keys)) else { return false }
+
+        // In caso di un tentativo di POST gia' persistito nel Portachiavi,
+        // il documento NON e' piu' in attesa di essere inviato per la prima volta.
+        return registry.sessionsInAdmissionOrder.contains { item in
+            guard item.phase == .editing,
+                  item.localDocumentURL != nil,
+                  wordMonitors[item.id] != nil,
+                  let instruction = item.instruction,
+                  let protected = try? HalleyOperationKeychain.shared.load(item.id) else {
+                return false
+            }
+            return protected.authorizesUpload(toHost: instruction.host,
+                                             recordID: instruction.recordID)
+        }
+    }
+
+    private func checkMidnightReminder() {
+        let now = Date()
+        guard HalleySettings.midnightReminderEnabled,
+              HalleyMidnightReminderPolicy.isReminderWindow(now) else { return }
+
+        let day = HalleyMidnightReminderPolicy.dayIdentifier(for: now)
+        guard HalleySettings.lastMidnightReminderDay != day,
+              hasWordSessionAwaitingUpload(),
+              HalleyMidnightReminderPolicy.shouldNotify(
+                  at: now, enabled: HalleySettings.midnightReminderEnabled,
+                  hasWordDocumentAwaitingUpload: true,
+                  lastNotificationDay: HalleySettings.lastMidnightReminderDay) else { return }
+
+        // Memorizzato prima della richiesta asincrona al centro notifiche.
+        // Se macOS nega il permesso non verranno prodotti popup o ripetizioni.
+        HalleySettings.lastMidnightReminderDay = day
+        HalleyNotificationService.shared.notifyPendingWordAtMidnight {
+            [weak self] in
+            guard let self = self, HalleySettings.midnightReminderEnabled,
+                  HalleyMidnightReminderPolicy.isReminderWindow(Date()) else { return false }
+            return self.hasWordSessionAwaitingUpload()
+        }
     }
 
     private func runDocumentMaintenance() {
@@ -167,6 +220,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         }
         stopWordMonitor()
         cleanupTimer?.invalidate()
+        midnightReminderTimer?.invalidate()
         NSApp.terminate(nil)
     }
     private func updateStatus(_ label: String) {
