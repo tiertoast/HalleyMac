@@ -320,9 +320,11 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         recoveredMenuItem?.title = "Copie da verificare dopo riavvio (\(recovered.count))"
         let submenu = NSMenu(title: "Copie da verificare dopo riavvio")
         for (index, copy) in recovered.prefix(12).enumerated() {
+            let saved = try? HalleyOperationKeychain.shared.load(copy.id)
             let status: String
             switch copy.state {
-            case .pending: status = "Invio non confermato"
+            case .pending:
+                status = saved?.stage == .attempted ? "Invio da verificare" : "Invio non confermato"
             case .uncertain: status = "Esito incerto"
             case .unclassified: status = "Stato sconosciuto"
             }
@@ -334,7 +336,6 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             open.target = self
             open.representedObject = copy.id.uuidString
             actions.addItem(open)
-            let saved = try? HalleyOperationKeychain.shared.load(copy.id)
             if copy.allowsExplicitResume(with: saved),
                !recoveredUploadsInProgress.contains(copy.id) {
                 let send = NSMenuItem(title: "Dopo verifica: completa invio originale…",
@@ -753,7 +754,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                 }
             }
         } catch {
-            fail(id, "Impossibile creare il file RTF locale: \(error.localizedDescription)", event: "rtf.write_failed")
+            fail(id, "Impossibile preparare o proteggere la copia RTF locale: \(error.localizedDescription)", event: "rtf.write_failed")
         }
     }
 
