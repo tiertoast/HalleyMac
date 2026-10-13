@@ -76,8 +76,9 @@ Per ogni prova annotare solo build, pass/fail, tipo di errore e presenza della c
 - [x] Policy offline di risposta HTTP + ACK condivisa tra invii automatici e recuperati.
 - [x] Suite offline per risposte HTTP, timeout, host e percorso non autorizzati.
 - [x] Verifica pre-invio del Portachiavi per sessione e tenant; menu manuale disabilitato quando `attempted`.
-- [x] **Test offline sul Mac mini superati (13/10/2026):** UploadOutcome, ProtectedOperation, ConcurrentSession e CoreTests dopo correzione dei confronti URL. Anche `build.sh` era già stato eseguito correttamente sulla prima revisione; riconfermare la compilazione sul commit finale prima del merge.
-- [ ] **Avviso 23:50:** eseguire la quinta suite offline su Mac mini e verificare la nuova opzione di Impostazioni in Chiaro/Scuro, il banner e l'assenza di notifiche con nessun Word da inviare.
+- [x] **Tutte e cinque le suite offline superate sul Mac mini (13/10/2026):** UploadOutcome, ProtectedOperation, ConcurrentSession, MidnightReminder e CoreTests. L'autore conferma anche `bash ./build.sh` superato sulla revisione con promemoria delle 23:50, compresi AppleScript, icone, verifica Mach-O arm64/macOS 12.0 e firma ad hoc.
+- [x] **Avviso 23:50 — test offline Mac mini superato (13/10/2026):** quinto gruppo `MidnightReminderTests` passato, inclusi fascia 23:50–23:59, nessuna sessione, deduplicazione giornaliera e sessioni già in POST.
+- [ ] **Avviso 23:50 — verifica visiva Mac mini:** nuova opzione nelle Impostazioni in Chiaro/Scuro, navigazione Tab/VoiceOver e corretto rispetto dei permessi macOS; banner reale con Word aperto ancora da verificare.
 - [ ] **Prova end-to-end di rete interrotta** su dati fittizi.
 - [ ] **Prova Portachiavi negato/bloccato** e crash/riavvio post-`attempted`.
 - [ ] Conferma della regressione funzionale su documenti 1/3 e della separazione di due tenant.
