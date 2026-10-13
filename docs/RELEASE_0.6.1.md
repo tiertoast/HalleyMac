@@ -1,6 +1,6 @@
 # HalleyMac 0.6.1 Beta · Build 21
 
-**13 ottobre 2026 · Release candidate — pubblicazione in preparazione**
+**13 ottobre 2026 · [Pre-release pubblicata](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta)**
 
 > **Affidabilità degli invii e recupero dei documenti:** la 0.6.1 perfeziona la gestione di rete interrotta, copie protette e stati del menu, senza modificare il limite di **tre documenti contemporanei**.
 
@@ -33,7 +33,8 @@ Per invii incerti controlla il gestionale **prima** di aprire una nuova modifica
 
 - **Apple Silicon (`arm64`)**, target binario **macOS 12.0**; Microsoft Word per macOS richiesto.
 - Firma **ad hoc**, applicazione **non notarizzata**.
-- Installer previsto: `HalleyMac-0.6.1-beta-build21-arm64.dmg` + `DMG_SHA256SUMS.txt` dalla stessa GitHub pre-release `v0.6.1-beta` dopo il collaudo del DMG.
+- **Installer pubblicato:** [HalleyMac-0.6.1-beta-build21-arm64.dmg](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.1-beta/HalleyMac-0.6.1-beta-build21-arm64.dmg) · [DMG_SHA256SUMS.txt](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.1-beta/DMG_SHA256SUMS.txt) nella [pre-release `v0.6.1-beta`](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta).
+- **SHA-256 riportato da GitHub per il DMG:** `8bed2b00f15530a21a2c4d76e3d716ddb29943bf52ab58f9e50fb633ee3d5682`.
 - Prima dell'aggiornamento completa e chiudi tutte le operazioni Halley; non cancellare le copie RTF protette. Verifica il DMG con `shasum -a 256 -c DMG_SHA256SUMS.txt`.
 
 **Versione precedente pubblicata:** [0.6.0 Beta Build 20](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta).
@@ -48,7 +49,7 @@ HalleyMac è un progetto indipendente, non affiliato né supportato ufficialment
 
 # English — 0.6.1 Beta Build 21
 
-**Release candidate — publication pending.**
+**[Pre-release published on 13 October 2026](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta).**
 
 **Reliability:** uploads are acknowledged only on the expected HTTPS endpoint, with HTTP `200` + `OK` and no transport error. Timeouts, dropped connections, wrong host/path, other statuses, and invalid acknowledgments remain **uncertain**. A protected Keychain record must still be `prepared` and match the tenant/operation before any upload; `attempted` prevents duplicates.
 
@@ -56,7 +57,7 @@ HalleyMac è un progetto indipendente, non affiliato né supportato ufficialment
 
 **Author-tested:** offline suites and macOS build, normal Word-to-Halley submission, offline-at-Word-close uncertainty, simultaneous menu states, Light/Dark Preferences, copy archiving and visibility. **Not yet separately tested:** actual in-flight POST interruption, denied/locked Keychain, expired remote operation, two different Halley hosts, actual 23:50 notification and every supported macOS release.
 
-**Platform:** Apple Silicon arm64; declared macOS deployment target 12.0; ad-hoc signed and not notarized. Installation via the `v0.6.1-beta` pre-release DMG and SHA-256 checksum file **once published**.
+**Platform:** Apple Silicon arm64; declared macOS deployment target 12.0; ad-hoc signed and not notarized. Installation via the [published `v0.6.1-beta` DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.1-beta/HalleyMac-0.6.1-beta-build21-arm64.dmg) and [SHA-256 checksum](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.1-beta/DMG_SHA256SUMS.txt).
 
 Previous release: [0.6.0 Beta Build 20](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta).
 
