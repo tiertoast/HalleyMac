@@ -48,6 +48,7 @@ enum HalleySettings {
     private static let notificationsKey = "HalleyMac.uploadNotificationsEnabled"
     private static let midnightReminderKey = "HalleyMac.midnightReminderEnabled"
     private static let lastMidnightReminderKey = "HalleyMac.lastMidnightReminderDay"
+    private static let showArchivedCopiesKey = "HalleyMac.showArchivedCopiesInMenu"
 
     // Gli aggiornamenti dalla 0.5.0 mantengono le notifiche abilitate
     // finché l'utente non sceglie esplicitamente di disattivarle.
@@ -66,6 +67,12 @@ enum HalleySettings {
     static var lastMidnightReminderDay: String? {
         get { UserDefaults.standard.string(forKey: lastMidnightReminderKey) }
         set { UserDefaults.standard.set(newValue, forKey: lastMidnightReminderKey) }
+    }
+
+    // Soltanto visibilità del sottomenu: non cambia manifest, RTF o Portachiavi.
+    static var showArchivedCopiesInMenu: Bool {
+        get { UserDefaults.standard.object(forKey: showArchivedCopiesKey) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: showArchivedCopiesKey) }
     }
 
     static var appearanceMode: HalleyAppearanceMode {
@@ -105,7 +112,9 @@ final class HalleyPreferencesWindow: NSObject {
     private var appearancePopup: NSPopUpButton?
     private var notificationsCheckbox: NSButton?
     private var midnightReminderCheckbox: NSButton?
+    private var archivedCopiesCheckbox: NSButton?
     var onAppearanceChanged: (() -> Void)?
+    var onDocumentMenuChanged: (() -> Void)?
     private var statisticsLabel: NSTextField?
     // Fornita dal delegate: vieta la pulizia durante una richiesta Halley.
     var mayRemoveAllDocuments: (() -> Bool)?
@@ -118,6 +127,7 @@ final class HalleyPreferencesWindow: NSObject {
             selectAppearanceValue()
             selectNotificationsValue()
             selectMidnightReminderValue()
+            selectArchivedCopiesValue()
             refreshStatistics()
             NSApp.activate(ignoringOtherApps: true)
             existing.makeKeyAndOrderFront(nil)
@@ -273,6 +283,25 @@ final class HalleyPreferencesWindow: NSObject {
         statistics.setAccessibilityLabel("Statistiche dei documenti temporanei")
         stack.addArrangedSubview(statistics)
         refreshStatistics()
+        stack.setCustomSpacing(11, after: statistics)
+
+        let showArchived = NSButton(
+            checkboxWithTitle: "Mostra copie archiviate nel menu",
+            target: self, action: #selector(updateArchivedCopiesVisibility(_:))
+        )
+        showArchived.toolTip = "Nasconde soltanto il sottomenu; i documenti locali non vengono cancellati."
+        showArchived.setAccessibilityHelp(
+            "Mostra o nasconde il sottomenu Copie archiviate senza eliminare i file"
+        )
+        archivedCopiesCheckbox = showArchived
+        stack.addArrangedSubview(showArchived)
+        selectArchivedCopiesValue()
+        let archiveNote = help(
+            "Se disattivato, i file restano conservati e accessibili dalla cartella.",
+            size: 11
+        )
+        stack.addArrangedSubview(archiveNote)
+        stack.setCustomSpacing(13, after: archiveNote)
 
         // Comandi ordinari: due pulsanti AppKit allineati, senza superficie
         // Liquid Glass aggiuntiva. Le larghezze sono esplicite e il pulsante
@@ -333,7 +362,8 @@ final class HalleyPreferencesWindow: NSObject {
         appearance.nextKeyView = notification
         notification.nextKeyView = midnightReminder
         midnightReminder.nextKeyView = popup
-        popup.nextKeyView = folder
+        popup.nextKeyView = showArchived
+        showArchived.nextKeyView = folder
         folder.nextKeyView = clean
         clean.nextKeyView = removeAll
         removeAll.nextKeyView = appearance
@@ -370,6 +400,16 @@ final class HalleyPreferencesWindow: NSObject {
         if HalleySettings.midnightReminderEnabled {
             HalleyNotificationService.shared.requestPermissionForMidnightReminderIfNeeded()
         }
+    }
+
+    private func selectArchivedCopiesValue() {
+        archivedCopiesCheckbox?.state = HalleySettings.showArchivedCopiesInMenu ? .on : .off
+    }
+
+    @objc private func updateArchivedCopiesVisibility(_ sender: NSButton) {
+        HalleySettings.showArchivedCopiesInMenu = (sender.state == .on)
+        // Rifrescare subito il menu senza modificare gli RTF archiviati.
+        onDocumentMenuChanged?()
     }
 
     @objc private func updateNotifications(_ sender: NSButton) {
@@ -434,6 +474,7 @@ final class HalleyPreferencesWindow: NSObject {
 
         let result = HalleyDocumentStore.shared.cleanup(olderThanDays: 0)
         refreshStatistics()
+        onDocumentMenuChanged?()
         let outcome = NSAlert()
         outcome.messageText = "Pulizia completata"
         outcome.informativeText =
@@ -523,6 +564,12 @@ final class HalleyPreferencesWindow: NSObject {
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 self.removalInProgress = false
+                // Il Cestino opera in asincrono. Qualunque sia l'esito,
+                // ricostruire le voci del menu dal filesystem alla fine.
+                defer {
+                    self.refreshStatistics()
+                    self.onDocumentMenuChanged?()
+                }
                 if let error = error {
                     let failure = NSAlert()
                     failure.messageText = "Impossibile spostare i documenti nel Cestino"
@@ -532,7 +579,6 @@ final class HalleyPreferencesWindow: NSObject {
                     do {
                         try fm.createDirectory(at: root, withIntermediateDirectories: true)
                         try fm.setAttributes([.posixPermissions: 0o700], ofItemAtPath: root.path)
-                        self.refreshStatistics()
                         let success = NSAlert()
                         success.messageText = "Copie locali spostate nel Cestino"
                         success.informativeText = "I file possono essere recuperati dal Cestino finché non viene svuotato."
