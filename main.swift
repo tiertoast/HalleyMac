@@ -15,6 +15,8 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     private var monitorGeneration = UUID()
     private var nextMonitorIndex = 0
     private var registry = HalleySessionRegistry(maximumConcurrentSessions: 3)
+    private var sessionNumbers: [UUID: Int] = [:]
+    private var nextSessionNumber = 1
 
     // Ogni WordMonitor mantiene il proprio stato OPEN -> CLOSED e la copia
     // originale. La richiesta AppleScript, invece, viene serializzata.
@@ -229,6 +231,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         guard warning.runModal() == .alertFirstButtonReturn else { return }
         do {
             try registry.releaseAfterManualReview(id)
+            sessionNumbers.removeValue(forKey: id)
             wordMonitors.removeValue(forKey: id)
             log("operation.reviewed")
             refreshSessionMenu()
@@ -244,7 +247,8 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             empty.isEnabled = false
             submenu.addItem(empty)
         }
-        for (index, record) in list.enumerated() {
+        for record in list {
+            let number = sessionNumbers[record.id] ?? 0
             let state: String
             switch record.phase {
             case .preparing: state = "Apertura"
@@ -253,9 +257,9 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             case .uncertain: state = "Invio da verificare"
             case .needsAttention: state = "Intervento necessario"
             }
-            let document = NSMenuItem(title: "Documento \(index + 1) · \(state)",
+            let document = NSMenuItem(title: "Documento \(number) · \(state)",
                                       action: nil, keyEquivalent: "")
-            let actions = NSMenu(title: "Documento \(index + 1)")
+            let actions = NSMenu(title: "Documento \(number)")
             func action(_ title: String, _ selector: Selector) {
                 let item = NSMenuItem(title: title, action: selector, keyEquivalent: "")
                 item.target = self
@@ -321,6 +325,8 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                 alert("Impossibile avviare una nuova sessione Halley.")
                 return
             }
+            sessionNumbers[id] = nextSessionNumber
+            nextSessionNumber += 1
             refreshSessionMenu()
             log("operation.begin")
             download(command.instructionsURL, limit: 32 * 1024) { [weak self] result in
@@ -335,7 +341,10 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     }
 
     private func cancelUnregisteredSession(_ id: UUID, message: String, event: String) {
-        do { try registry.cancelUnregistered(id) } catch { }
+        do {
+            try registry.cancelUnregistered(id)
+            sessionNumbers.removeValue(forKey: id)
+        } catch { }
         log(event)
         refreshSessionMenu()
         alert(message)
@@ -751,6 +760,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                         self.alert("Il server ha confermato l'invio, ma non è stato possibile aggiornare il registro locale. La copia resta protetta.")
                     }
                     try? self.registry.acknowledge(id)
+                    self.sessionNumbers.removeValue(forKey: id)
                     self.wordMonitors.removeValue(forKey: id)
                     self.refreshSessionMenu()
                     HalleyNotificationService.shared.notifyAcknowledgedUpload()
