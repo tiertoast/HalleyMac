@@ -2,7 +2,7 @@
 
 ## Sviluppo 0.6.0 — Controller multi-documento (collaudo Mac obbligatorio)
 
-**Non pubblicato.** Questa tranche collega sessioni indipendenti a Word e Halley; **non compilata né collaudata sul Mac mini** al momento della PR. Non installare sopra la 0.5.2 Beta ufficiale. Eseguire le prove solo con atti fittizi e ambienti autorizzati.
+**Non pubblicato.** Questa tranche è stata compilata, installata e collaudata sul Mac mini dall'autore per le aperture simultanee, salvataggi e chiusure di tre documenti. I test di interruzione rete/Word e recupero dopo riavvio restano da completare. Usare esclusivamente documenti fittizi e ambienti autorizzati.
 
 1. Compilare il branch sperimentale con `bash ./build.sh` e avviare soltanto la build di test dopo aver chiuso HalleyMac ufficiale. Verificare i test offline:
    ```bash
@@ -23,11 +23,11 @@
 - **Prova eseguita:** tre documenti aperti, modifica e chiusura fuori ordine ripetuta due volte. Una prova ha prodotto un errore AppleScript **-1700** su una sessione; l'autore ha confermato il recupero tramite invio manuale, senza perdita del documento.
 - **Quarta richiesta:** rifiutata correttamente. **Duplicati:** il portale Halley impedisce la seconda modifica dello stesso atto; il blocco interno di HalleyMac non è stato ancora verificato con una seconda invocazione effettiva.
 - **Mitigazione in revisione:** `WordStatus.applescript` non converte il percorso nella sessione Word e non restituisce CLOSED se un documento è illeggibile; il controller ritenta gli errori **-1700/-1712** fino a quattro volte, senza inviare nulla durante il retry, poi passa al recupero manuale della sola sessione.
-- [ ] **Ricompilare la revisione correttiva** e ripetere almeno 3 volte la sequenza 3 → 1 → 2; ogni testo deve raggiungere il relativo atto, senza doppie POST. Se compare ancora il codice -1700, annotare in quale fase (apertura/chiusura) e se l'invio manuale risolve, senza diffondere nomi documenti.
-- [ ] Con un documento estraneo non salvato in Word, ripetere la chiusura di un documento Halley: nessun CLOSED deve essere inferito da percorsi illeggibili. Gli errori temporanei non devono apparire subito come popup; un errore persistente deve lasciare l'RTF recuperabile.
+- [x] Ricompilata e installata la revisione correttiva; ripetute numerose sequenze di salvataggio e chiusura con ordini variabili, inclusi casi rapidi o quasi simultanei: invii riusciti, -1700 non riprodotto.
+- [x] Prove con documenti Word estranei aperti e ordini di chiusura variabili: errore -1700 non riprodotto. La garanzia di non inviare in presenza di un percorso illeggibile rimane una proprietà progettuale da verificare tramite simulazione controllata.
 - [ ] Verificare che -1743 (permesso Automazione negato) mantenga il messaggio immediato e che un errore del documento A non interrompa il monitor dei documenti B/C.
 
-**Blocco al merge/rilascio:** raccogliere esiti dei test 1–9, verificare la compatibilità del portale con aperture simultanee e risolvere eventuali regressioni. Nessuna GitHub Action automatica e nessun nuovo DMG in questa fase.
+**Blocco al merge della PR controller e al rilascio:** prima verificare interruzione rete/POST incerto, Word non disponibile o permessi negati, recupero dopo riavvio e isolamento tra due tenant. Il flusso principale con tre documenti ha superato il collaudo sul Mac; non basta ancora per dichiarare stabile la 0.6.0. Nessuna GitHub Action automatica o nuovo DMG in questa fase.
 
 
 ## Sviluppo 0.6.0 — prima tranche, test del registro sessioni
