@@ -116,6 +116,24 @@ Per il **Test 2**, l'autore ha disconnesso il Mac dopo aver aperto un documento 
 
 **Prova manuale consigliata con documenti fittizi:** seleziona la copia da verificare, osserva data/ora e stato, usa «Mostra copia locale», poi «Archivia avviso…». Verifica che compaia in «Copie archiviate», che l'RTF esista ancora e che non parta alcuna POST. Scegli «Ripristina avviso» e verifica il ritorno. Infine usa «Rimuovi avviso…» su una sessione incerta esistente; deve sparire dal riepilogo e comparire fra le copie archiviate, non fra quelle da verificare. **Non eliminare il documento dal Finder per testare questa funzione.**
 
+## Elimina tutto e visibilità delle copie archiviate — correzione della UI (QA Mac da eseguire)
+
+**Difetto riferito dall'autore:** dopo aver usato «Elimina tutto…» nelle Impostazioni, alcune vecchie voci in «Copie archiviate» restavano nel menu finché non venivano cliccate. Non erano copie ancora presenti, ma **voci del menu non ricalcolate** dopo la rimozione asincrona nel Cestino.
+
+**Correzioni nel branch 0.6.1:**
+- Il delegate delle Impostazioni richiama `refreshSessionMenu()` (che ricostruisce anche entrambi gli elenchi delle copie) **dopo il completamento di `NSWorkspace.recycle`** e dopo la pulizia manuale dei soli ACK; questo vale anche nel caso di errore o ricreazione fallita della cartella.
+- Il menu principale esegue una nuova scansione alla sua apertura tramite `NSMenuDelegate.menuNeedsUpdate`: anche cancellazioni fatte esternamente nel Finder non devono lasciare voci obsolete.
+- Nuova casella, inizialmente attiva, nelle Impostazioni: **«Mostra copie archiviate nel menu»**. La scelta è persistente e aggiorna immediatamente il menu. Disattivarla **non** elimina nulla: copia RTF, manifest e marker di archivio restano sul disco; riattivandola si può ancora mostrare o ripristinare ogni copia.
+- La suite `CoreTests` ora simula la rimozione della cartella radice in una **directory temporanea isolata**: dopo la ricreazione risultano **zero** sessioni, copie da verificare e copie archiviate. Non modifica i documenti dell'utente.
+
+### Verifica manuale consigliata sul Mac
+
+1. `git pull --ff-only origin feature/0.6.1-upload-outcomes`, `bash ./scripts/test_0.6.1.sh` e `bash ./build.sh` oppure `bash ./install.sh` dopo aver chiuso le sessioni Word.
+2. Con una copia **di prova** già archiviata, aprire Impostazioni e togliere «Mostra copie archiviate nel menu». Il gruppo deve sparire **subito**. Riattivare: lo stesso gruppo e file devono riapparire. Chiudere/riaprire l'app: il valore della casella deve persistere.
+3. Per provare «Elimina tutto…» usare **solo documenti fittizi non importanti**: chiudere Word, completare la doppia conferma e attendere l'operazione Cestino. Dopo la finestra di conferma, aprire il menu: **non devono comparire copie archiviate né da verificare**, senza cliccare prima voci obsolete.
+4. Con Word chiuso, cancellazioni esterne nel Finder devono essere rilevate **alla successiva apertura del menu**, non solo dopo la selezione dell'elemento.
+5. Verificare in tema Chiaro/Scuro e con Tab che la nuova casella sia leggibile e i tre pulsanti già approvati restino allineati. **Non** eliminare RTF reali per collaudare la funzione.
+
 ## Collaudi su Mac — solo documenti fittizi e ambiente autorizzato
 
 1. **Regressione funzionale:** un documento, poi tre contemporanei con chiusura fuori ordine; nessuna regressione dell'invio confermato, notifica silenziosa solo dopo HTTP 200 + OK.
@@ -138,6 +156,7 @@ Per ogni prova annotare solo build, pass/fail, tipo di errore e presenza della c
 - [ ] **Controlli ancora aperti:** Tab/VoiceOver, doppia conferma distruttiva annullata senza eliminazioni, permessi macOS, banner reale delle 23:50 con Word aperto e Portachiavi negato. I pulsanti sono stati confermati funzionanti dall'autore.
 - [x] **Nuova presentazione degli stati separati:** l'autore ha verificato sul Mac la corretta visualizzazione di 1 documento in modifica e 1 da verificare, più il rispettivo sottomenu.
 - [ ] **Nuove opzioni archivio copia e rimozione avviso:** rieseguire sei suite offline e compilazione Mac; provare «Archivia avviso…» / «Ripristina avviso», conferma di sola rimozione dalla sessione, file ancora protetto e nessun secondo POST.
+- [ ] **Eliminazione e menu archivio:** test Mac della pulizia «Elimina tutto…» su copie fittizie, aggiornamento automatico degli elenchi senza cliccare voci obsolete, opzione «Mostra copie archiviate nel menu» persistente e non distruttiva.
 - [x] **Disconnessione prima della chiusura Word su documento fittizio:** esito incerto, RTF protetto, nessun comando di re-POST, scheda Halley liberata secondo l'osservazione dell'autore.
 - [ ] **Perdita di rete esattamente durante la POST in transito**, distinta dalla prova precedente, ancora da simulare in ambiente controllato.
 - [ ] **Prova Portachiavi negato/bloccato** e crash/riavvio post-`attempted`.
