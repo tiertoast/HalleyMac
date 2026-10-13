@@ -1,5 +1,26 @@
 # Piano di verifica e regressione — HalleyMac
 
+## Sviluppo 0.6.0 — Controller multi-documento (collaudo Mac obbligatorio)
+
+**Non pubblicato.** Questa tranche collega sessioni indipendenti a Word e Halley; **non compilata né collaudata sul Mac mini** al momento della PR. Non installare sopra la 0.5.2 Beta ufficiale. Eseguire le prove solo con atti fittizi e ambienti autorizzati.
+
+1. Compilare il branch sperimentale con `bash ./build.sh` e avviare soltanto la build di test dopo aver chiuso HalleyMac ufficiale. Verificare i test offline:
+   ```bash
+   xcrun swiftc HalleyCore.swift HalleySessionRegistry.swift Tests/ConcurrentSessionTests.swift -o /tmp/halley-session-tests
+   /tmp/halley-session-tests
+   ```
+2. Regressione: aprire un solo RTF da `halley://`, modificare, salvare e chiudere. Confermare un solo POST verso il tenant giusto e la notifica di successo solo dopo HTTP `200` + `OK`.
+3. Aprire **due atti distinti dello stesso tenant** e chiudere prima il secondo: entrambi devono raggiungere il rispettivo atto, senza scambi di file o duplicazione di invii.
+4. Aprire **tre atti** (ove possibile anche da due tenant autorizzati), chiuderli in ordine diverso da quello di apertura; la **quarta richiesta** deve essere bloccata con messaggio esplicito e nessuna POST di apertura.
+5. Ripetere con **invio automatico disattivato** e controllare le voci per-documento del menu. Eseguire l'invio manuale soltanto dopo aver salvato e chiuso la copia corrispondente.
+6. Tentare due aperture dello stesso atto: la seconda deve essere rifiutata e non può sovrascrivere la sessione già attiva.
+7. Simulare Word terminato o permesso Automazione negato: ogni documento interessato deve restare recuperabile localmente; le altre sessioni non devono essere cancellate né inviate senza conferma OPEN -> CLOSED e due letture stabili.
+8. Simulare un timeout di rete o una risposta non confermata: marcare **incerto**, conservare il file, **non** proporre un secondo POST automatico. Verificare sul portale prima di utilizzare «Libera sessione».
+9. Verificare che pulizia, uscita, notifiche e registro diagnostico rimangano coerenti con più documenti; nessun URL, nome atto o `nrec` nei log e nel menu. Annotare separatamente il messaggio **«HPlugin_2 non risponde»** del portale, senza attribuirne la risoluzione al supporto multi-documento.
+
+**Blocco al merge/rilascio:** raccogliere esiti dei test 1–9, verificare la compatibilità del portale con aperture simultanee e risolvere eventuali regressioni. Nessuna GitHub Action automatica e nessun nuovo DMG in questa fase.
+
+
 ## Sviluppo 0.6.0 — prima tranche, test del registro sessioni
 
 Il registro `HalleySessionRegistry.swift` è indipendente da AppKit e **non è ancora collegato al flusso Word/Halley**; il comportamento della 0.5.2 distribuita rimane invariato.
