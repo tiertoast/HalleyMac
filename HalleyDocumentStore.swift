@@ -42,6 +42,16 @@ struct HalleyRecoverableDocument {
     let id: UUID
     let documentURL: URL
     let state: HalleyRecoveryState
+
+    // Gli invii con esito incerto o senza dati protetti non sono recuperabili.
+    // Il Keychain autorizza la POST solo se nessuna precedente POST e' tentata.
+    func allowsExplicitResume(with operation: HalleyProtectedOperation?) -> Bool {
+        guard case .pending = state,
+              let operation = operation,
+              operation.isValid, operation.sessionID == id,
+              operation.stage == .prepared else { return false }
+        return true
+    }
 }
 
 final class HalleyDocumentStore {
