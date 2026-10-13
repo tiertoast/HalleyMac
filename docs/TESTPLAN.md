@@ -1,5 +1,34 @@
 # Piano di verifica e regressione — HalleyMac
 
+## Release candidate 0.6.0 Beta · Build 20 — collaudo prima della pubblicazione
+
+**Release in preparazione.** Il software della tranche Keychain e' stato collaudato dall'autore sul Mac mini, inclusa la notifica silenziosa; resta obbligatoria la prova della **build installata dal DMG definitivo** prima di tag e GitHub Release.
+
+1. Dal branch `release/0.6.0-beta-build20`, chiudi gli altri HalleyMac e salva tutte le modifiche Word. Esegui i tre test offline:
+   ```bash
+   xcrun swiftc HalleyCore.swift HalleyProtectedOperation.swift Tests/ProtectedOperationTests.swift -o /tmp/halley-protected-tests
+   /tmp/halley-protected-tests
+   xcrun swiftc HalleyCore.swift HalleyProtectedOperation.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests
+   /tmp/halley-core-tests
+   xcrun swiftc HalleyCore.swift HalleySessionRegistry.swift Tests/ConcurrentSessionTests.swift -o /tmp/halley-session-tests
+   /tmp/halley-session-tests
+   bash ./build.sh
+   ```
+2. Verifica il bundle con `plutil -lint`, `codesign --verify --deep --strict`, `file`, `otool -l`. Attesi **CFBundleShortVersionString=0.6.0**, **CFBundleVersion=20**, architettura **arm64**, binario `LC_BUILD_VERSION minos 12.0`. Controlla che `LICENSE` e `NOTICE` siano inclusi.
+3. Genera il DMG `bash ./scripts/build_dmg.sh artifacts`. Deve produrre `artifacts/HalleyMac-0.6.0-beta-build20-arm64.dmg` e `artifacts/DMG_SHA256SUMS.txt`. Il comando rifiuta versioni diverse o output preesistente, verifica montaggio, contenuto, layout Finder e target macOS.
+4. Dentro `artifacts`, controlla `shasum -a 256 -c DMG_SHA256SUMS.txt`; monta **questo DMG**, trascina la nuova app in `/Applications` (solo dopo aver chiuso la precedente) e riavviala dalla cartella Applicazioni.
+5. Verifica finestra **Informazioni**, versione **0.6.0 Beta · Build 20**, cometa, Impostazioni, VoiceOver di base e assenza di regressioni in icona, firma, permessi Automazione Word e Portachiavi.
+6. Con documenti fittizi autorizzati, esegui un invio a documento singolo, poi tre modifiche contemporanee chiuse fuori ordine: tutte devono arrivare ai rispettivi atti, con notifiche silenziose in caso di HTTP `200 + OK` e nessun avviso di errore.
+**Ultima rifinitura finestre (da verificare visivamente):** titolo «Documenti in lavorazione» e tre paragrafi brevi nel dialogo di uscita; «Invio manuale a Halley», due paragrafi e pulsanti «Verifica e invia» / «Annulla» nella conferma di recupero. Controllare in tema Chiaro e Scuro che il testo non venga troncato; annullando non deve partire nessun invio e la conferma deve continuare a richiedere le due verifiche Word CLOSED.
+
+7. Test di recupero: apri e salva un documento fittizio **senza chiudere Word**, esci da HalleyMac, riavvia. Controlla `Copie da verificare dopo riavvio → Invio manuale`. Chiudi Word, completa manualmente e verifica sia l'atto sia l'uscita dallo stato di attesa del tab Halley. **Nessun popup positivo di debugging**, solo notifica macOS (se abilitata).
+8. Verifica che la versione precedente [0.5.2 Build 19](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) rimanga scaricabile e che le copie RTF protette preesistenti non siano eliminate dalla sostituzione.
+9. Se uno dei controlli fallisce, **non** creare tag `v0.6.0-beta`, non aggiornare la Release pubblica e annota il problema. Non eseguire GitHub Actions; i workflow rimangono manuali.
+
+**Limiti Beta da esplicitare nel rilascio:** Guasto di rete durante la POST, permesso Portachiavi negato, sessione remota scaduta e due tenant in contemporanea non sono ancora collaudati. Un ACK HTTP non prova tutte le elaborazioni applicative successive. Non usare documenti amministrativi reali per prove distruttive o di rete.
+
+
+
 ## 0.6.0 — Ripresa manuale originale tramite Portachiavi (quarta tranche, NON pubblicata)
 
 **Obiettivo:** se HalleyMac viene chiuso mentre Word ha uno o più documenti in modifica, Halley web rimane in attesa. Il recupero di RTF locali da solo non conclude l'operazione. Per le nuove sessioni di questa tranche, l'app conserva **host e nrec** nel Portachiavi macOS e permette **un solo completamento manuale** quando nessuna POST documento risulta tentata.

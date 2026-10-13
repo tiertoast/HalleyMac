@@ -151,8 +151,14 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         }
         if !registry.isEmpty {
             let confirm = NSAlert()
-            confirm.messageText = "È in corso un'operazione Halley"
-            confirm.informativeText = "ATTENZIONE: Halley web potrebbe restare in attesa della risposta del plugin anche dopo la chiusura. I documenti locali resteranno protetti, ma gli invii non saranno ripresi automaticamente. Completa prima le modifiche e gli invii, quando possibile."
+            confirm.messageText = "Documenti in lavorazione"
+            confirm.informativeText = """
+                Uscendo ora, Halley potrebbe rimanere in attesa dell'invio.
+
+                Le copie locali saranno conservate, ma gli invii non ripartiranno automaticamente.
+
+                Se possibile, completa prima le modifiche aperte.
+                """
             confirm.alertStyle = .warning
             confirm.addButton(withTitle: "Rimani in HalleyMac")
             confirm.addButton(withTitle: "Esci comunque")
@@ -407,9 +413,13 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         refreshSessionMenu()
         let confirm = NSAlert()
         confirm.alertStyle = .warning
-        confirm.messageText = "Completare l'operazione Halley originale?"
-        confirm.informativeText = "Confermi che questa copia e' stata salvata e CHIUSA in Word e che la scheda Halley corretta e' ancora in attesa? Questa funzione puo' inviare una sola volta all'operazione originale. In caso di errore di rete NON sara' possibile ritentare senza verificare il portale."
-        confirm.addButton(withTitle: "Verifica Word e invia")
+        confirm.messageText = "Invio manuale a Halley"
+        confirm.informativeText = """
+            Salva e chiudi il documento in Word. Verifica che la scheda Halley sia ancora in attesa.
+
+            L'invio sarà tentato una sola volta. Se l'esito è incerto, controlla il portale prima di avviare una nuova modifica.
+            """
+        confirm.addButton(withTitle: "Verifica e invia")
         confirm.addButton(withTitle: "Annulla")
         NSApp.activate(ignoringOtherApps: true)
         guard confirm.runModal() == .alertFirstButtonReturn else {

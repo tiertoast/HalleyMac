@@ -1,5 +1,17 @@
 # Cronologia delle versioni
 
+## [0.6.0-beta] — 13 ottobre 2026 · Build 20 · In preparazione
+
+- **Tre documenti Halley contemporanei:** sessioni UUID indipendenti, menu per-documento, monitoraggio serializzato di Word e invii distinti; blocco della quarta richiesta.
+- **Word e stabilità:** correzione dell'errore AppleScript `-1700` con tentativi controllati; documenti salvati senza scambi durante chiusure rapide o fuori ordine.
+- **Recupero locale:** copie RTF protette dopo arresto forzato di Word e riavvio di HalleyMac; niente invio automatico di copie con esito incerto.
+- **Ripresa manuale dell'operazione originale:** `host + nrec` salvati nel Portachiavi macOS per le nuove sessioni; voce «Invio manuale» disponibile solo prima di qualunque tentativo di POST. Registrazione `attempted` prima della rete per impedire duplicazioni.
+- **Notifiche:** dopo un invio manuale recuperato e confermato dal server, soltanto notifica nativa silenziosa; avvisi di errore conservati.
+- **Collaudo su Mac mini riferito come superato:** tre documenti in parallelo, ordine variabile, quarta richiesta, Word terminato, standby, riavvio app e recupero delle operazioni Halley. Rimangono da verificare guasti di rete/Portachiavi e due tenant simultanei.
+- **Packaging:** prevista la `0.6.0 Beta Build 20`, DMG arm64 distinto e verifica del target binario macOS 12.0; [note di rilascio IT/EN](docs/RELEASE_0.6.0.md). **Nessun DMG o tag pubblicato finché il collaudo finale non è concluso.**
+
+
+
 ## [0.5.2-beta] — 12 ottobre 2026 · Build 19 · [Pubblicata](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta)
 
 - **Accessibilità (PR #17):** nomi e suggerimenti VoiceOver per i controlli di Informazioni e Impostazioni, ordine di navigazione Tab/Shift-Tab, stato accessibile della cometa nella barra dei menu e aumento del contrasto di alcuni testi secondari.

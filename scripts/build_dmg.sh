@@ -7,15 +7,19 @@ OUTPUT_DIR="${1:-artifacts}"
 mkdir -p "$OUTPUT_DIR"
 OUTPUT_DIR="$(cd "$OUTPUT_DIR" && pwd)"
 APP="$PWD/dist/HalleyMac.app"
-DMG="$OUTPUT_DIR/HalleyMac-0.5.2-beta-build19-arm64.dmg"
+DMG="$OUTPUT_DIR/HalleyMac-0.6.0-beta-build20-arm64.dmg"
+if [ -e "$DMG" ]; then
+  echo "ERRORE: DMG Build 20 già presente: spostalo o scegli una cartella output diversa prima di procedere."
+  exit 1
+fi
 BG=""
 
 test -x "$APP/Contents/MacOS/HalleyMac"
 # Evita di sovrascrivere per errore una release precedente o utilizzare un bundle obsoleto.
 APP_BUILD="$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Contents/Info.plist")"
 APP_VERSION="$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Contents/Info.plist")"
-if [ "$APP_BUILD" != "19" ] || [ "$APP_VERSION" != "0.5.2" ]; then
-  echo "ERRORE: per questo installer serve HalleyMac 0.5.2 Build 19, trovato ${APP_VERSION:-?} Build ${APP_BUILD:-?}."
+if [ "$APP_BUILD" != "20" ] || [ "$APP_VERSION" != "0.6.0" ]; then
+  echo "ERRORE: per questo installer serve HalleyMac 0.6.0 Build 20, trovato ${APP_VERSION:-?} Build ${APP_BUILD:-?}."
   exit 1
 fi
 # Evita di pubblicare un DMG contenente un binario costruito con il target
