@@ -286,7 +286,15 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             }
             if record.localDocumentURL != nil {
                 action("Mostra copia locale", #selector(showDocumentFolder(_:)))
-                if record.phase == .editing || record.phase == .needsAttention {
+                // Il menu non propone un secondo invio se nel Portachiavi
+                // risulta gia' salvato attempted, anche quando il registro
+                // runtime e' rimasto in needsAttention dopo un errore locale.
+                let protected = try? HalleyOperationKeychain.shared.load(record.id)
+                if (record.phase == .editing || record.phase == .needsAttention),
+                   let instruction = record.instruction,
+                   protected?.stage == .prepared,
+                   protected?.host == instruction.host,
+                   protected?.recordID == instruction.recordID {
                     action("Invia documento salvato a Halley…", #selector(sendSavedDocument(_:)))
                 }
             }
@@ -1022,6 +1030,15 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
 
             // Scrittura persistente PRIMA della POST: dopo un crash non
             // consentire alcun secondo tentativo automatico o manuale.
+            // Fail-closed prima di qualunque segnale di invio. Un UUID con
+            // Portachiavi mancante, corrotto o gia' attempted NON puo' essere
+            // riutilizzato per una seconda POST (anche su un tenant diverso).
+            guard let protected = try HalleyOperationKeychain.shared.load(id),
+                  protected.stage == .prepared,
+                  protected.host == pending.host,
+                  protected.recordID == pending.recordID else {
+                throw localError("La sessione protetta non autorizza un nuovo invio. Verifica prima il portale Halley.")
+            }
             try HalleyOperationKeychain.shared.markAttempted(id)
             try HalleyDocumentStore.shared.markUncertain(documentURL: documentURL)
             if automatic { try registry.beginUpload(id) }
