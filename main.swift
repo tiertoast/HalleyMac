@@ -716,8 +716,16 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
 
     @objc private func showRecoveryHelp() {
         let message = NSAlert()
-        message.messageText = "Recupero sicuro dopo riavvio"
-        message.informativeText = "Le copie locali sono protette e nessun file viene inviato automaticamente. Se compare «Invio manuale», il Portachiavi conferma che non risulta alcun tentativo di POST e potrai scegliere esplicitamente l'invio dopo aver salvato e CHIUSO il file in Word e verificato la scheda Halley. Se manca il comando, la copia è precedente a questa funzione o l'invio può essere già stato tentato: non ripeterlo. In quel caso verifica l'atto in Halley e, se necessario, avvia una nuova Modifica testo e trasferisci le modifiche nella nuova sessione."
+        message.messageText = "Perché ci sono copie da verificare?"
+        message.informativeText = """
+            HalleyMac conserva l'RTF quando non può confermare che sia stato ricevuto. Può essere una copia di un test precedente, un invio interrotto, una sessione rimossa dall'elenco o un documento rimasto aperto dopo la chiusura dell'app.
+
+            La data nel menu indica quando è stata creata la copia locale. Non significa che il documento sia stato riaperto o inviato di nuovo.
+
+            «Mostra copia locale» permette di recuperare il file. Dopo aver controllato il portale, «Archivia avviso» toglie la segnalazione, senza cancellare l'RTF né registrare una ricevuta. Puoi sempre ripristinarla da «Copie archiviate».
+
+            «Invio manuale» compare soltanto quando il Portachiavi indica che nessuna POST è stata tentata. In caso di esito incerto non ripetere l'invio.
+            """
         message.alertStyle = .informational
         message.addButton(withTitle: "Ho capito")
         NSApp.activate(ignoringOtherApps: true)
