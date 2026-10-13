@@ -18,6 +18,15 @@
 8. Simulare un timeout di rete o una risposta non confermata: marcare **incerto**, conservare il file, **non** proporre un secondo POST automatico. Verificare sul portale prima di utilizzare «Libera sessione».
 9. Verificare che pulizia, uscita, notifiche e registro diagnostico rimangano coerenti con più documenti; nessun URL, nome atto o `nrec` nei log e nel menu. Annotare separatamente il messaggio **«HPlugin_2 non risponde»** del portale, senza attribuirne la risoluzione al supporto multi-documento.
 
+### Regressione 13 ottobre 2026 — Word -1700 durante tre chiusure
+
+- **Prova eseguita:** tre documenti aperti, modifica e chiusura fuori ordine ripetuta due volte. Una prova ha prodotto un errore AppleScript **-1700** su una sessione; l'autore ha confermato il recupero tramite invio manuale, senza perdita del documento.
+- **Quarta richiesta:** rifiutata correttamente. **Duplicati:** il portale Halley impedisce la seconda modifica dello stesso atto; il blocco interno di HalleyMac non è stato ancora verificato con una seconda invocazione effettiva.
+- **Mitigazione in revisione:** `WordStatus.applescript` non converte il percorso nella sessione Word e non restituisce CLOSED se un documento è illeggibile; il controller ritenta gli errori **-1700/-1712** fino a quattro volte, senza inviare nulla durante il retry, poi passa al recupero manuale della sola sessione.
+- [ ] **Ricompilare la revisione correttiva** e ripetere almeno 3 volte la sequenza 3 → 1 → 2; ogni testo deve raggiungere il relativo atto, senza doppie POST. Se compare ancora il codice -1700, annotare in quale fase (apertura/chiusura) e se l'invio manuale risolve, senza diffondere nomi documenti.
+- [ ] Con un documento estraneo non salvato in Word, ripetere la chiusura di un documento Halley: nessun CLOSED deve essere inferito da percorsi illeggibili. Gli errori temporanei non devono apparire subito come popup; un errore persistente deve lasciare l'RTF recuperabile.
+- [ ] Verificare che -1743 (permesso Automazione negato) mantenga il messaggio immediato e che un errore del documento A non interrompa il monitor dei documenti B/C.
+
 **Blocco al merge/rilascio:** raccogliere esiti dei test 1–9, verificare la compatibilità del portale con aperture simultanee e risolvere eventuali regressioni. Nessuna GitHub Action automatica e nessun nuovo DMG in questa fase.
 
 
