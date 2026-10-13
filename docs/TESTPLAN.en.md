@@ -193,7 +193,7 @@ For each test, record the **macOS version, Word version, app build/commit, brows
 ## Local automated tests
 
 ```bash
-xcrun swiftc HalleyCore.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests
+xcrun swiftc HalleyCore.swift HalleyProtectedOperation.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests
 /tmp/halley-core-tests
 ```
 
