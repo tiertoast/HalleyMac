@@ -459,7 +459,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     private func openDocument(_ data: Data, sessionID id: UUID) {
         guard let record = registry.session(id: id), record.phase == .preparing,
               record.instruction != nil else { return }
-        guard data.prefix(64).range(of: Data("{\rtf".utf8)) != nil else {
+        guard data.prefix(64).range(of: Data("{\\rtf".utf8)) != nil else {
             fail(id, "Il documento ricevuto non sembra RTF.", event: "rtf.invalid")
             return
         }
@@ -637,69 +637,77 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         }
     }
 
-    private func processWordStatus(_ state: WordDocumentState, file: URL, monitorID id: UUID) {
-        guard monitorID == id, !uploadAttempted else { return }
+    private func processWordStatus(_ state: WordDocumentState, sessionID id: UUID, file: URL) {
+        guard registry.session(id: id)?.phase == .editing,
+              var monitor = wordMonitors[id] else { return }
         if state == .open {
-            let firstOpen = !closeTracker.observedOpen
-            closeTracker.observeOpen()
+            let firstOpen = !monitor.closeTracker.observedOpen
+            monitor.closeTracker.observeOpen()
+            wordMonitors[id] = monitor
             if firstOpen { log("word.monitor_seen_open") }
             return
         }
-        // Dopo la chiusura attendiamo due letture identiche del file, separate da 2 s.
-        guard closeTracker.observedOpen else { return }
+        // Dopo OPEN -> CLOSED occorrono due letture con contenuto identico.
+        guard monitor.closeTracker.observedOpen else { return }
         let bytes: Data
         do {
             bytes = try Data(contentsOf: file)
-            guard !bytes.isEmpty, bytes.count <= HalleyUploadMessage.maximumDocumentSize,
+            guard !bytes.isEmpty,
+                  bytes.count <= HalleyUploadMessage.maximumDocumentSize,
                   bytes.prefix(64).range(of: Data("{\\rtf".utf8)) != nil else {
-                monitoringFallback("word.monitor_invalid_rtf", "Il documento locale non è più un RTF valido.")
+                monitoringFallback(id, event: "word.monitor_invalid_rtf",
+                                   message: "Il documento locale non è più un RTF valido.")
                 return
             }
         } catch {
-            monitoringFallback("word.monitor_read_failed", "Non riesco a leggere il documento locale.")
+            monitoringFallback(id, event: "word.monitor_read_failed",
+                               message: "Impossibile leggere la copia locale.")
             return
         }
-        guard closeTracker.observeClosedFile(contents: bytes) else { return }
-        stopWordMonitor()
-        log("word.monitor_closed_stable")
-        // Il plugin Windows completa l'operazione anche senza modifiche.
-        // L'invio è consentito soltanto dopo OPEN -> CLOSED e due letture stabili,
-        // indipendentemente dal fatto che i byte siano cambiati.
-        if let original = downloadedOriginal, original == bytes {
-            log("word.monitor_unchanged_autosend")
-        } else {
-            log("word.monitor_modified_autosend")
+        guard monitor.closeTracker.observeClosedFile(contents: bytes) else {
+            wordMonitors[id] = monitor
+            return
         }
-        performUpload(automatic: true)
+        wordMonitors.removeValue(forKey: id)
+        log("word.monitor_closed_stable")
+        log(bytes == monitor.original ? "word.monitor_unchanged_autosend" :
+            "word.monitor_modified_autosend")
+        performUpload(sessionID: id, automatic: true)
     }
 
-    @objc private func sendSavedDocument() {
-        guard pendingUpload != nil, !uploadAttempted else { return }
+    @objc private func sendSavedDocument(_ sender: NSMenuItem) {
+        guard let id = selectedSession(sender),
+              let record = registry.session(id: id),
+              record.localDocumentURL != nil,
+              record.phase == .editing || record.phase == .needsAttention else { return }
         let confirm = NSAlert()
-        confirm.messageText = "Hai salvato e CHIUSO il documento in Word?"
-        confirm.informativeText = "Assicurati che Word abbia finito di salvare l'RTF. Questo comando è alternativo all'invio automatico. In caso di esito HTTP dubbio non ripetere senza verificare il gestionale."
+        confirm.messageText = "Hai salvato e CHIUSO questo documento in Word?"
+        confirm.informativeText = "L'invio riguarda esclusivamente la sessione selezionata. In caso di esito dubbio non ripetere l'operazione prima di aver verificato Halley."
         confirm.alertStyle = .warning
-        confirm.addButton(withTitle: "Invia al gestionale")
+        confirm.addButton(withTitle: "Invia questo documento")
         confirm.addButton(withTitle: "Annulla")
         NSApp.activate(ignoringOtherApps: true)
         guard confirm.runModal() == .alertFirstButtonReturn else { return }
-        performUpload(automatic: false)
+        performUpload(sessionID: id, automatic: false)
     }
 
-    private func performUpload(automatic: Bool) {
-        guard let pending = pendingUpload, !uploadAttempted else { return }
-        stopWordMonitor()
-        log(automatic ? "upload.auto_started" : "upload.manual_started")
+    private func performUpload(sessionID id: UUID, automatic: Bool) {
+        guard let record = registry.session(id: id),
+              let pending = record.instruction,
+              let documentURL = record.localDocumentURL,
+              (automatic && record.phase == .editing) ||
+              (!automatic && (record.phase == .editing || record.phase == .needsAttention)) else { return }
+        // Convalida prima tutto il contenuto e il body: se fallisce nessun POST
+        // viene avviato. Mai passare a .uploading finché non si è pronti.
         do {
-            let bytes = try Data(contentsOf: pending.documentURL)
+            let bytes = try Data(contentsOf: documentURL)
             let boundary = "HalleyMac-" + UUID().uuidString.replacingOccurrences(of: "-", with: "")
-            // Windows invia il campo multipart 'file', con filename locale hbfA######.RTF.
-            // Il numero tecnico locale non deriva da arg2, che identifica la destinazione server.
             let uploadName = String(format: "hbfA%06d.RTF", Int.random(in: 0...999_999))
-            let body = try HalleyUploadMessage(recordID: pending.instruction.recordID)
+            let body = try HalleyUploadMessage(recordID: pending.recordID)
                 .body(boundary: boundary, filename: uploadName, contents: bytes)
-            guard let endpoint = URL(string: "https://" + pending.instruction.host + HalleyStartMessage.endpointPath) else {
-                throw localError("Endpoint non valido.")
+            guard let endpoint = URL(string: "https://" + pending.host + HalleyStartMessage.endpointPath),
+                  HalleyHostPolicy.accepts(pending.host) else {
+                throw localError("Destinazione non autorizzata.")
             }
             var request = URLRequest(url: endpoint)
             request.httpMethod = "POST"
@@ -707,68 +715,82 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
             request.setValue("*/*", forHTTPHeaderField: "Accept")
             request.httpBody = body
-            uploadAttempted = true
-            uploadMenuItem?.isEnabled = false
+
+            if automatic { try registry.beginUpload(id) }
+            else { try registry.beginManualUpload(id) }
+            wordMonitors.removeValue(forKey: id)
+            log(automatic ? "upload.auto_started" : "upload.manual_started")
             log("upload.sent")
-            updateStatus("Invio in corso")
-            session.dataTask(with: request) { data, response, error in
+            refreshSessionMenu()
+
+            session.dataTask(with: request) { [weak self] data, response, error in
                 DispatchQueue.main.async {
+                    guard let self = self, self.registry.session(id: id)?.phase == .uploading else { return }
                     if let error = error {
-                        self.uploadFailed("Errore di rete: \(error.localizedDescription)")
+                        self.uploadFailed(sessionID: id, details: "Errore di rete: \(error.localizedDescription)")
                         return
                     }
-                    guard let r = response as? HTTPURLResponse,
-                          r.url?.scheme == "https", r.url?.host == pending.instruction.host,
-                          r.url?.path == HalleyStartMessage.endpointPath,
-                          r.statusCode == 200,
+                    guard let http = response as? HTTPURLResponse,
+                          http.url?.scheme == "https", http.url?.host == pending.host,
+                          http.url?.path == HalleyStartMessage.endpointPath,
+                          http.statusCode == 200,
                           let data = data, data.count <= 1024,
                           HalleyStartMessage.acknowledges(data) else {
-                        self.uploadFailed("Il server non ha confermato il completamento con HTTP 200 e OK.")
+                        self.uploadFailed(sessionID: id, details: "Il server non ha confermato con HTTP 200 e OK.")
                         return
                     }
                     self.log("upload.ok")
-                    // Se il salvataggio del registro fallisce, la sessione
-                    // rimane pending e NON verra cancellata automaticamente.
                     do {
-                        try HalleyDocumentStore.shared.markAcknowledged(documentURL: pending.documentURL, uploadedContents: bytes)
+                        try HalleyDocumentStore.shared.markAcknowledged(
+                            documentURL: documentURL, uploadedContents: bytes)
                     } catch {
+                        // Manifest non aggiornato: copia locale rimane protetta
+                        // e nessun nuovo invio viene tentato.
                         self.log("cache.state_save_failed")
+                        self.alert("Il server ha confermato l'invio, ma non è stato possibile aggiornare il registro locale. La copia resta protetta.")
                     }
-                    self.updateStatus("Ultimo invio riuscito")
+                    try? self.registry.acknowledge(id)
+                    self.wordMonitors.removeValue(forKey: id)
+                    self.refreshSessionMenu()
                     HalleyNotificationService.shared.notifyAcknowledgedUpload()
-                    self.pendingUpload = nil
-                    self.downloadedOriginal = nil
-                    self.working = false
                     if !automatic {
-                        self.alert("Il server ha risposto OK. Attendi il completamento del gestionale e verifica il documento. La copia locale resta disponibile dal menu Halley.")
+                        self.alert("Il server ha confermato questo invio. Controlla anche il documento nel portale Halley. La copia locale resta disponibile.")
                     }
                 }
             }.resume()
         } catch {
             log("upload.local_invalid")
-            updateStatus("Attenzione richiesta")
-            alert("Il file locale non è pronto o non è un RTF valido: \(error.localizedDescription). Nessun documento è stato inviato. Verifica la copia locale prima di un nuovo tentativo.")
+            wordMonitors.removeValue(forKey: id)
+            if record.phase == .editing {
+                try? registry.markNeedsAttention(id)
+            }
+            refreshSessionMenu()
+            alert("Il documento non è pronto o non è un RTF valido: \(error.localizedDescription). Nessun POST è stato effettuato. Verifica e salva la copia locale prima del recupero.")
         }
     }
 
-    private func uploadFailed(_ details: String) {
-        if let pending = pendingUpload {
-            // Incertezza sulla risposta HTTP: preservare la copia locale.
-            try? HalleyDocumentStore.shared.markUncertain(documentURL: pending.documentURL)
+    private func uploadFailed(sessionID id: UUID, details: String) {
+        guard let record = registry.session(id: id), record.phase == .uploading else { return }
+        if let file = record.localDocumentURL {
+            // L'esito è incerto anche quando la risposta HTTP è un errore:
+            // il server potrebbe aver ricevuto il documento.
+            try? HalleyDocumentStore.shared.markUncertain(documentURL: file)
         }
+        try? registry.markUncertain(id)
         log("upload.uncertain")
-        updateStatus("Attenzione richiesta")
-        alert("L'invio NON è confermato. \(details) La copia locale è conservata. Non ripetere la richiesta senza prima verificare lo stato dell'atto nel gestionale.")
+        refreshSessionMenu()
+        alert("L'invio di un documento NON è confermato. \(details) La copia locale è protetta. Non ripetere la richiesta senza prima controllare il gestionale.")
     }
 
     private func localError(_ message: String) -> NSError {
         NSError(domain: "HalleyMac", code: 2, userInfo: [NSLocalizedDescriptionKey: message])
     }
 
-    private func fail(_ message: String, event: String) {
-        working = false
+    private func fail(_ id: UUID, _ message: String, event: String) {
+        wordMonitors.removeValue(forKey: id)
+        try? registry.markNeedsAttention(id)
         log(event)
-        updateStatus("Attenzione richiesta")
+        refreshSessionMenu()
         alert(message)
     }
 
