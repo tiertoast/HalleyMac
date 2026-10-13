@@ -64,10 +64,11 @@ Open tracking: [issue #4](https://github.com/tiertoast/HalleyMac/issues/4) (reli
 - [ ] **Network loss or timeout during POST:** simulate an interrupted upload, retain RTF and persistent `attempted` state, never retry without verifying the server.
 - [ ] **Denied or locked Keychain:** safely refuse unprotected transfers, keep the RTF and audit stale Keychain records.
 - [ ] **Crash/restart around the upload attempt:** verify no duplicate uploads and no false confirmation before and after `attempted`.
-- [ ] **Concurrent tenants:** prove isolation of host/nrec, out-of-order closes and browser-tab behavior in two authorized Halley environments.
+- [x] **Several browsers on one Halley tenant/host:** author-tested 2–3 concurrent documents with separate logins in different browsers.
+- [ ] **Two distinct Halley tenants/hosts:** verify host/nrec isolation across separate authorized hosts if access to another tenant is available; offline tests already cover tenant separation.
 
 ### Subsequent refinement — 0.6.2+
-- [ ] **Expired browser operation:** guide users when the original Halley tab stays waiting but its server operation is no longer valid; do not resend an uncertain POST.
+- [ ] **Expired operation and midnight web-session reset:** the author reports that Halley web resets sessions at **00:00** and requires re-login. Never assume that an old nrec is still valid or retry an uncertain POST; investigate with dummy documents.
 - [ ] **Pending/legacy local copies:** allow an explicit locally *reviewed* or archived state, distinct from `acknowledged` receipt and without accidental automatic deletion.
 - [ ] **macOS/Word/browser matrix**, VoiceOver, keyboard, Light/Dark, increased contrast and reduced transparency.
 - [ ] **Subtle Liquid Glass for native window controls** on macOS 26+ with `NSGlassEffectView`, preserving an AppKit fallback on macOS 12–25. Keep native system menus and safety alerts intact.
