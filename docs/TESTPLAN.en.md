@@ -2,7 +2,7 @@
 
 ## 0.6.0 development — Concurrent controller (macOS acceptance required)
 
-**Not released.** The author has compiled, installed and tested concurrent opening/editing/saving/closing of three documents on the Mac mini. Network/Word failure simulations and restart recovery remain outstanding. Use authorized dummy documents and environments only.
+**Not released.** The author has built, installed and tested three concurrent Word/Halley documents on the Mac mini, and passed the force-quit Word scenario with two documents recovered and manually uploaded. Network/uncertain POST, HalleyMac restart and denied Automation permissions remain to be tested. Use authorized dummy documents and environments only.
 
 1. Build the experimental branch with `bash ./build.sh` and run it only after quitting the official HalleyMac. Run offline checks:
    ```bash
@@ -15,6 +15,8 @@
 5. Disable automatic upload and verify per-document menu recovery. Submit a document manually only after saving and closing the corresponding Word file.
 6. Try to open the same act twice: the second invocation must be rejected without replacing the first.
 7. Simulate Word termination or denied automation: preserve local documents. Other sessions must remain unaffected and require observed OPEN -> CLOSED plus two stable reads for automatic upload.
+   - [x] Word force-quit with **two Halley documents**: independent alerts, protected local files, both manual uploads succeeded (2026-10-13).
+   - [ ] Revoked Automation permission and per-session fallback still need dedicated QA.
 8. Simulate network timeout or missing acknowledgment: mark the session **uncertain**, preserve the RTF and never retry POST automatically. Check the portal before choosing the manual release action.
 9. Confirm cleanup/exit protections, notifications, and privacy-safe diagnostic logs with multiple sessions; no tenant URL, record number or act title in menu/logs. Track any portal **“HPlugin_2 not responding”** warnings separately; do not claim they are fixed by concurrency.
 
@@ -27,7 +29,7 @@
 - [x] Stress-tested with unrelated Word files open: -1700 not reproduced. Controlled simulation of an unreadable Word document path still needs validation of the never-infer-CLOSED safeguard.
 - [ ] Verify that -1743 (automation permission denied) still reports promptly and that one document's failure does not stop monitoring unrelated sessions.
 
-**Do not merge the concurrent controller PR or release** until network/uncertain POST, Word failure/permissions, restart recovery and two-tenant isolation are validated. The three-document workflow itself passed Mac-based QA. No GitHub Actions or DMG publication yet.
+**Do not merge the concurrent controller PR or release** until network/uncertain POST, denied Automation permissions, restart recovery and two-tenant isolation are validated. Word force-quit and two manual recoveries have passed. The three-document workflow itself passed Mac-based QA. No GitHub Actions or DMG publication yet.
 
 
 ## 0.6.0 development — session registry foundation QA
