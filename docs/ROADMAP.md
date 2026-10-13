@@ -71,7 +71,7 @@ Attività aperte nelle [issue #4](https://github.com/tiertoast/HalleyMac/issues/
 
 ### Priorità alta — 0.6.1
 
-**Prima tranche in corso sul branch `feature/0.6.1-upload-outcomes`:** classificazione degli esiti incerti condivisa dagli invii ordinari e recuperati, test offline su rete/timeout/host/status/ACK e divieto esplicito di una seconda POST quando il Portachiavi è già `attempted` o non corrisponde all'ente. **Non ancora compilata e collaudata sul Mac mini.** Vedi [piano di verifica 0.6.1](TESTPLAN_0.6.1.md).
+**Prima tranche in corso sul branch `feature/0.6.1-upload-outcomes`:** classificazione fail-closed degli invii, divieto di una seconda POST già tentata, avviso condizionato alle 23:50 e stato dei documenti distinto per fase. **Sei suite offline e compilazione macOS superate;** invio normale e disconnessione prima della chiusura Word verificati dall'autore. **Archiviazione reversibile delle copie e relative nuove prove ancora da collaudare sul Mac.** Restano test di Portachiavi negato e POST interrotta durante il trasferimento. [Piano test 0.6.1](TESTPLAN_0.6.1.md).
 - [ ] **Perdita di rete durante la POST e risposte incerte:** simulare timeout/connessione persa; preservare copia e `attempted`, evitare reinvii non verificati e documentare la procedura utente.
 - [ ] **Portachiavi negato, bloccato o non disponibile:** niente POST non protette; RTF sempre recuperabile, controlli su record Keychain obsoleti.
 - [ ] **Riavvio o crash nelle fasi critiche** (prima e dopo `attempted`): nessuna duplicazione, nessuna falsa conferma di invio.
@@ -81,7 +81,7 @@ Attività aperte nelle [issue #4](https://github.com/tiertoast/HalleyMac/issues/
 ### Miglioramenti successivi — 0.6.2 e oltre
 - [ ] **Avviso delle 23:50 soltanto con documenti Word non inviati (implementato su branch 0.6.1, da collaudare sul Mac):** banner silenzioso al massimo una volta al giorno, solo per sessioni Word in modifica e POST non tentata; opzione separata nelle Impostazioni. Mai POST automatica alle 23:59.
 - [ ] **Operazione scaduta nel portale e reset a mezzanotte:** secondo l'osservazione dell'autore Halley web resetta le sessioni alle **00:00**, richiedendo un nuovo login. Non assumere validità del vecchio nrec né ripetere una POST incerta. Verificare la procedura su atti fittizi.
-- [ ] **Gestione copie pendenti/legacy:** consentire di archiviare o segnare come *revisionata* una copia, senza confonderlo con `acknowledged`; evitare cancellazioni automatiche di documenti non confermati.
+- [ ] **Archiviazione reversibile copie pendenti/incerte/legacy (implementata nel branch 0.6.1, QA Mac pendente):** file locale di revisione separato dalla ricevuta `acknowledged`, accesso alle «Copie archiviate», ripristino dell'avviso e riattivazione dell'avviso se l'RTF viene modificato. Nessuna cancellazione automatica dei documenti non confermati.
 - [ ] **Matrice macOS/Word/browser** e controlli VoiceOver, tastiera, modalità Chiara/Scura, maggiore contrasto e riduzione della trasparenza.
 - [ ] **Liquid Glass discreto sulle finestre native**, su macOS 26+ con `NSGlassEffectView`, solo per controlli selezionati di Informazioni/Impostazioni; fallback AppKit per macOS 12–25. Non ridisegnare il menu di sistema e i dialoghi di sicurezza.
 - [ ] Valutare notifiche native per errori reali senza notificare falsi insuccessi; migliorare diagnostica mantenendo log senza URL, nrec o nomi degli atti.
