@@ -1,5 +1,20 @@
 # Piano di verifica e regressione — HalleyMac
 
+## 0.6.0 — Recupero sicuro delle copie dopo riavvio (PR sperimentale)
+
+**Ambito:** rendere nuovamente accessibili i file RTF protetti, non riprendere automaticamente il caricamento interrotto. Il manifest locale non contiene l'host, il numero `nrec` o le istruzioni di invio: **non è possibile effettuare una POST di recupero sicura dopo il riavvio**. Non sperimentare su atti amministrativi reali.
+
+1. Eseguire i test offline completi: `xcrun swiftc HalleyCore.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests && /tmp/halley-core-tests` (seguire gli script di test locali se richiedono link a CryptoKit); i nuovi assert verificano **pending, uncertain, cartelle senza manifest, esclusione di sessioni attive e file simbolici**.
+2. Compilare e installare dal branch `feature/0.6.0-restart-recovery`; chiudere prima ogni altra istanza HalleyMac e verificare che la 0.5.2 pubblicata non venga modificata sul repository.
+3. Con **due documenti fittizi** diversi in Word, salvare le modifiche ma **non chiudere i documenti**. Esci da HalleyMac dalla cometa accettando l'avviso di operazioni pendenti. Riapri HalleyMac.
+4. Nel menu deve comparire **«Copie da verificare dopo riavvio»** con le due copie pertinenti (possono esserci altre copie storiche). Ogni voce deve aprire una cartella contenente `DocumentoHalley.RTF`; controllare le modifiche con Word. Nessun invio automatico deve partire in fase di riapertura dell'app.
+5. La voce **«Come recuperare senza invii duplicati…»** deve spiegare che bisogna prima verificare l'atto sul portale e, se necessario, riaprire una nuova «Modifica testo» e trasferire le modifiche nella **nuova** sessione. Una copia precedente **non** va caricata verso un atto diverso.
+6. Verificare che le copie delle sessioni ancora attive NON compaiano anche fra quelle da recuperare. Documenti con manifest confermato non devono comparire; sessioni incerte o prive di manifest devono rimanere accessibili (testabili offline senza provocare upload).
+7. Riavviare più volte: il menu non deve cancellare file, modificare stati o creare invii. Controllare l'accesso dalla cartella generale dei documenti temporanei.
+
+**Limitazione intenzionale:** al riavvio non esiste un token/istruzione di rete persistente per reinviare automaticamente lo stesso RTF. Se il documento è stato già ricevuto da Halley, non ripetere il POST senza verifica. Il completamento end-to-end del recupero deve essere provato con atti fittizi e autorizzati.
+
+
 ## Sviluppo 0.6.0 — Controller multi-documento (collaudo Mac obbligatorio)
 
 **Non pubblicato.** Questa tranche è stata compilata, installata e collaudata sul Mac mini per l'editing simultaneo di tre documenti. È stato inoltre superato il test di chiusura forzata di Word con due copie recuperate e inviate manualmente. Restano da collaudare perdita di rete/POST incerto, riavvio di HalleyMac e permessi di Automazione negati. Usare esclusivamente documenti fittizi e ambienti autorizzati.
