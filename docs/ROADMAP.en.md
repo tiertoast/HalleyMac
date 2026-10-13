@@ -68,6 +68,7 @@ Open tracking: [issue #4](https://github.com/tiertoast/HalleyMac/issues/4) (reli
 - [ ] **Two distinct Halley tenants/hosts:** verify host/nrec isolation across separate authorized hosts if access to another tenant is available; offline tests already cover tenant separation.
 
 ### Subsequent refinement — 0.6.2+
+- [ ] **23:50 reminder only for unsent Word edits (0.6.1 implementation pending Mac QA):** a once-per-day silent alert only if a Word document is actively being edited and no POST was attempted, with an independent toggle in Settings. No forced midnight upload.
 - [ ] **Expired operation and midnight web-session reset:** the author reports that Halley web resets sessions at **00:00** and requires re-login. Never assume that an old nrec is still valid or retry an uncertain POST; investigate with dummy documents.
 - [ ] **Pending/legacy local copies:** allow an explicit locally *reviewed* or archived state, distinct from `acknowledged` receipt and without accidental automatic deletion.
 - [ ] **macOS/Word/browser matrix**, VoiceOver, keyboard, Light/Dark, increased contrast and reduced transparency.
