@@ -2,7 +2,7 @@
 
 **Italiano** · [English](ROADMAP.en.md)
 
-La **[0.5.2 Beta · Build 19](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta)** è la versione attualmente consigliata, dedicata all'accessibilità VoiceOver e alla navigazione da tastiera. La [0.5.1 Beta Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1) resta disponibile come versione precedente. Manteniamo la compatibilità con il protocollo Halley e verifichiamo gli aggiornamenti localmente.
+La **[0.6.0 Beta · Build 20](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta)** è la versione pubblicata più recente, con tre documenti simultanei e recupero manuale protetto dopo riavvio. La [0.5.2 Beta Build 19](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) resta disponibile come versione precedente. Le prove di guasto di rete, Portachiavi negato e due tenant simultanei restano nella roadmap Beta.
 
 ## 0.5.0 — Identità grafica, interfaccia e gestione documenti ✅
 Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzato e pulizia sicura delle copie locali. Conserva le richieste non confermate, verifica l'impronta SHA-256 dei documenti inviati e blocca le operazioni distruttive durante le attività non sicure. Build e installer sono stati verificati localmente.
@@ -60,9 +60,9 @@ Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzat
 - [ ] Verificare con Halley autorizzato che il portale supporti effettivamente più handshake e upload sovrapposti; controllare separatamente i suoi eventuali messaggi di timeout.
 - [ ] Collaudo sul Mac con due/tre documenti, due ambienti, chiusura fuori ordine, upload incerto, Word terminato e regressione a documento singolo.
 
-**Prima tranche:** registro di sessioni e test integrati tramite PR #21. La **0.5.2 Beta Build 19** rimane la Release distribuita (un solo documento alla volta); il controller multi-documento sviluppato successivamente è ancora in fase pre-release.
+**Prima tranche:** registro e test integrati tramite PR #21; il controller multi-documento è stato successivamente integrato e pubblicato nella 0.6.0 Beta Build 20.
 
-### Seconda tranche 0.6.0 — Controller multi-documento (collaudato su Mac mini, non pubblicato)
+### Seconda tranche 0.6.0 — Controller multi-documento (pubblicato nella Build 20)
 - [x] Collegato il registro al controller macOS: una richiesta `halley://`, un file RTF privato e un'identità UUID per ogni operazione; fino a 3 documenti.
 - [x] Monitor Word con un tracker OPEN/CLOSED per documento, interrogazioni AppleScript serializzate e invii POST indipendenti anche in ordine diverso da quello di apertura.
 - [x] Menu per-documento con numerazione stabile e azioni **Mostra copia**, **Invia manualmente** e **Libera sessione dopo verifica**; nessun host, nrec o nome di atto nell'interfaccia.
@@ -75,7 +75,7 @@ Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzat
 - [ ] Collaudo su Mac del recupero dopo riavvio con due sessioni pendenti: verifica del menu, dell'accesso alle copie e dell'assenza di upload automatici. La ripresa automatica della sessione di rete **non è supportata** e non va dedotta dalla sola presenza del file.
 - [ ] Verificare che il portale tolleri richieste sovrapposte; considerare separatamente un'eventuale ripresa sicura delle operazioni solo con una futura soluzione che preservi privacy e impedisca invii duplicati.
 
-**Versione pubblica invariata:** 0.5.2 Beta Build 19. Il flusso simultaneo principale è stato collaudato su Mac mini; prima della Release 0.6.0 restano da completare i test di recupero e guasto.
+**Versione pubblicata:** 0.6.0 Beta Build 20, con il flusso principale collaudato su Mac mini. Le prove di resilienza più rare restano attività successive della Beta.
 
 
 ### Quarta tranche 0.6.0 — Ripresa manuale dell'operazione originale (PR sperimentale)
@@ -88,7 +88,7 @@ Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzat
 - [ ] Collaudi di guasto (perdita rete durante POST, Portachiavi negato, crash dopo `attempted`, due tenant, sessione Halley scaduta) prima del merge e della Release 0.6.0.
 - [ ] Le copie create con le versioni precedenti **non** contengono host/nrec nel Portachiavi, quindi non sono recuperabili con questo nuovo comando; si conserva solo il RTF locale.
 
-**Non pubblicato:** la PR di ripresa e' sperimentale. La versione ufficiale rimane 0.5.2 Beta Build 19.
+**Pubblicato nella 0.6.0 Beta Build 20:** la ripresa manuale dell'operazione originale è stata verificata dall'autore su Mac mini. Restano aperte le verifiche di guasto indicate sopra.
 
 
 

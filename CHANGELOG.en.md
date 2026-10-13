@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.6.0-beta] — 2026-10-13 · Build 20 · In preparation
+## [0.6.0-beta] — 2026-10-13 · Build 20 · [Released](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta)
 
 - **Three concurrent Halley documents:** independent UUID sessions, per-document menus, serialized Word monitoring and separate uploads. The fourth request is rejected.
 - **Word reliability:** bounded retries for transient AppleScript `-1700`/`-1712`; tested with rapidly saved and out-of-order closed Word files.
@@ -8,7 +8,7 @@
 - **Original-operation manual recovery:** new sessions store `host + nrec` in macOS Keychain. The “Invio manuale” action is allowed only before any document POST; the persistent `attempted` flag is set before network transmission.
 - **Notifications:** successfully recovered manual uploads use only the existing silent native confirmation; errors still show alerts.
 - **Author-tested on Apple Silicon Mac mini:** three documents, capacity, force-quit recovery, sleep/wake, app restart and manual completion of original Halley operations. Targeted network/Keychain and two-tenant stress tests remain pending.
-- **Packaging in preparation:** `0.6.0 Beta Build 20`, separate arm64 DMG with macOS 12.0 Mach-O checks; [bilingual notes](docs/RELEASE_0.6.0.md). **Not released until final installed-DMG acceptance.**
+- **Release published:** [Build 20 DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.0-beta/HalleyMac-0.6.0-beta-build20-arm64.dmg), [SHA-256 checksum](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.0-beta/DMG_SHA256SUMS.txt) and [bilingual release notes](docs/RELEASE_0.6.0.md). Author-verified installed DMG, Word/Halley round-trip and final dialog layouts; annotated version tag points to the Build 20 main commit.
 
 
 

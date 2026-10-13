@@ -4,18 +4,18 @@
 
 **Client macOS indipendente per la modifica dei documenti RTF negli ambienti web Halley.**
 
-**Versione pubblicata: 0.5.2 Beta · Build 19** — [Scarica l'installer DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.5.2-beta/HalleyMac-0.5.2-beta-build19-arm64.dmg) · [Note di rilascio](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta)
+**Ultima versione pubblicata: 0.6.0 Beta · Build 20** — [Scarica il DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.0-beta/HalleyMac-0.6.0-beta-build20-arm64.dmg) · [Checksum SHA-256](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.0-beta/DMG_SHA256SUMS.txt) · [Note di rilascio](docs/RELEASE_0.6.0.md)
 
-**Prossima release in preparazione:** **0.6.0 Beta · Build 20** — [novità e collaudi](docs/RELEASE_0.6.0.md). Supporta fino a tre documenti Halley simultanei e il recupero manuale dell'operazione originale dopo un riavvio, con dati minimi protetti nel Portachiavi. Non ancora disponibile come installer ufficiale; il DMG Build 20 deve essere prima verificato sul Mac mini.
+**Novità 0.6.0:** fino a **3 documenti Halley simultanei**, invii indipendenti e recupero manuale dell'operazione originale dopo il riavvio. I dati minimi sono conservati nel Portachiavi macOS; gli invii incerti non vengono ritentati. [Versione precedente 0.5.2 Beta · Build 19](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta).
 
-> **Compatibilità:** la Build 19 è stata collaudata su Mac mini Apple Silicon con macOS 27.0.1. Il target dichiarato è macOS 12.0; la compatibilità con ogni versione macOS 12+ non è stata verificata. La [Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1) resta disponibile per riferimento e ripristino.
+> **Compatibilità:** la Build 20 è stata collaudata su Mac mini Apple Silicon. Il target dichiarato è macOS 12.0, ma la compatibilità con tutte le versioni macOS 12+ non è stata verificata. App firmata ad hoc e non notarizzata.
 
 
 HalleyMac collega il protocollo `halley://` al flusso di modifica in **Microsoft Word per macOS**. Gestisce l'apertura del documento, ne monitora la chiusura e trasmette al gestionale il file RTF salvato, anche quando non sono state apportate modifiche.
 
 > **Progetto non ufficiale.** HalleyMac è sviluppato in modo indipendente, non è affiliato né ufficialmente supportato da Halley. È distribuito come **Beta** per ambienti autorizzati; non è garantita la compatibilità con tutte le installazioni. Il sorgente è concesso secondo [PolyForm Noncommercial 1.0.0](LICENSE): la disponibilità pubblica del codice non autorizza usi commerciali.
 
-## Funzionalità attuali (0.5.2 Beta)
+## Funzionalità attuali (0.6.0 Beta)
 
 ### Integrazione con Halley e Word
 
@@ -24,7 +24,9 @@ HalleyMac collega il protocollo `halley://` al flusso di modifica in **Microsoft
 - Apertura automatica del documento in Microsoft Word.
 - Rilevamento della chiusura **del documento interessato**, senza chiudere Word o gli altri file aperti.
 - Invio automatico dell'RTF salvato al server, **anche se il documento non è stato modificato**.
-- Comando di invio manuale disponibile come recupero quando il monitoraggio non riesce a completare l'operazione.
+- Fino a **3 sessioni di modifica contemporanee**, con monitoraggio Word, RTF locale e invio indipendenti.
+- Recupero dopo riavvio di HalleyMac: copia locale conservata e **invio manuale dell'operazione originale** soltanto quando non risulta già tentata una POST, tramite identificativo protetto nel Portachiavi.
+- Comando di invio manuale disponibile anche quando il monitoraggio Word non completa l'operazione; gli invii incerti non vengono ripetuti automaticamente.
 - Supporto ai sottodomini diretti `nomeente.halleyas.com` senza liste predefinite di enti. Richieste e caricamenti sono vincolati allo **stesso host** e ai percorsi convalidati.
 
 ### Interfaccia nativa macOS
@@ -52,11 +54,11 @@ HalleyMac collega il protocollo `halley://` al flusso di modifica in **Microsoft
 - Accesso autorizzato a un ambiente Halley compatibile e collegamento HTTPS.
 - Autorizzazione di macOS all'automazione di Word, quando richiesta.
 
-HalleyMac è un'app della **barra dei menu**: normalmente non compare nel Dock. Il supporto a richieste simultanee, a ogni variante del gestionale e alla firma digitale **non è garantito** in questa Beta.
+HalleyMac è un'app della **barra dei menu**: normalmente non compare nel Dock. Sono supportate fino a **3 richieste simultanee**; la compatibilità con ogni variante di Halley, con due ambienti contemporanei e con la firma digitale **non è garantita** in questa Beta.
 
 ## Installazione
 
-1. Apri la [Release 0.5.2 Beta — Build 19](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) e scarica **`HalleyMac-0.5.2-beta-build19-arm64.dmg`**.
+1. Apri la [Release 0.6.0 Beta — Build 20](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta) e scarica **`HalleyMac-0.6.0-beta-build20-arm64.dmg`** e il relativo **`DMG_SHA256SUMS.txt`**. Verifica con `shasum -a 256 -c DMG_SHA256SUMS.txt` dalla stessa cartella.
 2. Chiudi eventuali istanze di HalleyMac già aperte.
 3. Apri il DMG e trascina **HalleyMac** nella cartella **Applicazioni**; sostituisci la versione precedente se richiesto.
 4. Avvia HalleyMac da Applicazioni e autorizza il controllo di Word quando macOS lo richiede.
@@ -93,7 +95,7 @@ Per creare localmente il DMG dopo la compilazione (richiede Python **3.9+** e ac
 
 ```bash
 bash ./scripts/build_dmg.sh artifacts
-# Installer: artifacts/HalleyMac-0.5.2-beta-build19-arm64.dmg
+# Installer: artifacts/HalleyMac-0.6.0-beta-build20-arm64.dmg
 ```
 
 Test offline del protocollo e della gestione dei documenti:
@@ -121,6 +123,7 @@ Le Pull Request seguono le [linee guida sui contributi](CONTRIBUTING.md); il pro
 
 ## Documentazione
 
+- [Note di rilascio Build 20](docs/RELEASE_0.6.0.md)
 - [Note di rilascio Build 19](docs/RELEASE_0.5.2.md)
 - [Note di rilascio Build 18](docs/RELEASE_0.5.1_BUILD18.md)
 - [Cronologia delle versioni](CHANGELOG.md) · [English](CHANGELOG.en.md)

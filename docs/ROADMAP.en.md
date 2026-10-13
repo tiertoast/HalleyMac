@@ -1,6 +1,6 @@
 # Roadmap
 
-**[0.5.2 Beta · Build 19](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta)** is the recommended published pre-release, improving VoiceOver and keyboard navigation. [0.5.1 Beta Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1) remains available as the previous build. Future changes must preserve the Halley protocol and pass local regression checks.
+**[0.6.0 Beta · Build 20](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta)** is the latest published pre-release, featuring three concurrent document operations and protected manual recovery after restart. [0.5.2 Beta Build 19](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) remains available as a previous version. Network, denied Keychain, and concurrent two-tenant failure cases remain under Beta QA.
 
 ## 0.5.0 — Native macOS UI and document safeguards ✅ Released 2026-10-10
 - [x] Original blue/purple comet app icon and monochrome menu bar template.
@@ -49,7 +49,7 @@
 - [ ] Verify the authorized Halley portal can handle overlapping handshakes/uploads; separately investigate browser/plugin timeout messages.
 - [ ] Test two/three documents, two tenants, out-of-order close, uncertain upload, unexpected Word termination and single-document regressions on macOS.
 
-**First tranche:** registry and safety tests merged via PR #21. Released **0.5.2 Beta Build 19 still handles one document at a time**; the subsequent multi-document controller remains in pre-release testing.
+**First tranche:** registry and safeguards merged via PR #21; the subsequent multi-document controller was integrated and published in 0.6.0 Beta Build 20.
 
 ### 0.6.0 second tranche — Concurrent document controller (Mac-tested, unreleased)
 - [x] Wired the registry into the macOS controller: independent `halley://` request, private RTF and UUID for each operation, up to 3 documents.
@@ -64,7 +64,7 @@
 - [ ] On-device restart QA with two pending sessions: confirm the menu, local files and no automatic uploads. Full network-session resumption is **not supported** and must not be inferred from a preserved RTF.
 - [ ] Validate overlapping portal requests separately; any future secure network-session restoration must preserve privacy and prevent duplicate posts.
 
-**Published release unchanged:** 0.5.2 Beta Build 19. Core concurrent editing passed on-device QA, while resilience and recovery acceptance remains outstanding.
+**Published release:** 0.6.0 Beta Build 20, with core concurrent editing tested on the Mac mini. Rare failure and resiliency checks remain part of ongoing Beta QA.
 
 
 ### 0.6.0 fourth tranche — Explicit original-operation completion (experimental)
@@ -77,7 +77,7 @@
 - [ ] Failure tests: network loss during POST, Keychain denial, crash after marking attempted, two tenants and expired Halley sessions.
 - [ ] Copies created before this feature have **no Keychain host/nrec metadata**, so only their local RTFs can be recovered.
 
-**Not released:** official version remains 0.5.2 Beta Build 19.
+**Published in 0.6.0 Beta Build 20:** the original-operation manual recovery path was author-tested on the Mac mini. Specific failure-mode QA remains outstanding.
 
 
 
