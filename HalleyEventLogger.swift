@@ -13,6 +13,7 @@ final class HalleyEventLogger {
         "auto.enabled", "auto.disabled", "upload.auto_started", "upload.manual_started",
         "cache.cleanup.completed", "cache.cleanup.failed", "cache.state_save_failed",
         "word.monitor_started", "word.monitor_seen_open", "word.monitor_closed_stable",
+        "word.monitor_transient_retry",
         "word.monitor_no_open", "word.monitor_permission_or_error",
         "word.monitor_invalid_rtf", "word.monitor_read_failed",
         "word.monitor_unchanged_autosend", "word.monitor_modified_autosend"
