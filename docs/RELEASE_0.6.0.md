@@ -1,88 +1,81 @@
-# HalleyMac 0.6.0 Beta — Build 20
+# HalleyMac 0.6.0 Beta · Build 20
 
-**13 ottobre 2026 · [GitHub pre-release pubblicata](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta)**
+**13 ottobre 2026** · Apple Silicon (`arm64`) · macOS 12.0 o successivo*
 
-**Italiano** · [English](#english)
+> **Tre documenti Halley contemporaneamente**, con monitoraggio Word indipendente e recupero manuale dell'operazione originale anche dopo un riavvio dell'app.
 
-> **Novità principale:** fino a **tre documenti Halley aperti e modificati contemporaneamente** in Microsoft Word, con trasferimenti indipendenti e recupero sicuro dell'operazione originale dopo un riavvio di HalleyMac.
+### Scarica e installa
 
-## Cosa cambia
+| File | Download |
+| --- | --- |
+| Installer Apple Silicon | [HalleyMac-0.6.0-beta-build20-arm64.dmg](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.0-beta/HalleyMac-0.6.0-beta-build20-arm64.dmg) |
+| Verifica integrità | [DMG_SHA256SUMS.txt](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.0-beta/DMG_SHA256SUMS.txt) |
 
-- **Tre documenti simultanei:** ogni richiesta `halley://` ha un UUID, un RTF locale e un monitor Word indipendenti. Sono supportati salvataggi e chiusure in ordine variabile; la quarta richiesta è rifiutata senza alterare le sessioni esistenti.
-- **Monitor Word più robusto:** lettura serializzata dei documenti, conferma OPEN → CLOSED e due letture RTF stabili prima dell'invio automatico. Gli errori transitori AppleScript `-1700`/`-1712` vengono ritentati in modo limitato, **senza presumere mai una chiusura riuscita**.
-- **Recupero per documento:** menu dedicato con «Mostra copia locale», «Invia documento salvato a Halley…» e gestione degli stati che richiedono verifica. La chiusura forzata di Word non deve cancellare le copie locali.
-- **Riavvio di HalleyMac:** le copie locali pendenti o incerte rimangono accessibili. Per le **nuove** operazioni della 0.6.0, l'identità minima dell'operazione (`host`, `nrec`) è conservata nel **Portachiavi macOS**; quando nessuna POST documento è mai stata tentata, il menu propone **«Invio manuale»** verso l'operazione originale.
-- **Protezione contro invii duplicati:** prima di trasmettere il documento, il tentativo viene registrato persistentemente come `attempted`. Dopo un crash, timeout o esito incerto, HalleyMac non ripete automaticamente l'upload. L'invio recuperato è esplicito, richiede conferma dell'utente e due controlli della chiusura in Word.
-- **Notifica silenziosa:** anche il recupero manuale con HTTP `200` e risposta `OK` usa soltanto la notifica macOS già prevista (se abilitata); nessun popup diagnostico di successo. Gli avvisi di errore restano.
-
-## Test e compatibilità
-
-**Prove riferite come superate dall'autore sul Mac mini Apple Silicon (13 ottobre 2026):**
-
-- Tre documenti in parallelo, modifica/salvataggio e chiusura anche rapida, simultanea o fuori ordine, con altri file Word aperti.
-- Rifiuto della quarta richiesta; doppia modifica dello stesso atto bloccata dal portale web.
-- Correzione del problema AppleScript `-1700` non più riprodotto nei successivi stress test.
-- Chiusura forzata di Word con due sessioni: copie recuperabili e invii manuali corretti.
-- Standby e ripresa del Mac con due documenti ancora aperti.
-- Uscita e riavvio di HalleyMac: individuazione delle copie e completamento manuale dell'**operazione originale** in Halley, con successiva verifica della notifica silenziosa.
-- **Verifica del rilascio completata:** l'autore ha confermato installazione del **DMG Build 20** e funzionamento dei dialoghi finali. Asset, digest SHA-256 e tag annotato sono stati verificati su GitHub. Restano test dedicati alle condizioni di guasto più rare.
-
-**Limiti noti e precauzioni:**
-
-- La gestione simultanea è limitata a **tre** operazioni. Il comportamento di due tenant contemporanei non è stato verificato end-to-end.
-- **Le copie create con versioni precedenti** non contengono le nuove informazioni protette nel Portachiavi: restano disponibili come RTF locali, ma **non** possono usare il comando per riprendere la stessa operazione Halley.
-- **Una POST con esito incerto non viene ripetuta automaticamente.** Controllare il documento sul portale prima di aprire una nuova operazione; un HTTP `200 + OK` conferma la ricezione, non tutte le eventuali elaborazioni successive del gestionale.
-- Test dedicati su perdita rete durante l'upload, Portachiavi non disponibile, identificativo remoto scaduto e permesso Automazione negato sono ancora da completare. Usare solo ambienti e documenti autorizzati.
-- **Architettura:** solo Apple Silicon (`arm64`). **Target binario:** macOS **12.0**; non significa compatibilità verificata con tutte le versioni macOS 12+. App firmata *ad hoc*, **non notarizzata**.
-
-## Download e installazione
-
-La [pre-release `v0.6.0-beta`](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta) include:
-- [HalleyMac-0.6.0-beta-build20-arm64.dmg](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.0-beta/HalleyMac-0.6.0-beta-build20-arm64.dmg)
-- [DMG_SHA256SUMS.txt](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.0-beta/DMG_SHA256SUMS.txt) (digest SHA-256 del DMG)
-
-Scaricare entrambi i file dalla stessa Release, poi verificare:
+Scarica entrambi i file nella stessa cartella e verifica il DMG prima di installare:
 
 ```bash
 shasum -a 256 -c DMG_SHA256SUMS.txt
 ```
 
-Chiudere tutte le operazioni Halley in corso, uscire dall'app precedente, montare il DMG e trascinare **HalleyMac.app** in **Applicazioni**. Non sostituire l'app durante un upload pendente. L'app appare nella barra dei menu. Eventuali richieste di Automazione Microsoft Word o accesso al Portachiavi devono riferirsi all'app installata.
+Chiudi tutte le operazioni Halley in corso, esci dalla versione precedente e trascina **HalleyMac.app** dal DMG in **Applicazioni**.
 
-**Versione precedente:** [0.5.2 Beta Build 19](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta). Le copie protette dei documenti non vengono eliminate dalla semplice sostituzione dell'app.
+### Novità della 0.6.0
 
-## Sicurezza e licenza
+- **Fino a 3 modifiche simultanee.** Ogni documento ha il proprio RTF, monitor Word e invio; puoi salvarli e chiuderli in qualsiasi ordine. Una quarta richiesta viene rifiutata senza interrompere le precedenti.
+- **Monitor Word più affidabile.** Controlli di chiusura indipendenti, invio dopo salvataggio stabile e gestione degli errori AppleScript temporanei `-1700` / `-1712`.
+- **Recupero dopo chiusure impreviste.** Le copie locali restano protette quando Word o HalleyMac vengono chiusi.
+- **Ripresa dell'operazione originale.** Per le nuove sessioni, HalleyMac conserva i dati minimi di collegamento nel **Portachiavi macOS**. Dopo il riavvio, puoi scegliere **«Invio manuale»** se non è già stato tentato un upload.
+- **Niente duplicati automatici.** Un invio con esito incerto non viene ripetuto; una ricezione confermata produce soltanto la **notifica macOS silenziosa**.
 
-Progetto indipendente, non affiliato o supportato da Halley. Nessuna password o contenuto RTF è inserito nei dati dell'operazione sul Portachiavi; i log non includono `host`, `nrec` o nomi degli atti.
+### Test effettuati
 
-Sorgenti *source-available* secondo **PolyForm Noncommercial 1.0.0**; `LICENSE` e `NOTICE` sono inclusi nell'app.
+Verificati dall'autore su Mac mini Apple Silicon: tre documenti contemporanei, salvataggi e chiusure fuori ordine, quarta richiesta rifiutata, chiusura forzata di Word, standby del Mac, recupero dopo riavvio di HalleyMac e restituzione dell'operazione originale al gestionale. Installazione da DMG e finestre di conferma testate.
 
-**Required Notice: Copyright (c) 2026 Andrea Oregioni.**
+### Limiti di questa Beta
+
+- Il recupero dell'operazione originale **non è disponibile per copie create prima della 0.6.0**: restano però accessibili come RTF locali.
+- In caso di **invio incerto**, verifica prima l'esito nel portale; HalleyMac non ritenta automaticamente.
+- Restano da collaudare in modo dedicato: rete interrotta durante la POST, Portachiavi negato, identificativo Halley scaduto e due ambienti Halley simultanei.
+- *macOS 12.0 è il requisito minimo del binario, **non** un collaudo completo su ogni versione supportata.* App firmata ad hoc, **non notarizzata**. Progetto non ufficiale e indipendente da Halley.
+
+**Versione precedente:** [0.5.2 Beta · Build 19](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta)
+
+
+### Dettagli di sicurezza
+
+Il collegamento protetto associa un UUID locale a `host + nrec` nel **Portachiavi**. Il manifest RTF non conserva queste informazioni né il contenuto del documento nel Portachiavi. Lo stato `prepared → attempted` è persistito **prima** della POST. Un errore di rete o un ACK ambiguo lascia l'RTF protetto e richiede verifica manuale sul portale Halley.
+
+Quando il trasferimento viene confermato con **HTTP 200 + OK**, HalleyMac registra la conferma locale. Questa conferma attesta la risposta del server, non eventuali fasi applicative successive del gestionale.
+
+### Compatibilità e assistenza
+
+| Voce | Stato |
+| --- | --- |
+| Architettura | Apple Silicon `arm64` |
+| Requisito minimo del binario | macOS `12.0` |
+| Microsoft Word | Necessario per la modifica RTF e il monitoraggio |
+| Firma | Ad hoc; app non notarizzata |
+| Numero massimo operazioni | 3 contemporanee |
+| Firma digitale degli atti | Non inclusa in questa versione |
+
+HalleyMac è un progetto indipendente, **non ufficiale**, non affiliato né supportato da Halley. Il codice è *source-available* secondo la licenza **PolyForm Noncommercial 1.0.0**. Non condividere log o documenti contenenti dati amministrativi; i report diagnostici dell'app utilizzano eventi minimali.
+
+**Note di verifica:** la versione `v0.6.0-beta` punta al codice della Build 20 collaudata; l'installer DMG e il file SHA-256 sono allegati alla stessa pre-release. [Roadmap 0.6.x](ROADMAP.md) · [Piano dei test](TESTPLAN.md).
 
 ---
 
-# English
+## English — Release summary
 
-## HalleyMac 0.6.0 Beta — Build 20 (published pre-release)
+**HalleyMac 0.6.0 Beta · Build 20** adds **up to three concurrent Halley RTF edits** with independent Microsoft Word monitoring and uploads, improved transient AppleScript error handling, protected local documents and explicit recovery of the **original waiting Halley operation** after app restart.
 
-**October 13, 2026 · [Published on GitHub](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta).**
+New sessions store the minimal operation identity in macOS Keychain. **Manual upload** after restart is available only if no document POST has been attempted; uncertain submissions are never retried automatically. Confirmed uploads use silent native notifications.
 
-**What's new:** up to **three concurrently edited Halley RTF documents**, each with its own Word close monitor and upload operation. The fourth request is rejected. Word monitoring was hardened against transient AppleScript errors `-1700`/`-1712` without treating errors as confirmed document closure.
+**Author-tested on Apple Silicon Mac mini:** concurrent and out-of-order edits, capacity rejection, Word force-quit, Mac sleep/wake, app restart and original-operation recovery, installed DMG and final dialogs.
 
-**Safe recovery:** local copies remain protected after Word quits unexpectedly or HalleyMac restarts. For **new 0.6.0 sessions**, the original Halley host and operation ID are stored in macOS Keychain, keyed by the local UUID. If **no document POST has been attempted**, the user may explicitly complete the original waiting Halley operation with the **“Invio manuale”** action, after confirming the document is saved and closed in Word.
+**Known Beta gaps:** network disruption mid-upload, denied Keychain access, expired remote operations and simultaneous cross-tenant testing. Older RTF copies are file-only recoveries. macOS deployment target: 12.0 (not every release tested). Ad-hoc signed and not notarized.
 
-An irreversible `attempted` marker is persisted **before** any document POST; uncertain or interrupted uploads are never repeated automatically. After HTTP `200` and `OK`, the manual-recovery path uses the same **silent native confirmation notification** as other uploads, with error alerts retained.
+**Downloads:** [Build 20 DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.0-beta/HalleyMac-0.6.0-beta-build20-arm64.dmg) · [SHA-256 checksum file](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.0-beta/DMG_SHA256SUMS.txt). Run `shasum -a 256 -c DMG_SHA256SUMS.txt` before installing.
 
-**User-reported QA (Apple Silicon Mac mini):** multiple simultaneous documents, out-of-order and near-simultaneous closes, unrelated Word files, capacity rejection, force-quitting Word and recovering two documents, Mac sleep/wake, finding local copies after restarting HalleyMac, and manually completing the original waiting browser operations. The silent-notification refinement was subsequently reported working. Final DMG installation and checksum verification are **still required**.
-
-**Known limits:** no verified end-to-end concurrent two-tenant test; network loss during POST, denied Keychain/Automation permissions and expired operations still require targeted testing. Pre-0.6.0 local copies have no Keychain operation record and can only be recovered as files. A server `200 + OK` is not by itself proof of all downstream portal processing. Only authorized dummy documents should be used for experiments.
-
-**Platform:** Apple Silicon `arm64` only, binary deployment target macOS 12.0 (not every macOS 12+ release tested). Ad-hoc signed and **not Apple notarized**.
-
-**Published installer:** download [HalleyMac-0.6.0-beta-build20-arm64.dmg](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.0-beta/HalleyMac-0.6.0-beta-build20-arm64.dmg) and [DMG_SHA256SUMS.txt](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.0-beta/DMG_SHA256SUMS.txt) from the same [GitHub pre-release](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta). Verify with `shasum -a 256 -c DMG_SHA256SUMS.txt`, quit the previous app with all Halley operations finished, then drag the new app to Applications.
-
-**Previous version:** [0.5.2 Beta Build 19](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta).
-
-Independent, unofficial project; **PolyForm Noncommercial 1.0.0**.
+**License:** PolyForm Noncommercial 1.0.0.
 
 **Required Notice: Copyright (c) 2026 Andrea Oregioni.**
