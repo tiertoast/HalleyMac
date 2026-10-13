@@ -167,24 +167,29 @@ import Foundation
         assert(reloaded.statistics().total == 6)
 
         // Dopo riavvio la cache recupera i soli documenti senza ricevuta.
-        // Nessuna informazione sul tenant/nrec viene ricostruita o inviata.
+        // Il FileManager può rappresentare la stessa cartella temporanea
+        // tramite /var o /private/var: confrontiamo sempre gli URL normalizzati
+        // (come già verificato nel set iniziale), non la loro forma testuale.
+        func sameDocument(_ first: URL, _ second: URL) -> Bool {
+            first.standardizedFileURL == second.standardizedFileURL
+        }
         let recovered = reloaded.recoverableDocuments()
         let expected = Set([pending, uncertain, legacy].map { $0.standardizedFileURL })
         assert(Set(recovered.map { $0.documentURL.standardizedFileURL }) == expected)
         assert(recovered.count == 3)
         assert(recovered.contains {
-            $0.documentURL == pending && $0.state == .pending
+            sameDocument($0.documentURL, pending) && $0.state == .pending
         })
         assert(recovered.contains {
-            $0.documentURL == uncertain && $0.state == .uncertain
+            sameDocument($0.documentURL, uncertain) && $0.state == .uncertain
         })
         assert(recovered.contains {
-            $0.documentURL == legacy && $0.state == .unclassified
+            sameDocument($0.documentURL, legacy) && $0.state == .unclassified
         })
         let excludedID = UUID(uuidString: String(
             pending.deletingLastPathComponent().lastPathComponent.dropFirst("Sessione-".count)))!
         assert(!reloaded.recoverableDocuments(excluding: [excludedID]).contains {
-            $0.documentURL == pending
+            sameDocument($0.documentURL, pending)
         })
         // Un file RTF simbolico non deve essere proposto come copia recuperabile.
         let linkFolder = testRoot.appendingPathComponent("Sessione-\(UUID().uuidString)",
@@ -193,13 +198,13 @@ import Foundation
         try reloaded.registerSession(folder: linkFolder)
         let linkFile = linkFolder.appendingPathComponent(HalleyDocumentStore.documentFilename)
         try fm.createSymbolicLink(at: linkFile, withDestinationURL: pending)
-        assert(!reloaded.recoverableDocuments().contains { $0.documentURL == linkFile })
+        assert(!reloaded.recoverableDocuments().contains { sameDocument($0.documentURL, linkFile) })
 
         // Recupero originale consentito solo se l'RTF e' pendente, l'UUID
         // corrisponde e nel Portachiavi non risulta nessuna POST precedente.
-        let readyCopy = recovered.first { $0.documentURL == pending }!
-        let uncertainCopy = recovered.first { $0.documentURL == uncertain }!
-        let legacyCopy = recovered.first { $0.documentURL == legacy }!
+        let readyCopy = recovered.first { sameDocument($0.documentURL, pending) }!
+        let uncertainCopy = recovered.first { sameDocument($0.documentURL, uncertain) }!
+        let legacyCopy = recovered.first { sameDocument($0.documentURL, legacy) }!
         let readyOperation = HalleyProtectedOperation(
             id: readyCopy.id, host: "comunealpha.halleyas.com", recordID: "697")!
         assert(readyCopy.allowsExplicitResume(with: readyOperation))
