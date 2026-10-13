@@ -69,7 +69,8 @@ Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzat
 - [x] Blocchi di sicurezza su documenti duplicati, invii incerti e riavvii automatici del POST; file locali protetti come in 0.5.2.
 - [x] Compilazione, installazione e test su Mac mini: fino a 3 RTF simultanei, salvataggi/chiusure in ordine variabile, operazioni ravvicinate, altri file Word aperti; corretta restituzione degli atti. Dopo la mitigazione -1700, l'errore non è stato più riprodotto in numerosi test dell'autore.
 - [x] Quarta richiesta rifiutata; recupero con invio manuale riuscito durante la prova iniziale con errore -1700. La seconda modifica dello stesso atto è impedita dal portale Halley (protezione interna non collaudata end-to-end).
-- [ ] Test di guasto ancora da completare: perdita rete/POST incerto, Word terminato o permessi revocati, due tenant distinti, riavvio durante attività, timeout portale; verificare la correttezza delle copie e degli invii senza duplicazioni.
+- [x] Chiusura forzata di Word con due documenti in modifica: due avvisi indipendenti, copie locali conservate e invii manuali conclusi correttamente su entrambi gli atti (test dell'autore, 13/10/2026).
+- [ ] Restano da provare: perdita rete/POST incerto, permessi Automazione revocati, due tenant distinti, riavvio di HalleyMac durante attività e timeout del portale; verificare la correttezza degli invii senza duplicazioni.
 - [ ] Recupero dopo riavvio app e rappresentazione affidabile di tutte le sessioni persistenti; verificare che il portale tolleri richieste sovrapposte.
 
 **Versione pubblica invariata:** 0.5.2 Beta Build 19. Il flusso simultaneo principale è stato collaudato su Mac mini; prima della Release 0.6.0 restano da completare i test di recupero e guasto.
