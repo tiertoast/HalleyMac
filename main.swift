@@ -370,7 +370,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                 case .success:
                     self.log("initial_post.ok")
                     self.download(instruction.documentURL, limit: 25 * 1024 * 1024) { [weak self] result in
-                        guard let self = self, self.registry.session(id: id)?.phase == .editing else { return }
+                        guard let self = self, self.registry.session(id: id)?.phase == .preparing else { return }
                         switch result {
                         case .failure(let error):
                             self.fail(id, "Download del documento non riuscito: \(error.localizedDescription)", event: "rtf.failed")
@@ -497,7 +497,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             NSWorkspace.shared.open([rtf], withApplicationAt: word,
                                     configuration: NSWorkspace.OpenConfiguration()) { [weak self] _, error in
                 DispatchQueue.main.async {
-                    guard let self = self, self.registry.session(id: id)?.phase == .preparing else { return }
+                    guard let self = self, self.registry.session(id: id)?.phase == .editing else { return }
                     if let error = error {
                         self.fail(id, "Word non è riuscito ad aprire il documento: \(error.localizedDescription)", event: "word.open_failed")
                         return
