@@ -49,7 +49,22 @@
 - [ ] Verify the authorized Halley portal can handle overlapping handshakes/uploads; separately investigate browser/plugin timeout messages.
 - [ ] Test two/three documents, two tenants, out-of-order close, uncertain upload, unexpected Word termination and single-document regressions on macOS.
 
-**Current scope:** the initial tranche adds only the session model and tests. The released **0.5.2 Beta Build 19 still handles one document at a time**; concurrent editing is not available until the controller integration and end-to-end QA pass.
+**First tranche:** registry and safety tests merged via PR #21. Released **0.5.2 Beta Build 19 still handles one document at a time**; the subsequent multi-document controller remains in pre-release testing.
+
+### 0.6.0 second tranche — Concurrent document controller (Mac-tested, unreleased)
+- [x] Wired the registry into the macOS controller: independent `halley://` request, private RTF and UUID for each operation, up to 3 documents.
+- [x] Per-document OPEN/CLOSED trackers, serialized Word AppleScript queries and independent uploads regardless of closure order.
+- [x] Per-document menu with stable numbers, **Show local copy**, **Send manually** and **Release after review** actions; no tenant, record identifier or document title disclosed.
+- [x] Duplicate-operation protection and no repeat POST following uncertain responses; local document safeguards preserved.
+- [x] Author-built and installed on the Mac mini; up to 3 simultaneous RTFs, out-of-order and rapid saves/closes, unrelated open Word files; documents returned to the correct acts. The -1700 fault was not reproduced after the mitigation despite repeated stress testing.
+- [x] Fourth request rejected, and manual recovery succeeded during the initial -1700 incident. Halley web itself blocked duplicate edits of the same act; app-level duplicate rejection remains covered by offline tests only.
+- [x] Force-quit Word with two active Halley documents: two independent alerts, local copies preserved and manual recovery uploads succeeded for both acts (author-tested 2026-10-13).
+- [ ] Remaining failure-mode QA: network/uncertain POST, denied automation permissions, two distinct tenants, HalleyMac restart during editing and portal timeouts.
+- [ ] Post-restart recovery and persistent-session presentation; validate overlapping Halley portal requests separately.
+
+**Published release unchanged:** 0.5.2 Beta Build 19. Core concurrent editing passed on-device QA, while resilience and recovery acceptance remains outstanding.
+
+
 
 - [ ] Document supported macOS, Word and browser combinations.
 - [ ] Handle concurrent/overlapping edit requests safely (currently Beta has one pending upload).

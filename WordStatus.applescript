@@ -1,6 +1,7 @@
--- Legge solo i documenti aperti in Word per identificare la chiusura dell'RTF.
--- Le istruzioni specifiche di Word vengono interpretate solo all'esecuzione.
--- Gli errori vengono propagati; non trattare un errore come "CLOSED".
+-- Controlla soltanto se il file RTF specifico e ancora aperto in Word.
+-- La porzione che fa riferimento al dizionario Word viene compilata a runtime.
+-- Se anche un solo documento non ha un percorso leggibile NON dedurre CLOSED.
+-- Evita inoltre la coercizione «as text» nel contesto di Microsoft Word.
 on run argv
     if (count of argv) is not 1 then error "Manca il percorso RTF" number -50
     set expectedPath to item 1 of argv as text
@@ -10,7 +11,15 @@ on run argv
         "    set openPaths to {}", ¬
         "    set documentCount to count of documents", ¬
         "    repeat with documentIndex from 1 to documentCount", ¬
-        "        set end of openPaths to (posix full name of document documentIndex) as text", ¬
+        "        try", ¬
+        "            set end of openPaths to posix full name of document documentIndex", ¬
+        "        on error errorText number errorCode", ¬
+        "            if errorCode is -1700 then", ¬
+        "                set end of openPaths to missing value", ¬
+        "            else", ¬
+        "                error errorText number errorCode", ¬
+        "            end if", ¬
+        "        end try", ¬
         "    end repeat", ¬
         "end tell", ¬
         "return openPaths"}
@@ -19,8 +28,27 @@ on run argv
     set AppleScript's text item delimiters to ""
     set openPaths to run script scriptText
 
+    set unreadablePath to false
     repeat with documentPath in openPaths
-        if (contents of documentPath) is expectedPath then return "OPEN"
+        try
+            set rawPath to contents of documentPath
+            if rawPath is missing value then
+                set unreadablePath to true
+            else
+                set readablePath to rawPath as text
+                if readablePath is expectedPath then return "OPEN"
+            end if
+        on error errorText number errorCode
+            if errorCode is -1700 then
+                set unreadablePath to true
+            else
+                error errorText number errorCode
+            end if
+        end try
     end repeat
+
+    -- Con un documento non identificabile non possiamo certificare la chiusura
+    -- del target. Restituiamo -1700 e lasciamo decidere al controller il retry.
+    if unreadablePath then error "Word ha restituito un percorso non leggibile" number -1700
     return "CLOSED"
 end run

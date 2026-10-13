@@ -1,5 +1,37 @@
 # Verification and regression checklist — HalleyMac
 
+## 0.6.0 development — Concurrent controller (macOS acceptance required)
+
+**Not released.** The author has built, installed and tested three concurrent Word/Halley documents on the Mac mini, and passed the force-quit Word scenario with two documents recovered and manually uploaded. Network/uncertain POST, HalleyMac restart and denied Automation permissions remain to be tested. Use authorized dummy documents and environments only.
+
+1. Build the experimental branch with `bash ./build.sh` and run it only after quitting the official HalleyMac. Run offline checks:
+   ```bash
+   xcrun swiftc HalleyCore.swift HalleySessionRegistry.swift Tests/ConcurrentSessionTests.swift -o /tmp/halley-session-tests
+   /tmp/halley-session-tests
+   ```
+2. Single-document regression: open, edit, save and close one RTF from `halley://`; verify exactly one POST to the correct tenant and acknowledgment notification only after HTTP `200` + `OK`.
+3. Open **two separate acts in the same tenant** and close the second first; each RTF must reach its proper destination, without swaps or duplicate uploads.
+4. Open **three distinct acts**, preferably spanning two authorized tenants, and close out of order. A **fourth request** must be rejected before any opening POST.
+5. Disable automatic upload and verify per-document menu recovery. Submit a document manually only after saving and closing the corresponding Word file.
+6. Try to open the same act twice: the second invocation must be rejected without replacing the first.
+7. Simulate Word termination or denied automation: preserve local documents. Other sessions must remain unaffected and require observed OPEN -> CLOSED plus two stable reads for automatic upload.
+   - [x] Word force-quit with **two Halley documents**: independent alerts, protected local files, both manual uploads succeeded (2026-10-13).
+   - [ ] Revoked Automation permission and per-session fallback still need dedicated QA.
+8. Simulate network timeout or missing acknowledgment: mark the session **uncertain**, preserve the RTF and never retry POST automatically. Check the portal before choosing the manual release action.
+9. Confirm cleanup/exit protections, notifications, and privacy-safe diagnostic logs with multiple sessions; no tenant URL, record number or act title in menu/logs. Track any portal **“HPlugin_2 not responding”** warnings separately; do not claim they are fixed by concurrency.
+
+### 2026-10-13 regression — Word -1700 with three out-of-order closures
+
+- **Observed:** three documents were opened and edited; during two out-of-order closure trials, one triggered AppleScript error **-1700**. The author recovered the correct file via the per-document manual upload.
+- **Fourth request:** rejected correctly. **Duplicates:** the Halley web portal prevents re-editing the same act; HalleyMac's duplicate-invocation guard has not yet been exercised end-to-end.
+- **Candidate fix:** `WordStatus.applescript` avoids coercion inside Word and will not infer CLOSED from an unreadable document path. Per-session **-1700/-1712** errors are retried up to four times without POST, followed by per-document manual recovery if persistent.
+- [x] Author rebuilt and installed the fix, repeatedly closing and saving documents in changing sequences and in quick succession; correct uploads, with -1700 not reproduced.
+- [x] Stress-tested with unrelated Word files open: -1700 not reproduced. Controlled simulation of an unreadable Word document path still needs validation of the never-infer-CLOSED safeguard.
+- [ ] Verify that -1743 (automation permission denied) still reports promptly and that one document's failure does not stop monitoring unrelated sessions.
+
+**Do not merge the concurrent controller PR or release** until network/uncertain POST, denied Automation permissions, restart recovery and two-tenant isolation are validated. Word force-quit and two manual recoveries have passed. The three-document workflow itself passed Mac-based QA. No GitHub Actions or DMG publication yet.
+
+
 ## 0.6.0 development — session registry foundation QA
 
 `HalleySessionRegistry.swift` is Foundation-only and **is not yet wired into the Word/Halley editing flow**. The current 0.5.2 release remains single-document.

@@ -1,5 +1,37 @@
 # Piano di verifica e regressione — HalleyMac
 
+## Sviluppo 0.6.0 — Controller multi-documento (collaudo Mac obbligatorio)
+
+**Non pubblicato.** Questa tranche è stata compilata, installata e collaudata sul Mac mini per l'editing simultaneo di tre documenti. È stato inoltre superato il test di chiusura forzata di Word con due copie recuperate e inviate manualmente. Restano da collaudare perdita di rete/POST incerto, riavvio di HalleyMac e permessi di Automazione negati. Usare esclusivamente documenti fittizi e ambienti autorizzati.
+
+1. Compilare il branch sperimentale con `bash ./build.sh` e avviare soltanto la build di test dopo aver chiuso HalleyMac ufficiale. Verificare i test offline:
+   ```bash
+   xcrun swiftc HalleyCore.swift HalleySessionRegistry.swift Tests/ConcurrentSessionTests.swift -o /tmp/halley-session-tests
+   /tmp/halley-session-tests
+   ```
+2. Regressione: aprire un solo RTF da `halley://`, modificare, salvare e chiudere. Confermare un solo POST verso il tenant giusto e la notifica di successo solo dopo HTTP `200` + `OK`.
+3. Aprire **due atti distinti dello stesso tenant** e chiudere prima il secondo: entrambi devono raggiungere il rispettivo atto, senza scambi di file o duplicazione di invii.
+4. Aprire **tre atti** (ove possibile anche da due tenant autorizzati), chiuderli in ordine diverso da quello di apertura; la **quarta richiesta** deve essere bloccata con messaggio esplicito e nessuna POST di apertura.
+5. Ripetere con **invio automatico disattivato** e controllare le voci per-documento del menu. Eseguire l'invio manuale soltanto dopo aver salvato e chiuso la copia corrispondente.
+6. Tentare due aperture dello stesso atto: la seconda deve essere rifiutata e non può sovrascrivere la sessione già attiva.
+7. Simulare Word terminato o permesso Automazione negato: ogni documento interessato deve restare recuperabile localmente; le altre sessioni non devono essere cancellate né inviate senza conferma OPEN -> CLOSED e due letture stabili.
+   - [x] Word terminato forzatamente con **due documenti Halley**: ottenuti due avvisi indipendenti, file locali protetti, invio manuale di entrambi riuscito (13/10/2026).
+   - [ ] Revoca del permesso Automazione e relativi recuperi per sessione ancora da verificare.
+8. Simulare un timeout di rete o una risposta non confermata: marcare **incerto**, conservare il file, **non** proporre un secondo POST automatico. Verificare sul portale prima di utilizzare «Libera sessione».
+9. Verificare che pulizia, uscita, notifiche e registro diagnostico rimangano coerenti con più documenti; nessun URL, nome atto o `nrec` nei log e nel menu. Annotare separatamente il messaggio **«HPlugin_2 non risponde»** del portale, senza attribuirne la risoluzione al supporto multi-documento.
+
+### Regressione 13 ottobre 2026 — Word -1700 durante tre chiusure
+
+- **Prova eseguita:** tre documenti aperti, modifica e chiusura fuori ordine ripetuta due volte. Una prova ha prodotto un errore AppleScript **-1700** su una sessione; l'autore ha confermato il recupero tramite invio manuale, senza perdita del documento.
+- **Quarta richiesta:** rifiutata correttamente. **Duplicati:** il portale Halley impedisce la seconda modifica dello stesso atto; il blocco interno di HalleyMac non è stato ancora verificato con una seconda invocazione effettiva.
+- **Mitigazione in revisione:** `WordStatus.applescript` non converte il percorso nella sessione Word e non restituisce CLOSED se un documento è illeggibile; il controller ritenta gli errori **-1700/-1712** fino a quattro volte, senza inviare nulla durante il retry, poi passa al recupero manuale della sola sessione.
+- [x] Ricompilata e installata la revisione correttiva; ripetute numerose sequenze di salvataggio e chiusura con ordini variabili, inclusi casi rapidi o quasi simultanei: invii riusciti, -1700 non riprodotto.
+- [x] Prove con documenti Word estranei aperti e ordini di chiusura variabili: errore -1700 non riprodotto. La garanzia di non inviare in presenza di un percorso illeggibile rimane una proprietà progettuale da verificare tramite simulazione controllata.
+- [ ] Verificare che -1743 (permesso Automazione negato) mantenga il messaggio immediato e che un errore del documento A non interrompa il monitor dei documenti B/C.
+
+**Blocco al merge della PR controller e al rilascio:** prima verificare interruzione rete/POST incerto, permessi Automazione negati, recupero dopo riavvio e isolamento tra due tenant. La chiusura forzata di Word con due sessioni e recupero manuale è stata superata. Il flusso principale con tre documenti ha superato il collaudo sul Mac; non basta ancora per dichiarare stabile la 0.6.0. Nessuna GitHub Action automatica o nuovo DMG in questa fase.
+
+
 ## Sviluppo 0.6.0 — prima tranche, test del registro sessioni
 
 Il registro `HalleySessionRegistry.swift` è indipendente da AppKit e **non è ancora collegato al flusso Word/Halley**; il comportamento della 0.5.2 distribuita rimane invariato.

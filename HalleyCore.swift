@@ -179,6 +179,19 @@ struct HalleyUploadMessage {
     }
 }
 
+// Un errore di conversione (-1700) o timeout (-1712) puo essere
+// temporaneo durante il salvataggio o la chiusura di piu documenti Word.
+// Il controller non deve MAI interpretarlo come CLOSED.
+// Dopo alcuni tentativi falliti propone il recupero manuale.
+enum WordMonitorRetryPolicy {
+    static let maximumTransientRetries = 4
+
+    static func shouldRetry(code: Int, consecutiveFailures: Int) -> Bool {
+        guard code == -1700 || code == -1712 else { return false }
+        return consecutiveFailures > 0 && consecutiveFailures <= maximumTransientRetries
+    }
+}
+
 // Stato puro del rilevamento di chiusura, testabile senza Word/macOS.
 enum WordDocumentState { case open, closed }
 
