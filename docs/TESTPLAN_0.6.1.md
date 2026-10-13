@@ -1,6 +1,19 @@
 # Piano di verifica HalleyMac 0.6.1 — Affidabilità degli invii
 
-**Stato:** prima tranche di sviluppo. La release pubblicata resta [0.6.0 Beta Build 20](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta). Nessuna Release 0.6.1 è stata creata.
+**Stato:** [PR #29](https://github.com/tiertoast/HalleyMac/pull/29) integrata in `main`; **0.6.1 Beta Build 21 candidata alla pubblicazione**. Finché il DMG finale non è caricato, la release disponibile resta [0.6.0 Beta Build 20](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta).
+
+## Gate per pubblicare 0.6.1 Beta · Build 21
+
+1. Usare il commit di `main` integrato dopo la PR di release, senza ulteriori modifiche non collaudate al codice.
+2. Sul Mac Apple Silicon, senza sessioni attive, eseguire `bash ./scripts/test_0.6.1.sh`, quindi `bash ./build.sh`. **Attese sei suite PASS**.
+3. Verificare `CFBundleShortVersionString=0.6.1` e `CFBundleVersion=21`, target Mach-O **arm64 macOS 12.0**, licenza e NOTICE nell'app.
+4. Eseguire `bash ./scripts/build_dmg.sh artifacts-061`, quindi `(cd artifacts-061 && shasum -a 256 -c DMG_SHA256SUMS.txt)`. Lo script rifiuta una cartella che contiene già un DMG o checksum, per preservare le versioni precedenti.
+5. **Montare e installare dal DMG generato**, non limitarsi a testare l'app da `dist`. Controllare **Informazioni → 0.6.1 Beta · Build 21**, Impostazioni, toggle «Mostra copie archiviate», «Elimina tutto» che aggiorna il menu e avvio del protocollo `halley://`.
+6. Utilizzare esclusivamente atti fittizi autorizzati per almeno un giro Word → Halley; verificare copia, notifiche e assenza di invii duplicati. Non ripetere test distruttivi su file reali.
+7. Dopo conferma dell'autore e SHA-256 reale, creare **tag annotato `v0.6.1-beta`** sul commit versionato e la **GitHub pre-release** con DMG e `DMG_SHA256SUMS.txt`. Non avviare GitHub Actions per questa pubblicazione.
+8. Soltanto dopo aver verificato gli asset online aggiornare i README IT/EN e la roadmap perché indichino 0.6.1 come versione pubblicata. Conservare `v0.6.0-beta`, `v0.5.2-beta` e i relativi artefatti, pulendo solo i branch già completamente integrati.
+
+**Limiti Beta dichiarati, non bloccanti per questa pre-release su richiesta dell'autore:** non abbiamo un test end-to-end di perdita rete a metà di una POST già in transito né di Portachiavi negato/bloccato. Restano inoltre scenari di operazione scaduta e due host distinti. Non segnare queste prove come superate.
 
 ## Obiettivi di sicurezza
 
