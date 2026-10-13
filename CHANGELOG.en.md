@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.1-beta] — 2026-10-13 · Build 21 · In preparation
+
+- **Fail-closed uploads:** only an expected HTTPS endpoint, HTTP 200 + `OK` and no transport error count as acknowledged; ambiguous failures never automatically retry.
+- **Keychain:** `prepared` matching tenant host/operation ID required before upload, with no second POST for `attempted` operations.
+- **Clearer menus:** separate editing/review/upload/opening counts and readable uncertain-upload warnings.
+- **Protected local copies:** reversible review notices, timestamps and local file fingerprints without false server acknowledgments.
+- **Preferences:** toggle the Archived copies section without deleting files; menu refreshed after Delete all and on reopen; refined Light/Dark controls.
+- **23:50 reminder:** silent once-per-day alert only for Word documents still awaiting their first upload; no forced midnight POST.
+- **Author-reported QA:** offline suites, macOS build, normal uploads, offline-before-Word-close recovery and UI/file management. Mid-flight POST loss, denied Keychain and broader compatibility remain unverified.
+- **Release candidate:** arm64 DMG and checksum for 0.6.1 Build 21, [bilingual notes](docs/RELEASE_0.6.1.md). **Not published until the verified installer is uploaded.**
+
+
 ## [0.6.0-beta] — 2026-10-13 · Build 20 · [Released](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta)
 
 - **Three concurrent Halley documents:** independent UUID sessions, per-document menus, serialized Word monitoring and separate uploads. The fourth request is rejected.

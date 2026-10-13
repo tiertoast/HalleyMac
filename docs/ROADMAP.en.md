@@ -58,21 +58,23 @@ Version 0.6.0 supports up to **three concurrent Halley document operations**, ea
 
 Open tracking: [issue #4](https://github.com/tiertoast/HalleyMac/issues/4) (reliability), [#3](https://github.com/tiertoast/HalleyMac/issues/3) (compatibility) and [#2](https://github.com/tiertoast/HalleyMac/issues/2) (optional error notifications).
 
-### High priority — 0.6.1
+### 0.6.1 — Merged features, Beta acceptance and residual risks
 
-**First tranche in progress on `feature/0.6.1-upload-outcomes`:** fail-closed uploads, one-time POST guards, conditional 23:50 Word reminder and independent menu phase counters. **Six offline suites and the macOS build passed;** the author confirmed normal upload and offline-on-Word-close behavior. Reversible local alert archiving is implemented but **awaits Mac acceptance**; interrupted in-flight POST and denied Keychain QA remain open. [0.6.1 test plan](TESTPLAN_0.6.1.md).
-- [ ] **Network loss or timeout during POST:** simulate an interrupted upload, retain RTF and persistent `attempted` state, never retry without verifying the server.
+**0.6.1 Beta Build 21 in preparation:** [PR #29](https://github.com/tiertoast/HalleyMac/pull/29) was merged into `main`. The author passed six offline suites, macOS compilation, normal Halley upload, offline-**before**-Word-close recovery, separate session counters, Light/Dark UI, reversible archive notices and menu refresh after cleanup. Version metadata and a distinct DMG recipe have been prepared. **Publication still requires the verified Build 21 DMG and release assets.** [Detailed notes](RELEASE_0.6.1.md).
+- [x] **Disconnect before Word closes:** protected RTF, uncertain outcome and no automatic retry (author-tested), plus offline transport/status/ACK error tests.
+- [ ] **Loss of network during an in-flight POST:** distinct targeted experiment still outstanding; retain RTF/`attempted` and never retry without verification.
 - [ ] **Denied or locked Keychain:** safely refuse unprotected transfers, keep the RTF and audit stale Keychain records.
 - [ ] **Crash/restart around the upload attempt:** verify no duplicate uploads and no false confirmation before and after `attempted`.
 - [x] **Several browsers on one Halley tenant/host:** author-tested 2–3 concurrent documents with separate logins in different browsers.
 - [ ] **Two distinct Halley tenants/hosts:** verify host/nrec isolation across separate authorized hosts if access to another tenant is available; offline tests already cover tenant separation.
 
+- [x] **23:50 reminder (0.6.1):** at most one silent notice a day, only during active unsent Word edits, with an independent Preferences toggle. **Offline policy tests passed; actual 23:50 delivery still unverified.** No forced upload.
+- [x] **Session status and local copies (0.6.1):** separate editing/review counts, reversible notice archiving, timestamped local copies, refresh after Delete all and an opt-out for the Archived copies submenu without deleting RTFs.
+
 ### Subsequent refinement — 0.6.2+
-- [ ] **23:50 reminder only for unsent Word edits (0.6.1 implementation pending Mac QA):** a once-per-day silent alert only if a Word document is actively being edited and no POST was attempted, with an independent toggle in Settings. No forced midnight upload.
 - [ ] **Expired operation and midnight web-session reset:** the author reports that Halley web resets sessions at **00:00** and requires re-login. Never assume that an old nrec is still valid or retry an uncertain POST; investigate with dummy documents.
-- [ ] **Reversible archived notices for pending, uncertain and legacy RTF copies (implemented, pending Mac QA):** separate local reviewed marker (never `acknowledged`), accessible archived-copy menu, restore action, and automatic reappearance if the protected RTF changes; no automatic cleanup of unconfirmed files.
 - [ ] **macOS/Word/browser matrix**, VoiceOver, keyboard, Light/Dark, increased contrast and reduced transparency.
-- [ ] **Subtle Liquid Glass for native window controls** on macOS 26+ with `NSGlassEffectView`, preserving an AppKit fallback on macOS 12–25. Keep native system menus and safety alerts intact.
+- [ ] **Optional Liquid Glass after design review only:** the decorative glass surface around Preferences buttons was removed at the author's request. Future selective use on macOS 26+ must preserve a native AppKit fallback on macOS 12–25.
 - [ ] Consider native failure notifications only where useful, maintaining privacy-preserving event logs without tenant hostnames, nrec or act titles.
 - [ ] Evaluate Developer ID signing and Apple notarization while maintaining local source builds.
 

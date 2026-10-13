@@ -6,6 +6,8 @@
 
 **Latest release: 0.6.0 Beta · Build 20** — [Download DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.0-beta/HalleyMac-0.6.0-beta-build20-arm64.dmg) · [SHA-256 checksum](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.0-beta/DMG_SHA256SUMS.txt) · [Release notes](docs/RELEASE_0.6.0.md)
 
+**Upcoming release candidate: 0.6.1 Beta · Build 21** — [What's new and known limitations](docs/RELEASE_0.6.1.md). Improves uncertain-upload safeguards, phase-specific document counts, reversible archived-copy notices, the conditional 23:50 Word reminder and native Preferences. **The 0.6.1 DMG is not yet published.**
+
 **What's new in 0.6.0:** up to **three concurrent Halley documents**, separate uploads, and explicit original-operation recovery following an app restart. Minimal session metadata is kept in macOS Keychain; uncertain uploads are never retried automatically. [Previous release: 0.5.2 Beta · Build 19](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta).
 
 > **Compatibility:** Build 20 has been tested on an Apple Silicon Mac mini. The declared minimum is macOS 12.0, but not all macOS 12+ versions are verified. Ad-hoc signed and not Apple-notarized.

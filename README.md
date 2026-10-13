@@ -6,6 +6,8 @@
 
 **Ultima versione pubblicata: 0.6.0 Beta · Build 20** — [Scarica il DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.0-beta/HalleyMac-0.6.0-beta-build20-arm64.dmg) · [Checksum SHA-256](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.0-beta/DMG_SHA256SUMS.txt) · [Note di rilascio](docs/RELEASE_0.6.0.md)
 
+**Release candidate in preparazione: 0.6.1 Beta · Build 21** — [Novità e limiti](docs/RELEASE_0.6.1.md). Migliora gli invii incerti, introduce il riepilogo distinto dei documenti, l'archiviazione reversibile degli avvisi, il promemoria delle 23:50 solo per Word non inviati e le nuove Impostazioni. **Il DMG 0.6.1 non è ancora pubblicato.**
+
 **Novità 0.6.0:** fino a **3 documenti Halley simultanei**, invii indipendenti e recupero manuale dell'operazione originale dopo il riavvio. I dati minimi sono conservati nel Portachiavi macOS; gli invii incerti non vengono ritentati. [Versione precedente 0.5.2 Beta · Build 19](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta).
 
 > **Compatibilità:** la Build 20 è stata collaudata su Mac mini Apple Silicon. Il target dichiarato è macOS 12.0, ma la compatibilità con tutte le versioni macOS 12+ non è stata verificata. App firmata ad hoc e non notarizzata.

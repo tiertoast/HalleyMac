@@ -69,21 +69,23 @@ La 0.6.0 introduce **fino a tre documenti Halley in lavorazione simultanea**, ci
 
 Attività aperte nelle [issue #4](https://github.com/tiertoast/HalleyMac/issues/4) (affidabilità), [#3](https://github.com/tiertoast/HalleyMac/issues/3) (compatibilità) e [#2](https://github.com/tiertoast/HalleyMac/issues/2) (valutazione notifiche negative).
 
-### Priorità alta — 0.6.1
+### 0.6.1 — Funzionalità integrate, collaudo Beta e rischi residui
 
-**Prima tranche in corso sul branch `feature/0.6.1-upload-outcomes`:** classificazione fail-closed degli invii, divieto di una seconda POST già tentata, avviso condizionato alle 23:50 e stato dei documenti distinto per fase. **Sei suite offline e compilazione macOS superate;** invio normale e disconnessione prima della chiusura Word verificati dall'autore. **Archiviazione reversibile delle copie e relative nuove prove ancora da collaudare sul Mac.** Restano test di Portachiavi negato e POST interrotta durante il trasferimento. [Piano test 0.6.1](TESTPLAN_0.6.1.md).
-- [ ] **Perdita di rete durante la POST e risposte incerte:** simulare timeout/connessione persa; preservare copia e `attempted`, evitare reinvii non verificati e documentare la procedura utente.
+**0.6.1 Beta Build 21 in preparazione:** integrata [PR #29](https://github.com/tiertoast/HalleyMac/pull/29) in `main`. L'autore ha superato sei suite offline, compilazione macOS, invio normale, disconnessione **prima** di chiudere Word, riepilogo stati distinti, interfaccia Chiaro/Scuro, pulsanti, archivio reversibile e aggiornamento del menu dopo pulizia. Preparati metadata 0.6.1/Build 21, DMG distinto e [note di rilascio](RELEASE_0.6.1.md). **La pubblicazione richiede ancora il DMG Build 21 verificato e allegato a GitHub.**
+- [x] **Disconnessione prima della chiusura Word:** copia RTF conservata, stato invio incerto e nessun retry (confermato dall'autore); test offline timeout/connessione e HTTP/ACK superati.
+- [ ] **Perdita di rete durante una POST già in corso:** prova separata ancora aperta; conservare copia e stato `attempted`, mai ripetere la POST senza verifica.
 - [ ] **Portachiavi negato, bloccato o non disponibile:** niente POST non protette; RTF sempre recuperabile, controlli su record Keychain obsoleti.
 - [ ] **Riavvio o crash nelle fasi critiche** (prima e dopo `attempted`): nessuna duplicazione, nessuna falsa conferma di invio.
 - [x] **Più browser sullo stesso ente/host:** l'autore ha già collaudato 2–3 documenti contemporanei con login separati e browser differenti.
 - [ ] **Due tenant/enti Halley distinti:** verificare isolamento host/nrec **tra host differenti**, se si dispone di accesso autorizzato a un secondo ente; il caso è già coperto dai test offline.
 
+- [x] **Avviso delle 23:50 (0.6.1):** una notifica silenziosa al massimo una volta al giorno, solo se Word è in modifica e nessuna POST è stata tentata, con casella nelle Impostazioni. **Logica offline verificata; banner reale alle 23:50 ancora da verificare.** Nessun invio automatico.
+- [x] **Stati e copie locali (0.6.1):** «In modifica» e «Da verificare» su righe separate, archivio reversibile delle segnalazioni, timestamp, copia preservata, aggiornamento menu dopo «Elimina tutto» e opzione per nascondere la sezione senza cancellare file.
+
 ### Miglioramenti successivi — 0.6.2 e oltre
-- [ ] **Avviso delle 23:50 soltanto con documenti Word non inviati (implementato su branch 0.6.1, da collaudare sul Mac):** banner silenzioso al massimo una volta al giorno, solo per sessioni Word in modifica e POST non tentata; opzione separata nelle Impostazioni. Mai POST automatica alle 23:59.
 - [ ] **Operazione scaduta nel portale e reset a mezzanotte:** secondo l'osservazione dell'autore Halley web resetta le sessioni alle **00:00**, richiedendo un nuovo login. Non assumere validità del vecchio nrec né ripetere una POST incerta. Verificare la procedura su atti fittizi.
-- [ ] **Archiviazione reversibile copie pendenti/incerte/legacy (implementata nel branch 0.6.1, QA Mac pendente):** file locale di revisione separato dalla ricevuta `acknowledged`, accesso alle «Copie archiviate», ripristino dell'avviso e riattivazione dell'avviso se l'RTF viene modificato. Nessuna cancellazione automatica dei documenti non confermati.
 - [ ] **Matrice macOS/Word/browser** e controlli VoiceOver, tastiera, modalità Chiara/Scura, maggiore contrasto e riduzione della trasparenza.
-- [ ] **Liquid Glass discreto sulle finestre native**, su macOS 26+ con `NSGlassEffectView`, solo per controlli selezionati di Informazioni/Impostazioni; fallback AppKit per macOS 12–25. Non ridisegnare il menu di sistema e i dialoghi di sicurezza.
+- [ ] **Liquid Glass opzionale, solo dopo verifica estetica:** l'effetto aggiunto dietro ai pulsanti delle Impostazioni è stato rimosso su richiesta dell'autore; eventuali futuri utilizzi dovranno essere discreti, disponibili solo su macOS 26+ con fallback AppKit per macOS 12–25.
 - [ ] Valutare notifiche native per errori reali senza notificare falsi insuccessi; migliorare diagnostica mantenendo log senza URL, nrec o nomi degli atti.
 - [ ] Valutare firma Developer ID e notarizzazione Apple, mantenendo supportata la compilazione locale.
 
