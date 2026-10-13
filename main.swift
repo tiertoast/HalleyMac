@@ -5,22 +5,25 @@ import Foundation
 // Client menu-bar: coordina protocollo Halley, Word e interfaccia macOS.
 final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDelegate {
     private var statusItem: NSStatusItem?
-    private var uploadMenuItem: NSMenuItem?
-    private var showFolderMenuItem: NSMenuItem?
     private var statusMenuItem: NSMenuItem?
-    private var cleanupTimer: Timer?
+    private var sessionMenuItem: NSMenuItem?
     private var autoUploadMenuItem: NSMenuItem?
     private var autoUploadEnabled = true
+    private var cleanupTimer: Timer?
     private var monitorTimer: Timer?
-    private var monitorID: UUID?
-    private var monitorInFlight = false
-    private var monitorStartedAt: Date?
-    private var closeTracker = DocumentCloseTracker()
-    private var downloadedOriginal: Data?
-    private var pendingUpload: (instruction: HalleyInstruction, documentURL: URL)?
-    private var lastDocumentFolder: URL?
-    private var uploadAttempted = false
-    private var working = false
+    private var monitorInFlight: UUID?
+    private var nextMonitorIndex = 0
+    private var registry = HalleySessionRegistry(maximumConcurrentSessions: 3)
+
+    // Ogni WordMonitor mantiene il proprio stato OPEN -> CLOSED e la copia
+    // originale. La richiesta AppleScript, invece, viene serializzata.
+    private struct WordMonitor {
+        var closeTracker = DocumentCloseTracker()
+        let original: Data
+        let startedAt: Date
+        var enabled: Bool = true
+    }
+    private var wordMonitors: [UUID: WordMonitor] = [:]
     private let eventLogger = HalleyEventLogger()
     private var logURL: URL { eventLogger.fileURL }
 
@@ -88,16 +91,10 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         autoItem.state = .on
         menu.addItem(autoItem)
         autoUploadMenuItem = autoItem
-        let send = NSMenuItem(title: "Invia documento salvato a Halley…", action: #selector(sendSavedDocument), keyEquivalent: "")
-        send.target = self
-        send.isEnabled = false
-        menu.addItem(send)
-        uploadMenuItem = send
-        let reveal = NSMenuItem(title: "Mostra copia locale del documento", action: #selector(showDocumentFolder), keyEquivalent: "")
-        reveal.target = self
-        reveal.isEnabled = false
-        menu.addItem(reveal)
-        showFolderMenuItem = reveal
+        let active = NSMenuItem(title: "Documenti in lavorazione (0/3)", action: nil, keyEquivalent: "")
+        active.submenu = NSMenu(title: "Documenti in lavorazione")
+        sessionMenuItem = active
+        menu.addItem(active)
         let documents = NSMenuItem(title: "Apri cartella documenti temporanei", action: #selector(showAllDocuments), keyEquivalent: "")
         documents.target = self
         menu.addItem(documents)
@@ -117,6 +114,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         menu.addItem(quit)
         item.menu = menu
         statusItem = item
+        refreshSessionMenu()
         log("app.started")
         runDocumentMaintenance()
         cleanupTimer = Timer.scheduledTimer(withTimeInterval: 12 * 60 * 60, repeats: true) {
@@ -136,7 +134,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     }
 
     @objc private func quitApp() {
-        if working || pendingUpload != nil {
+        if !registry.isEmpty {
             let confirm = NSAlert()
             confirm.messageText = "È in corso un'operazione Halley"
             confirm.informativeText = "Il documento potrebbe non essere stato registrato. La copia locale rimarrà disponibile nella cartella dei documenti temporanei."
@@ -172,7 +170,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         }
         HalleyPreferencesWindow.shared.mayRemoveAllDocuments = { [weak self] in
             guard let self = self else { return false }
-            return !self.working && self.pendingUpload == nil
+            return self.registry.isEmpty
         }
         HalleyPreferencesWindow.shared.show()
     }
@@ -193,16 +191,105 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         autoUploadEnabled.toggle()
         autoUploadMenuItem?.state = autoUploadEnabled ? .on : .off
         log(autoUploadEnabled ? "auto.enabled" : "auto.disabled")
-        if autoUploadEnabled, let pending = pendingUpload, !uploadAttempted {
-            startWordMonitor(for: pending.documentURL)
-        } else if !autoUploadEnabled {
-            stopWordMonitor()
+        for id in Array(wordMonitors.keys) {
+            wordMonitors[id]?.enabled = autoUploadEnabled
         }
+        if autoUploadEnabled { startWordMonitor() }
+        else { stopWordMonitor() }
+        refreshSessionMenu()
     }
 
-    @objc private func showDocumentFolder() {
-        guard let folder = lastDocumentFolder else { return }
-        NSWorkspace.shared.open(folder)
+    // Ogni voce è identificata da un UUID interno: nessun URL o identificativo
+    // amministrativo viene mostrato nel menu.
+    private func selectedSession(_ sender: NSMenuItem) -> UUID? {
+        guard let text = sender.representedObject as? String,
+              let id = UUID(uuidString: text),
+              registry.session(id: id) != nil else { return nil }
+        return id
+    }
+
+    @objc private func showDocumentFolder(_ sender: NSMenuItem) {
+        guard let id = selectedSession(sender),
+              let file = registry.session(id: id)?.localDocumentURL else { return }
+        NSWorkspace.shared.open(file.deletingLastPathComponent())
+    }
+
+    @objc private func releaseReviewedSession(_ sender: NSMenuItem) {
+        guard let id = selectedSession(sender),
+              let record = registry.session(id: id),
+              record.phase == .needsAttention || record.phase == .uncertain else { return }
+        let warning = NSAlert()
+        warning.messageText = "Liberare questa sessione?"
+        warning.informativeText = "Controlla prima il risultato sul portale Halley. L'operazione NON invia alcun documento. La copia locale viene conservata per il recupero. Un invio precedente potrebbe essere già stato ricevuto dal server."
+        warning.alertStyle = .warning
+        warning.addButton(withTitle: "Ho verificato: libera sessione")
+        warning.addButton(withTitle: "Annulla")
+        NSApp.activate(ignoringOtherApps: true)
+        guard warning.runModal() == .alertFirstButtonReturn else { return }
+        do {
+            try registry.releaseAfterManualReview(id)
+            wordMonitors.removeValue(forKey: id)
+            log("operation.reviewed")
+            refreshSessionMenu()
+        } catch { alert("Non è stato possibile liberare la sessione.") }
+    }
+
+    private func refreshSessionMenu() {
+        let list = registry.sessionsInAdmissionOrder
+        sessionMenuItem?.title = "Documenti in lavorazione (\(list.count)/3)"
+        let submenu = NSMenu(title: "Documenti in lavorazione")
+        if list.isEmpty {
+            let empty = NSMenuItem(title: "Nessun documento", action: nil, keyEquivalent: "")
+            empty.isEnabled = false
+            submenu.addItem(empty)
+        }
+        for (index, record) in list.enumerated() {
+            let state: String
+            switch record.phase {
+            case .preparing: state = "Apertura"
+            case .editing: state = "In modifica"
+            case .uploading: state = "Invio in corso"
+            case .uncertain: state = "Invio da verificare"
+            case .needsAttention: state = "Intervento necessario"
+            }
+            let document = NSMenuItem(title: "Documento \(index + 1) · \(state)",
+                                      action: nil, keyEquivalent: "")
+            let actions = NSMenu(title: "Documento \(index + 1)")
+            func action(_ title: String, _ selector: Selector) {
+                let item = NSMenuItem(title: title, action: selector, keyEquivalent: "")
+                item.target = self
+                item.representedObject = record.id.uuidString
+                actions.addItem(item)
+            }
+            if record.localDocumentURL != nil {
+                action("Mostra copia locale", #selector(showDocumentFolder(_:)))
+                if record.phase == .editing || record.phase == .needsAttention {
+                    action("Invia documento salvato a Halley…", #selector(sendSavedDocument(_:)))
+                }
+            }
+            if record.phase == .needsAttention || record.phase == .uncertain {
+                action("Dopo verifica in Halley: libera sessione…", #selector(releaseReviewedSession(_:)))
+            }
+            if actions.items.isEmpty {
+                let waiting = NSMenuItem(title: "Operazione in corso", action: nil, keyEquivalent: "")
+                waiting.isEnabled = false
+                actions.addItem(waiting)
+            }
+            document.submenu = actions
+            submenu.addItem(document)
+        }
+        sessionMenuItem?.submenu = submenu
+
+        let state: String
+        if list.isEmpty { state = "Pronto" }
+        else if list.contains(where: { $0.phase == .uncertain || $0.phase == .needsAttention }) {
+            state = "Intervento necessario · \(list.count) documenti"
+        } else if list.contains(where: { $0.phase == .uploading }) {
+            state = "Invio in corso · \(list.count) documenti"
+        } else if list.contains(where: { $0.phase == .preparing }) {
+            state = "Apertura documento · \(list.count)/3"
+        } else { state = "Documento in modifica · \(list.count)/3" }
+        updateStatus(state)
     }
 
     @objc private func showLog() {
@@ -215,50 +302,74 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             alert("È in corso la pulizia dei documenti. Riprova tra qualche istante.")
             return
         }
-        guard !working else { alert("È già in corso una richiesta Halley. Attendi che Word si apra."); return }
         guard let rawURL = event.paramDescriptor(forKeyword: keyDirectObject)?.stringValue else {
             alert("Il browser non ha passato un URL valido.")
             return
         }
         do {
             let command = try HalleyInvocation.parse(rawURL)
-            working = true
-            updateStatus("Apertura documento…")
+            let id: UUID
+            do { id = try registry.admit(command) }
+            catch HalleySessionRegistryError.capacityReached {
+                alert("Sono già in lavorazione 3 documenti Halley. Completa o verifica prima una sessione.")
+                return
+            } catch HalleySessionRegistryError.duplicateInvocation {
+                alert("Questo documento Halley è già stato richiesto. Non verrà aperta una seconda copia.")
+                return
+            }
+            refreshSessionMenu()
             log("operation.begin")
-            download(command.instructionsURL, limit: 32 * 1024) { result in
+            download(command.instructionsURL, limit: 32 * 1024) { [weak self] result in
+                guard let self = self, self.registry.session(id: id)?.phase == .preparing else { return }
                 switch result {
-                case .failure(let error): self.fail("Impossibile leggere le istruzioni: \(error.localizedDescription)", event: "instructions.failed")
-                case .success(let data): self.handleInstructionData(data, host: command.host)
+                case .failure(let error):
+                    self.cancelUnregisteredSession(id, message: "Impossibile leggere le istruzioni: \(error.localizedDescription)", event: "instructions.failed")
+                case .success(let data): self.handleInstructionData(data, sessionID: id)
                 }
             }
         } catch { alert(error.localizedDescription) }
     }
 
-    private func handleInstructionData(_ data: Data, host: String) {
+    private func cancelUnregisteredSession(_ id: UUID, message: String, event: String) {
+        do { try registry.cancelUnregistered(id) } catch { }
+        log(event)
+        refreshSessionMenu()
+        alert(message)
+    }
+
+    private func handleInstructionData(_ data: Data, sessionID id: UUID) {
+        guard let record = registry.session(id: id), record.phase == .preparing else { return }
         guard let instructionText = String(data: data, encoding: .utf8)
                 ?? String(data: data, encoding: .windowsCP1252) else {
-            fail("File di istruzioni non leggibile.", event: "instructions.encoding_error")
+            cancelUnregisteredSession(id, message: "File di istruzioni non leggibile.", event: "instructions.encoding_error")
             return
         }
         do {
-            let instruction = try HalleyInstruction.parse(instructionText, host: host)
+            let instruction = try HalleyInstruction.parse(instructionText, host: record.invocation.host)
+            try registry.bind(instruction, to: id)
             log("instructions.valid")
-            // Ordine esatto osservato: GET .tmp -> POST iniziale -> GET RTF -> Word.
-            registerStart(instruction, host: host) { result in
+            // Ordine invariato: GET .tmp -> POST iniziale -> GET RTF -> Word.
+            registerStart(instruction, host: instruction.host) { [weak self] result in
+                guard let self = self, self.registry.session(id: id)?.phase == .preparing else { return }
                 switch result {
                 case .failure(let error):
-                    self.fail("Registrazione iniziale non riuscita: \(error.localizedDescription)", event: "initial_post.failed")
+                    self.fail(id, "Registrazione iniziale non riuscita: \(error.localizedDescription)", event: "initial_post.failed")
                 case .success:
                     self.log("initial_post.ok")
-                    self.download(instruction.documentURL, limit: 25 * 1024 * 1024) { result in
+                    self.download(instruction.documentURL, limit: 25 * 1024 * 1024) { [weak self] result in
+                        guard let self = self, self.registry.session(id: id)?.phase == .preparing else { return }
                         switch result {
-                        case .failure(let error): self.fail("Download del documento non riuscito: \(error.localizedDescription)", event: "rtf.failed")
-                        case .success(let contents): self.openDocument(contents, instruction: instruction)
+                        case .failure(let error):
+                            self.fail(id, "Download del documento non riuscito: \(error.localizedDescription)", event: "rtf.failed")
+                        case .success(let contents):
+                            self.openDocument(contents, sessionID: id)
                         }
                     }
                 }
             }
-        } catch { fail(error.localizedDescription, event: "instructions.invalid") }
+        } catch {
+            cancelUnregisteredSession(id, message: "Istruzioni non valide oppure operazione già in modifica.", event: "instructions.invalid")
+        }
     }
 
     private func registerStart(_ instruction: HalleyInstruction, host: String,
