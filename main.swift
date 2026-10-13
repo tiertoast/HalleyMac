@@ -5,7 +5,7 @@ import Foundation
 // Client menu-bar: coordina protocollo Halley, Word e interfaccia macOS.
 final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDelegate {
     private var statusItem: NSStatusItem?
-    private var statusMenuItem: NSMenuItem?
+    private var statusMenuItems: [NSMenuItem] = []
     private var sessionMenuItem: NSMenuItem?
     private var recoveredMenuItem: NSMenuItem?
     private var recoveredUploadsInProgress: Set<UUID> = []
@@ -83,15 +83,15 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         )
         heading.isEnabled = false
         menu.addItem(heading)
-        let state = NSMenuItem(title: "Stato: Pronto", action: nil, keyEquivalent: "")
-        state.attributedTitle = NSAttributedString(
-            string: "Stato: Pronto",
-            attributes: [.font: NSFont.systemFont(ofSize: 12),
-                         .foregroundColor: NSColor.secondaryLabelColor]
-        )
-        state.isEnabled = false
-        menu.addItem(state)
-        statusMenuItem = state
+        // Una riga grigia per ciascuna fase reale: modifica, verifica,
+        // invio e preparazione non vengono sommate in un generico errore.
+        for index in 0..<5 {
+            let row = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+            row.isEnabled = false
+            row.isHidden = index != 0
+            menu.addItem(row)
+            statusMenuItems.append(row)
+        }
         menu.addItem(NSMenuItem.separator())
         let autoItem = NSMenuItem(title: "Invio automatico alla chiusura di Word", action: #selector(toggleAutoUpload), keyEquivalent: "")
         autoItem.target = self
@@ -223,19 +223,26 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         midnightReminderTimer?.invalidate()
         NSApp.terminate(nil)
     }
-    private func updateStatus(_ label: String) {
-        let title = "Stato: \(label)"
-        statusMenuItem?.title = title
-        // L’elemento della barra dei menu espone lo stato anche a VoiceOver.
+    private func updateStatus(_ lines: [String]) {
+        for (index, item) in statusMenuItems.enumerated() {
+            guard index < lines.count else {
+                item.isHidden = true
+                continue
+            }
+            let title = lines[index]
+            item.isHidden = false
+            item.title = title
+            item.attributedTitle = NSAttributedString(
+                string: title,
+                attributes: [.font: NSFont.systemFont(ofSize: 12),
+                             .foregroundColor: NSColor.secondaryLabelColor]
+            )
+        }
+        // Sintesi delle diverse fasi anche in VoiceOver.
         if let button = statusItem?.button {
-            button.setAccessibilityLabel("HalleyMac, stato: \(label)")
+            button.setAccessibilityLabel("HalleyMac, " + lines.joined(separator: ". "))
             NSAccessibility.post(element: button, notification: .valueChanged)
         }
-        statusMenuItem?.attributedTitle = NSAttributedString(
-            string: title,
-            attributes: [.font: NSFont.systemFont(ofSize: 12),
-                         .foregroundColor: NSColor.secondaryLabelColor]
-        )
     }
 
     @objc private func showPreferencesWindow() {
@@ -294,10 +301,16 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
               let record = registry.session(id: id),
               record.phase == .needsAttention || record.phase == .uncertain else { return }
         let warning = NSAlert()
-        warning.messageText = "Liberare questa sessione?"
-        warning.informativeText = "Controlla prima il risultato sul portale Halley. L'operazione NON invia alcun documento. La copia locale viene conservata per il recupero. Un invio precedente potrebbe essere già stato ricevuto dal server."
-        warning.alertStyle = .warning
-        warning.addButton(withTitle: "Ho verificato: libera sessione")
+        warning.messageText = "Rimuovere l'avviso da HalleyMac?"
+        warning.informativeText = """
+            Verifica prima l'esito dell'invio sul portale Halley.
+
+            Questa azione rimuove soltanto la segnalazione dall'elenco dei documenti attivi. Non invia nulla e non modifica la scheda del browser.
+
+            La copia locale resta protetta e recuperabile. L'invio non viene considerato confermato.
+            """
+        warning.alertStyle = .informational
+        warning.addButton(withTitle: "Ho verificato: rimuovi avviso")
         warning.addButton(withTitle: "Annulla")
         NSApp.activate(ignoringOtherApps: true)
         guard warning.runModal() == .alertFirstButtonReturn else { return }
@@ -307,13 +320,15 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
             wordMonitors.removeValue(forKey: id)
             log("operation.reviewed")
             refreshSessionMenu()
-        } catch { alert("Non è stato possibile liberare la sessione.") }
+        } catch { alert("Non è stato possibile rimuovere l'avviso. La copia locale resta protetta.") }
     }
 
     private func refreshSessionMenu() {
         let list = registry.sessionsInAdmissionOrder
-        sessionMenuItem?.title = "Documenti in lavorazione (\(list.count)/3)"
-        let submenu = NSMenu(title: "Documenti in lavorazione")
+        // Anche le sessioni da verificare occupano uno dei 3 slot finché
+        // l'utente non le rimuove esplicitamente.
+        sessionMenuItem?.title = "Sessioni Halley (\(list.count)/3)"
+        let submenu = NSMenu(title: "Sessioni Halley")
         if list.isEmpty {
             let empty = NSMenuItem(title: "Nessun documento", action: nil, keyEquivalent: "")
             empty.isEnabled = false
@@ -352,7 +367,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                 }
             }
             if record.phase == .needsAttention || record.phase == .uncertain {
-                action("Dopo verifica in Halley: libera sessione…", #selector(releaseReviewedSession(_:)))
+                action("Ho verificato: rimuovi avviso…", #selector(releaseReviewedSession(_:)))
             }
             if actions.items.isEmpty {
                 let waiting = NSMenuItem(title: "Operazione in corso", action: nil, keyEquivalent: "")
@@ -364,17 +379,9 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         }
         sessionMenuItem?.submenu = submenu
 
-        let state: String
-        if !recoveredUploadsInProgress.isEmpty { state = "Verifica o invio recuperato in corso" }
-        else if list.isEmpty { state = "Pronto" }
-        else if list.contains(where: { $0.phase == .uncertain || $0.phase == .needsAttention }) {
-            state = "Intervento necessario · \(list.count) documenti"
-        } else if list.contains(where: { $0.phase == .uploading }) {
-            state = "Invio in corso · \(list.count) documenti"
-        } else if list.contains(where: { $0.phase == .preparing }) {
-            state = "Apertura documento · \(list.count)/3"
-        } else { state = "Documento in modifica · \(list.count)/3" }
-        updateStatus(state)
+        let summary = HalleySessionStatusSummary(
+            sessions: list, recoveredUploads: recoveredUploadsInProgress.count)
+        updateStatus(summary.lines)
         refreshRecoveryMenu()
     }
 
@@ -1154,7 +1161,27 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         try? registry.markUncertain(id)
         log("upload.uncertain")
         refreshSessionMenu()
-        alert("L'invio di un documento NON è confermato. \(details) La copia locale è protetta. Non ripetere la richiesta senza prima controllare il gestionale.")
+        let localCopy = record.localDocumentURL
+        DispatchQueue.main.async {
+            let warning = NSAlert()
+            warning.messageText = "Invio non confermato"
+            warning.informativeText = """
+                HalleyMac non ha ricevuto una conferma dell'invio.
+
+                Motivo: \(details)
+
+                La copia locale è protetta. Controlla l'esito nel portale Halley prima di iniziare una nuova modifica.
+                """
+            warning.alertStyle = .warning
+            warning.addButton(withTitle: "Ho capito")
+            if localCopy != nil {
+                warning.addButton(withTitle: "Mostra copia locale")
+            }
+            NSApp.activate(ignoringOtherApps: true)
+            if warning.runModal() == .alertSecondButtonReturn, let localCopy = localCopy {
+                NSWorkspace.shared.open(localCopy.deletingLastPathComponent())
+            }
+        }
     }
 
     private func localError(_ message: String) -> NSError {
