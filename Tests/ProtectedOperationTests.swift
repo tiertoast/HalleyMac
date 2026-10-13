@@ -20,9 +20,9 @@ import Foundation
         assert(attempted.stage == .attempted)
         assert(attempted.isValid)
         assert(attempted.asAttempted() == nil) // irreversibile
-        assert(try JSONDecoder().decode(
-            HalleyProtectedOperation.self, from: JSONEncoder().encode(attempted)
-        ).stage == .attempted)
+        let attemptedRoundTrip = try JSONDecoder().decode(
+            HalleyProtectedOperation.self, from: JSONEncoder().encode(attempted))
+        assert(attemptedRoundTrip.stage == .attempted)
 
         assert(HalleyProtectedOperation(id: id, host: "evil.example", recordID: "697") == nil)
         assert(HalleyProtectedOperation(id: id, host: "comuneprova.halleyas.com", recordID: "") == nil)
