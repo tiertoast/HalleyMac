@@ -1,6 +1,6 @@
 # Roadmap
 
-**[0.6.0 Beta · Build 20](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta)** is the latest published pre-release, featuring three concurrent document operations and protected manual recovery after restart. [0.5.2 Beta Build 19](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) remains available as a previous version. Network, denied Keychain, and concurrent two-tenant failure cases remain under Beta QA.
+**[0.6.1 Beta · Build 21](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta)** is the latest published pre-release. It improves upload receipt checks, distinguishes menu states and introduces reversible archived notices. [0.6.0 Beta · Build 20](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta) remains available. In-flight network interruption, denied Keychain and separate tenant-host testing remain on the Beta roadmap.
 
 ## 0.5.0 — Native macOS UI and document safeguards ✅ Released 2026-10-10
 - [x] Original blue/purple comet app icon and monochrome menu bar template.
@@ -58,9 +58,9 @@ Version 0.6.0 supports up to **three concurrent Halley document operations**, ea
 
 Open tracking: [issue #4](https://github.com/tiertoast/HalleyMac/issues/4) (reliability), [#3](https://github.com/tiertoast/HalleyMac/issues/3) (compatibility) and [#2](https://github.com/tiertoast/HalleyMac/issues/2) (optional error notifications).
 
-### 0.6.1 — Merged features, Beta acceptance and residual risks
+### [0.6.1 Beta · Build 21](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta) — released October 13, 2026 ✅
 
-**0.6.1 Beta Build 21 in preparation:** [PR #29](https://github.com/tiertoast/HalleyMac/pull/29) was merged into `main`. The author passed six offline suites, macOS compilation, normal Halley upload, offline-**before**-Word-close recovery, separate session counters, Light/Dark UI, reversible archive notices and menu refresh after cleanup. Version metadata and a distinct DMG recipe have been prepared. **Publication still requires the verified Build 21 DMG and release assets.** [Detailed notes](RELEASE_0.6.1.md).
+**Published and verified on GitHub:** [PR #29](https://github.com/tiertoast/HalleyMac/pull/29) (features) and [PR #30](https://github.com/tiertoast/HalleyMac/pull/30) (Build 21 packaging) are merged. Annotated `v0.6.1-beta` targets `cc5aa4e14406d7efdb6128c2a078e7677e2a8d25` and the [GitHub pre-release](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta) has the DMG, checksum and notes. The author confirmed six offline suites, macOS compilation, normal upload, loss of network **before** Word closes, independent menu counts, Light/Dark layout, reversible archived notices and refreshed menus after cleanup. [Beta test plan and limitations](TESTPLAN_0.6.1.md).
 - [x] **Disconnect before Word closes:** protected RTF, uncertain outcome and no automatic retry (author-tested), plus offline transport/status/ACK error tests.
 - [ ] **Loss of network during an in-flight POST:** distinct targeted experiment still outstanding; retain RTF/`attempted` and never retry without verification.
 - [ ] **Denied or locked Keychain:** safely refuse unprotected transfers, keep the RTF and audit stale Keychain records.

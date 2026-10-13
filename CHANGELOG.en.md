@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.6.1-beta] — 2026-10-13 · Build 21 · In preparation
+## [0.6.1-beta] — 2026-10-13 · Build 21 · [Released](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta)
 
 - **Fail-closed uploads:** only an expected HTTPS endpoint, HTTP 200 + `OK` and no transport error count as acknowledged; ambiguous failures never automatically retry.
 - **Keychain:** `prepared` matching tenant host/operation ID required before upload, with no second POST for `attempted` operations.
@@ -9,7 +9,7 @@
 - **Preferences:** toggle the Archived copies section without deleting files; menu refreshed after Delete all and on reopen; refined Light/Dark controls.
 - **23:50 reminder:** silent once-per-day alert only for Word documents still awaiting their first upload; no forced midnight POST.
 - **Author-reported QA:** offline suites, macOS build, normal uploads, offline-before-Word-close recovery and UI/file management. Mid-flight POST loss, denied Keychain and broader compatibility remain unverified.
-- **Release candidate:** arm64 DMG and checksum for 0.6.1 Build 21, [bilingual notes](docs/RELEASE_0.6.1.md). **Not published until the verified installer is uploaded.**
+- **Published release:** [0.6.1 Build 21 DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.1-beta/HalleyMac-0.6.1-beta-build21-arm64.dmg), [SHA-256 checksum](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.1-beta/DMG_SHA256SUMS.txt), and [bilingual notes](docs/RELEASE_0.6.1.md). The annotated tag targets the Build 21 main commit; GitHub's DMG asset metadata reports SHA-256 `8bed2b00f15530a21a2c4d76e3d716ddb29943bf52ab58f9e50fb633ee3d5682`.
 
 
 ## [0.6.0-beta] — 2026-10-13 · Build 20 · [Released](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta)

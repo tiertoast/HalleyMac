@@ -1,6 +1,6 @@
 # Cronologia delle versioni
 
-## [0.6.1-beta] — 13 ottobre 2026 · Build 21 · In preparazione
+## [0.6.1-beta] — 13 ottobre 2026 · Build 21 · [Pubblicata](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta)
 
 - **Invii fail-closed:** HTTP 200 + `OK` dall'endpoint atteso e nessun errore rete necessari per la conferma; timeout, connessione persa, redirect o risposta inattesa non autorizzano reinvii.
 - **Portachiavi:** stato `prepared` e corrispondenza di host/`nrec` obbligatori prima dell'upload; nessuna seconda POST per operazioni già `attempted`.
@@ -9,7 +9,7 @@
 - **Impostazioni:** casella per nascondere le «Copie archiviate» senza cancellarle; menu aggiornato dopo «Elimina tutto…» e alla sua apertura; grafica Chiaro/Scuro e comandi allineati.
 - **23:50:** notifica silenziosa solo con documenti Word effettivamente in modifica e ancora da inviare, senza POST forzate e con opzione disattivabile.
 - **Collaudo riferito dall'autore:** suite offline, compilazione macOS, invio normale, disconnessione precedente alla chiusura Word, interfaccia e gestione copie. Restano da testare interruzione **durante** una POST e Portachiavi negato, oltre alla compatibilità estesa.
-- **Packaging candidato:** 0.6.1 Beta Build 21, DMG arm64 e checksum separati. [Note dettagliate IT/EN](docs/RELEASE_0.6.1.md). **Non dichiarare pubblicata la Release prima dell'upload del DMG verificato.**
+- **Pubblicazione completata:** [DMG 0.6.1 Build 21](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.1-beta/HalleyMac-0.6.1-beta-build21-arm64.dmg), [checksum SHA-256](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.1-beta/DMG_SHA256SUMS.txt) e [note IT/EN](docs/RELEASE_0.6.1.md). Tag annotato sul commit Build 21 di `main`; SHA-256 dell'asset DMG verificato nei metadati GitHub (`8bed2b00f15530a21a2c4d76e3d716ddb29943bf52ab58f9e50fb633ee3d5682`).
 
 
 ## [0.6.0-beta] — 13 ottobre 2026 · Build 20 · [Pubblicata](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta)

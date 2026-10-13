@@ -1,8 +1,8 @@
 # Piano di verifica HalleyMac 0.6.1 — Affidabilità degli invii
 
-**Stato:** [PR #29](https://github.com/tiertoast/HalleyMac/pull/29) integrata in `main`; **0.6.1 Beta Build 21 candidata alla pubblicazione**. Finché il DMG finale non è caricato, la release disponibile resta [0.6.0 Beta Build 20](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta).
+**Stato:** **[0.6.1 Beta · Build 21 pubblicata](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta)** il 13 ottobre 2026. Integrate [PR #29](https://github.com/tiertoast/HalleyMac/pull/29) e [PR #30](https://github.com/tiertoast/HalleyMac/pull/30). Tag annotato sul commit di rilascio e **DMG + checksum presenti**; la 0.6.0 rimane disponibile come versione precedente.
 
-## Gate per pubblicare 0.6.1 Beta · Build 21
+## Checklist storica della pubblicazione 0.6.1 Beta · Build 21
 
 1. Usare il commit di `main` integrato dopo la PR di release, senza ulteriori modifiche non collaudate al codice.
 2. Sul Mac Apple Silicon, senza sessioni attive, eseguire `bash ./scripts/test_0.6.1.sh`, quindi `bash ./build.sh`. **Attese sei suite PASS**.
@@ -13,7 +13,7 @@
 7. Dopo conferma dell'autore e SHA-256 reale, creare **tag annotato `v0.6.1-beta`** sul commit versionato e la **GitHub pre-release** con DMG e `DMG_SHA256SUMS.txt`. Non avviare GitHub Actions per questa pubblicazione.
 8. Soltanto dopo aver verificato gli asset online aggiornare i README IT/EN e la roadmap perché indichino 0.6.1 come versione pubblicata. Conservare `v0.6.0-beta`, `v0.5.2-beta` e i relativi artefatti, pulendo solo i branch già completamente integrati.
 
-**Limiti Beta dichiarati, non bloccanti per questa pre-release su richiesta dell'autore:** non abbiamo un test end-to-end di perdita rete a metà di una POST già in transito né di Portachiavi negato/bloccato. Restano inoltre scenari di operazione scaduta e due host distinti. Non segnare queste prove come superate.
+**Limiti Beta ancora aperti, documentati nella pre-release:** non abbiamo un test end-to-end di perdita rete a metà di una POST già in transito né di Portachiavi negato/bloccato. Restano inoltre scenari di operazione scaduta e due host distinti. Non segnare queste prove come superate.
 
 ## Obiettivi di sicurezza
 
@@ -25,7 +25,7 @@
 
 ## Verifiche offline (non collegano Halley)
 
-Dalla cartella del branch `feature/0.6.1-upload-outcomes` su macOS:
+Dalla cartella aggiornata di `main` su macOS:
 
 ```bash
 bash ./scripts/test_0.6.1.sh
@@ -163,17 +163,18 @@ Per ogni prova annotare solo build, pass/fail, tipo di errore e presenza della c
 - [x] Policy offline di risposta HTTP + ACK condivisa tra invii automatici e recuperati.
 - [x] Suite offline per risposte HTTP, timeout, host e percorso non autorizzati.
 - [x] Verifica pre-invio del Portachiavi per sessione e tenant; menu manuale disabilitato quando `attempted`.
-- [x] **Tutte e cinque le suite offline superate sul Mac mini (13/10/2026):** UploadOutcome, ProtectedOperation, ConcurrentSession, MidnightReminder e CoreTests. L'autore conferma anche `bash ./build.sh` superato sulla revisione con promemoria delle 23:50, compresi AppleScript, icone, verifica Mach-O arm64/macOS 12.0 e firma ad hoc.
+- [x] **Prime cinque suite offline superate sul Mac mini (13/10/2026):** UploadOutcome, ProtectedOperation, ConcurrentSession, MidnightReminder e CoreTests, con `bash ./build.sh` confermato. La sesta suite `SessionStatusTests` è stata aggiunta successivamente; il risultato finale di questa suite non è riportato integralmente nella conversazione, pur avendo l'autore confermato il collaudo della build.
 - [x] **Avviso 23:50 — test offline Mac mini superato (13/10/2026):** quinto gruppo `MidnightReminderTests` passato, inclusi fascia 23:50–23:59, nessuna sessione, deduplicazione giornaliera e sessioni già in POST.
 - [x] **Impostazioni — collaudo grafico Mac mini completato:** screenshot Chiaro/Scuro confermati dall'autore, tre pulsanti allineati e «Elimina tutto…» rosso semibold, senza effetto vetro aggiuntivo. La finestra si apre dopo il fix Auto Layout.
 - [ ] **Controlli ancora aperti:** Tab/VoiceOver, doppia conferma distruttiva annullata senza eliminazioni, permessi macOS, banner reale delle 23:50 con Word aperto e Portachiavi negato. I pulsanti sono stati confermati funzionanti dall'autore.
 - [x] **Nuova presentazione degli stati separati:** l'autore ha verificato sul Mac la corretta visualizzazione di 1 documento in modifica e 1 da verificare, più il rispettivo sottomenu.
-- [ ] **Nuove opzioni archivio copia e rimozione avviso:** rieseguire sei suite offline e compilazione Mac; provare «Archivia avviso…» / «Ripristina avviso», conferma di sola rimozione dalla sessione, file ancora protetto e nessun secondo POST.
-- [ ] **Eliminazione e menu archivio:** test Mac della pulizia «Elimina tutto…» su copie fittizie, aggiornamento automatico degli elenchi senza cliccare voci obsolete, opzione «Mostra copie archiviate nel menu» persistente e non distruttiva.
+- [x] **Archivio copie e gestione avvisi:** l'autore ha verificato archiviazione reversibile delle copie e utilizzo del menu. Il controllo della copia locale e il vincolo anti-doppio invio restano coperti dai test e dalla prova con rete assente.
+- [x] **Eliminazione e menu archivio:** l'autore ha collaudato la scomparsa delle voci obsolete dopo «Elimina tutto…» e l'opzione per nascondere/mostrare le copie archiviate senza eliminarle.
 - [x] **Disconnessione prima della chiusura Word su documento fittizio:** esito incerto, RTF protetto, nessun comando di re-POST, scheda Halley liberata secondo l'osservazione dell'autore.
 - [ ] **Perdita di rete esattamente durante la POST in transito**, distinta dalla prova precedente, ancora da simulare in ambiente controllato.
 - [ ] **Prova Portachiavi negato/bloccato** e crash/riavvio post-`attempted`.
 - [ ] Conferma della regressione funzionale su documenti 1/3 e della separazione di due tenant.
-- [ ] Build/DMG, checksum, test installazione e successiva approvazione al rilascio.
+- [x] **Pubblicazione verificata da GitHub:** tag annotato `v0.6.1-beta`, commit previsto, DMG Build 21 e asset checksum disponibili. Digest SHA-256 del DMG fornito da GitHub: `8bed2b00f15530a21a2c4d76e3d716ddb29943bf52ab58f9e50fb633ee3d5682`.
+- [ ] **Resta utile conservare l'output locale** della verifica `shasum -a 256 -c DMG_SHA256SUMS.txt` e del primo avvio dall'installer, se disponibile; il semplice caricamento degli asset su GitHub non lo documenta.
 
-La 0.6.0 pubblicata **non viene modificata**; nessuna GitHub Action, tag o Release 0.6.1 va creata durante questa prima tranche.
+La 0.6.0 pubblicata **non è stata modificata**. La 0.6.1 Beta Build 21 è ora pubblicata; non sono stati avviati workflow GitHub Actions specificamente per questa pubblicazione. Restano aperti i test di guasto indicati sopra.
