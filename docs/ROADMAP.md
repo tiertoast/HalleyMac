@@ -60,17 +60,19 @@ Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzat
 - [ ] Verificare con Halley autorizzato che il portale supporti effettivamente più handshake e upload sovrapposti; controllare separatamente i suoi eventuali messaggi di timeout.
 - [ ] Collaudo sul Mac con due/tre documenti, due ambienti, chiusura fuori ordine, upload incerto, Word terminato e regressione a documento singolo.
 
-**Stato:** questa prima tranche aggiunge soltanto il motore di sessione e i test; la **0.5.2 Beta Build 19 rimane la versione distribuita e continua ad accettare un solo documento alla volta**. Il supporto multi-documento non va presentato come funzionante prima dell'integrazione e del collaudo end-to-end.
+**Prima tranche:** registro di sessioni e test integrati tramite PR #21. La **0.5.2 Beta Build 19** rimane la Release distribuita (un solo documento alla volta); il controller multi-documento sviluppato successivamente è ancora in fase pre-release.
 
-### Seconda tranche 0.6.0 — Controller multi-documento (PR sperimentale)
+### Seconda tranche 0.6.0 — Controller multi-documento (collaudato su Mac mini, non pubblicato)
 - [x] Collegato il registro al controller macOS: una richiesta `halley://`, un file RTF privato e un'identità UUID per ogni operazione; fino a 3 documenti.
 - [x] Monitor Word con un tracker OPEN/CLOSED per documento, interrogazioni AppleScript serializzate e invii POST indipendenti anche in ordine diverso da quello di apertura.
 - [x] Menu per-documento con numerazione stabile e azioni **Mostra copia**, **Invia manualmente** e **Libera sessione dopo verifica**; nessun host, nrec o nome di atto nell'interfaccia.
 - [x] Blocchi di sicurezza su documenti duplicati, invii incerti e riavvii automatici del POST; file locali protetti come in 0.5.2.
-- [ ] **Compilazione macOS e test end-to-end obbligatori**: 1/2/3 documenti, due tenant, chiusure invertite, Word bloccato/chiuso, invii manuali, quarta richiesta, esito incerto e timeout portale.
+- [x] Compilazione, installazione e test su Mac mini: fino a 3 RTF simultanei, salvataggi/chiusure in ordine variabile, operazioni ravvicinate, altri file Word aperti; corretta restituzione degli atti. Dopo la mitigazione -1700, l'errore non è stato più riprodotto in numerosi test dell'autore.
+- [x] Quarta richiesta rifiutata; recupero con invio manuale riuscito durante la prova iniziale con errore -1700. La seconda modifica dello stesso atto è impedita dal portale Halley (protezione interna non collaudata end-to-end).
+- [ ] Test di guasto ancora da completare: perdita rete/POST incerto, Word terminato o permessi revocati, due tenant distinti, riavvio durante attività, timeout portale; verificare la correttezza delle copie e degli invii senza duplicazioni.
 - [ ] Recupero dopo riavvio app e rappresentazione affidabile di tutte le sessioni persistenti; verificare che il portale tolleri richieste sovrapposte.
 
-**Versione pubblica invariata:** 0.5.2 Beta Build 19. L'integrazione di questa PR è sperimentale e non va rilasciata prima dei test reali.
+**Versione pubblica invariata:** 0.5.2 Beta Build 19. Il flusso simultaneo principale è stato collaudato su Mac mini; prima della Release 0.6.0 restano da completare i test di recupero e guasto.
 
 
 
