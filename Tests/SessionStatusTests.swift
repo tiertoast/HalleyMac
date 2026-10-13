@@ -30,7 +30,12 @@ import Foundation
         try registry.bind(instruction("101"), to: second)
         try registry.beginEditing(second,
             localDocumentURL: URL(fileURLWithPath: "/tmp/halley-test-second.rtf"))
+        assert(summary(registry).lines == ["In modifica: 2 documenti"])
         try registry.beginUpload(second)
+        assert(summary(registry).lines == [
+            "In modifica: 1 documento",
+            "Invio in corso: 1 documento"
+        ])
         try registry.markUncertain(second)
         let mixed = summary(registry)
         assert(mixed.editing == 1 && mixed.needsReview == 1)
