@@ -2,7 +2,7 @@
 
 ## 0.6.0 development — Concurrent controller (macOS acceptance required)
 
-**Not released.** This experimental tranche connects independent sessions to Word and Halley, but **has not yet been built/tested on the Mac mini**. Do not overwrite the official 0.5.2 Beta installation. Use authorized dummy documents and environments only.
+**Not released.** The author has compiled, installed and tested concurrent opening/editing/saving/closing of three documents on the Mac mini. Network/Word failure simulations and restart recovery remain outstanding. Use authorized dummy documents and environments only.
 
 1. Build the experimental branch with `bash ./build.sh` and run it only after quitting the official HalleyMac. Run offline checks:
    ```bash
@@ -23,11 +23,11 @@
 - **Observed:** three documents were opened and edited; during two out-of-order closure trials, one triggered AppleScript error **-1700**. The author recovered the correct file via the per-document manual upload.
 - **Fourth request:** rejected correctly. **Duplicates:** the Halley web portal prevents re-editing the same act; HalleyMac's duplicate-invocation guard has not yet been exercised end-to-end.
 - **Candidate fix:** `WordStatus.applescript` avoids coercion inside Word and will not infer CLOSED from an unreadable document path. Per-session **-1700/-1712** errors are retried up to four times without POST, followed by per-document manual recovery if persistent.
-- [ ] **Rebuild the fix** and repeat 3 → 1 → 2 closures at least three times; verify the correct destinations and no duplicated POST.
-- [ ] With an unrelated unsaved Word document open, close a Halley document: unreadable paths must never be mistaken for CLOSED; transient errors should not immediately present a blocking alert.
+- [x] Author rebuilt and installed the fix, repeatedly closing and saving documents in changing sequences and in quick succession; correct uploads, with -1700 not reproduced.
+- [x] Stress-tested with unrelated Word files open: -1700 not reproduced. Controlled simulation of an unreadable Word document path still needs validation of the never-infer-CLOSED safeguard.
 - [ ] Verify that -1743 (automation permission denied) still reports promptly and that one document's failure does not stop monitoring unrelated sessions.
 
-**Do not merge/release** until all scenarios are recorded and overlapping portal requests are verified. No GitHub Actions or DMG publication at this stage.
+**Do not merge the concurrent controller PR or release** until network/uncertain POST, Word failure/permissions, restart recovery and two-tenant isolation are validated. The three-document workflow itself passed Mac-based QA. No GitHub Actions or DMG publication yet.
 
 
 ## 0.6.0 development — session registry foundation QA
