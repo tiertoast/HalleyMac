@@ -2,7 +2,7 @@
 
 ## Sviluppo 0.6.0 — Controller multi-documento (collaudo Mac obbligatorio)
 
-**Non pubblicato.** Questa tranche è stata compilata, installata e collaudata sul Mac mini dall'autore per le aperture simultanee, salvataggi e chiusure di tre documenti. I test di interruzione rete/Word e recupero dopo riavvio restano da completare. Usare esclusivamente documenti fittizi e ambienti autorizzati.
+**Non pubblicato.** Questa tranche è stata compilata, installata e collaudata sul Mac mini per l'editing simultaneo di tre documenti. È stato inoltre superato il test di chiusura forzata di Word con due copie recuperate e inviate manualmente. Restano da collaudare perdita di rete/POST incerto, riavvio di HalleyMac e permessi di Automazione negati. Usare esclusivamente documenti fittizi e ambienti autorizzati.
 
 1. Compilare il branch sperimentale con `bash ./build.sh` e avviare soltanto la build di test dopo aver chiuso HalleyMac ufficiale. Verificare i test offline:
    ```bash
@@ -15,6 +15,8 @@
 5. Ripetere con **invio automatico disattivato** e controllare le voci per-documento del menu. Eseguire l'invio manuale soltanto dopo aver salvato e chiuso la copia corrispondente.
 6. Tentare due aperture dello stesso atto: la seconda deve essere rifiutata e non può sovrascrivere la sessione già attiva.
 7. Simulare Word terminato o permesso Automazione negato: ogni documento interessato deve restare recuperabile localmente; le altre sessioni non devono essere cancellate né inviate senza conferma OPEN -> CLOSED e due letture stabili.
+   - [x] Word terminato forzatamente con **due documenti Halley**: ottenuti due avvisi indipendenti, file locali protetti, invio manuale di entrambi riuscito (13/10/2026).
+   - [ ] Revoca del permesso Automazione e relativi recuperi per sessione ancora da verificare.
 8. Simulare un timeout di rete o una risposta non confermata: marcare **incerto**, conservare il file, **non** proporre un secondo POST automatico. Verificare sul portale prima di utilizzare «Libera sessione».
 9. Verificare che pulizia, uscita, notifiche e registro diagnostico rimangano coerenti con più documenti; nessun URL, nome atto o `nrec` nei log e nel menu. Annotare separatamente il messaggio **«HPlugin_2 non risponde»** del portale, senza attribuirne la risoluzione al supporto multi-documento.
 
@@ -27,7 +29,7 @@
 - [x] Prove con documenti Word estranei aperti e ordini di chiusura variabili: errore -1700 non riprodotto. La garanzia di non inviare in presenza di un percorso illeggibile rimane una proprietà progettuale da verificare tramite simulazione controllata.
 - [ ] Verificare che -1743 (permesso Automazione negato) mantenga il messaggio immediato e che un errore del documento A non interrompa il monitor dei documenti B/C.
 
-**Blocco al merge della PR controller e al rilascio:** prima verificare interruzione rete/POST incerto, Word non disponibile o permessi negati, recupero dopo riavvio e isolamento tra due tenant. Il flusso principale con tre documenti ha superato il collaudo sul Mac; non basta ancora per dichiarare stabile la 0.6.0. Nessuna GitHub Action automatica o nuovo DMG in questa fase.
+**Blocco al merge della PR controller e al rilascio:** prima verificare interruzione rete/POST incerto, permessi Automazione negati, recupero dopo riavvio e isolamento tra due tenant. La chiusura forzata di Word con due sessioni e recupero manuale è stata superata. Il flusso principale con tre documenti ha superato il collaudo sul Mac; non basta ancora per dichiarare stabile la 0.6.0. Nessuna GitHub Action automatica o nuovo DMG in questa fase.
 
 
 ## Sviluppo 0.6.0 — prima tranche, test del registro sessioni
