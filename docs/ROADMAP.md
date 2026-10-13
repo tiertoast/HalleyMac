@@ -75,10 +75,11 @@ Attività aperte nelle [issue #4](https://github.com/tiertoast/HalleyMac/issues/
 - [ ] **Perdita di rete durante la POST e risposte incerte:** simulare timeout/connessione persa; preservare copia e `attempted`, evitare reinvii non verificati e documentare la procedura utente.
 - [ ] **Portachiavi negato, bloccato o non disponibile:** niente POST non protette; RTF sempre recuperabile, controlli su record Keychain obsoleti.
 - [ ] **Riavvio o crash nelle fasi critiche** (prima e dopo `attempted`): nessuna duplicazione, nessuna falsa conferma di invio.
-- [ ] **Due ambienti Halley simultanei:** verificare isolamento host/nrec, risultati di chiusure fuori ordine e comportamento delle schede browser.
+- [x] **Più browser sullo stesso ente/host:** l'autore ha già collaudato 2–3 documenti contemporanei con login separati e browser differenti.
+- [ ] **Due tenant/enti Halley distinti:** verificare isolamento host/nrec **tra host differenti**, se si dispone di accesso autorizzato a un secondo ente; il caso è già coperto dai test offline.
 
 ### Miglioramenti successivi — 0.6.2 e oltre
-- [ ] **Operazione scaduta nel portale:** guida quando il tab resta in attesa e il vecchio identificativo non è più accettato, senza ripetere POST dall'esito incerto.
+- [ ] **Operazione scaduta nel portale e reset a mezzanotte:** secondo l'osservazione dell'autore Halley web resetta le sessioni alle **00:00**, richiedendo un nuovo login. Non assumere validità del vecchio nrec né ripetere una POST incerta. Verificare la procedura su atti fittizi.
 - [ ] **Gestione copie pendenti/legacy:** consentire di archiviare o segnare come *revisionata* una copia, senza confonderlo con `acknowledged`; evitare cancellazioni automatiche di documenti non confermati.
 - [ ] **Matrice macOS/Word/browser** e controlli VoiceOver, tastiera, modalità Chiara/Scura, maggiore contrasto e riduzione della trasparenza.
 - [ ] **Liquid Glass discreto sulle finestre native**, su macOS 26+ con `NSGlassEffectView`, solo per controlli selezionati di Informazioni/Impostazioni; fallback AppKit per macOS 12–25. Non ridisegnare il menu di sistema e i dialoghi di sicurezza.
