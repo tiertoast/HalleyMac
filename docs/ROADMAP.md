@@ -50,6 +50,18 @@ Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzat
 - [x] [Release v0.5.2-beta](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) pubblicata con installer, digest SHA-256 e [note bilingui](RELEASE_0.5.2.md). Compatibilità pratica con tutte le versioni macOS 12+ ancora da documentare.
 
 ## 0.6.0 — Compatibilità e affidabilità ([#3](https://github.com/tiertoast/HalleyMac/issues/3), [#4](https://github.com/tiertoast/HalleyMac/issues/4))
+
+### Avvio 0.6.0 — sessioni indipendenti (prima tranche, in revisione)
+- [x] Creato un registro **Foundation-only** con fino a **3 sessioni** distinte, identificatore UUID e transizioni esplicite: preparazione, modifica, invio, intervento necessario, esito incerto.
+- [x] Implementato il rifiuto di richieste/atti duplicati nello stesso ambiente, anche durante un esito incerto; isolamento tra host Halley autorizzati. Nessun reinvio automatico dopo un POST incerto.
+- [x] Introdotti test offline per limiti, duplicati, sessioni multi-ente, transizioni non valide e completamenti fuori ordine.
+- [ ] **Collegare il registro al controller macOS**, eliminando lo stato globale unico di `main.swift`: una richiesta/monitor Word/invio per ogni sessione.
+- [ ] Aggiungere nel menu la gestione di più documenti e recuperi individuali, senza mostrare URL o numeri di pratica.
+- [ ] Verificare con Halley autorizzato che il portale supporti effettivamente più handshake e upload sovrapposti; controllare separatamente i suoi eventuali messaggi di timeout.
+- [ ] Collaudo sul Mac con due/tre documenti, due ambienti, chiusura fuori ordine, upload incerto, Word terminato e regressione a documento singolo.
+
+**Stato:** questa prima tranche aggiunge soltanto il motore di sessione e i test; la **0.5.2 Beta Build 19 rimane la versione distribuita e continua ad accettare un solo documento alla volta**. Il supporto multi-documento non va presentato come funzionante prima dell'integrazione e del collaudo end-to-end.
+
 - [ ] Verificare e documentare le combinazioni supportate di macOS, Word e browser.
 - [ ] Gestire in sicurezza richieste simultanee o sovrapposte (la Beta gestisce un solo invio in sospeso).
 - [ ] Recuperare da blocchi di Word, interruzioni di rete, riavvii e risposte incerte, senza invii duplicati.

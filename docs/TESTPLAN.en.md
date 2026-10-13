@@ -1,5 +1,23 @@
 # Verification and regression checklist — HalleyMac
 
+## 0.6.0 development — session registry foundation QA
+
+`HalleySessionRegistry.swift` is Foundation-only and **is not yet wired into the Word/Halley editing flow**. The current 0.5.2 release remains single-document.
+
+Run offline tests on a Mac with Swift:
+
+```bash
+xcrun swiftc HalleyCore.swift HalleySessionRegistry.swift Tests/ConcurrentSessionTests.swift -o /tmp/halley-session-tests
+/tmp/halley-session-tests
+```
+
+Tests cover three independent sessions, rejecting a fourth, duplicate invocations, the same `nrec` in separate tenants, conflicting document targets, out-of-order completion, invalid transitions and no duplicate POST after uncertain upload.
+
+Also compile with `bash ./build.sh` and rerun the existing **single-document** Word/Halley regression; this tranche does not enable concurrent editing.
+
+Controller integration will require authorized on-device tests with two or three dummy documents, at least two tenants, out-of-order closure, user cancellations and portal timeout behavior, preserving local copies when upload acknowledgment is uncertain.
+
+
 ## Completed acceptance — 0.5.2 Beta Build 19 (2026-10-12)
 
 The author confirmed all five accessibility tests on [PR #17](https://github.com/tiertoast/HalleyMac/pull/17) and final Build 19 testing (compilation, launch, DMG installation and Word/Halley workflow). The [v0.5.2-beta Release](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) has been published with SHA-256 checksums. Keep the following steps for regression testing; they do not certify all macOS versions.

@@ -1,0 +1,69 @@
+import Foundation
+
+@main struct ConcurrentSessionTests {
+    static func main() throws {
+        func invocation(_ host: String, _ seed: String) -> HalleyInvocation {
+            HalleyInvocation(host: host, instructionsURL:
+                URL(string: "https://\(host)/halley//ht1/prova/\(seed).tmp")!)
+        }
+        func instruction(_ host: String, _ record: String) -> HalleyInstruction {
+            HalleyInstruction(host: host, recordID: record,
+                documentURL: URL(string: "https://\(host)/halley//ht1/prova/file\(record).rtf")!,
+                destinationPath: "/ht1/prova/dest\(record).rtf")
+        }
+        func local(_ name: String) -> URL {
+            URL(fileURLWithPath: "/tmp/Sessione-\(name)/DocumentoHalley.RTF")
+        }
+        func reject(_ expected: HalleySessionRegistryError, _ body: () throws -> Void) {
+            do { try body(); fatalError("Operazione insicura accettata: \(expected)") }
+            catch let error as HalleySessionRegistryError { assert(error == expected) }
+            catch { fatalError("Errore inatteso: \(error)") }
+        }
+
+        let hostA = "comunealpha.halleyas.com", hostB = "comunebeta.halleyas.com"
+        var registry = HalleySessionRegistry()
+        let first = try registry.admit(invocation(hostA, "one"))
+        reject(.duplicateInvocation) { _ = try registry.admit(invocation(hostA, "one")) }
+        let second = try registry.admit(invocation(hostB, "two"))
+        let third = try registry.admit(invocation(hostA, "three"))
+        assert(registry.activeCount == 3)
+        reject(.capacityReached) { _ = try registry.admit(invocation(hostB, "four")) }
+        assert(registry.sessionsInAdmissionOrder.map(\.id) == [first, second, third])
+        reject(.unknownSession) { try registry.bind(instruction(hostA, "41"), to: UUID()) }
+        reject(.mismatchedHost) { try registry.bind(instruction(hostB, "41"), to: first) }
+        reject(.invalidTransition) { try registry.beginEditing(first, localDocumentURL: local("first")) }
+
+        try registry.bind(instruction(hostA, "41"), to: first)
+        try registry.bind(instruction(hostB, "41"), to: second) // stesso nrec, ente diverso
+        reject(.duplicateOperation) { try registry.bind(instruction(hostA, "41"), to: third) }
+        try registry.bind(instruction(hostA, "42"), to: third)
+        reject(.invalidTransition) { try registry.bind(instruction(hostA, "43"), to: first) }
+        try registry.beginEditing(first, localDocumentURL: local("first"))
+        try registry.beginEditing(second, localDocumentURL: local("second"))
+        reject(.duplicateLocalDocument) { try registry.beginEditing(third, localDocumentURL: local("first")) }
+        try registry.beginEditing(third, localDocumentURL: local("third"))
+        assert(registry.sessionsInAdmissionOrder.allSatisfy { $0.phase == .editing })
+        reject(.invalidTransition) { try registry.acknowledge(first) } // nessun POST
+
+        try registry.beginUpload(second) // chiusura non in ordine di apertura
+        reject(.invalidTransition) { try registry.beginUpload(second) } // no doppio POST
+        try registry.markUncertain(second)
+        reject(.invalidTransition) { try registry.beginUpload(second) } // no retry automatico
+        reject(.invalidTransition) { try registry.acknowledge(second) } // no ACK per esito incerto
+        reject(.capacityReached) { _ = try registry.admit(invocation(hostB, "four")) }
+        try registry.beginUpload(third)
+        try registry.acknowledge(third) // terzo completato prima del primo
+        assert(registry.activeCount == 2)
+        assert(registry.session(id: third) == nil)
+        let fourth = try registry.admit(invocation(hostB, "four"))
+        assert(registry.sessionsInAdmissionOrder.map(\.id) == [first, second, fourth])
+        try registry.markNeedsAttention(fourth)
+        reject(.invalidTransition) { try registry.beginUpload(fourth) }
+        try registry.releaseAfterManualReview(fourth)
+        try registry.releaseAfterManualReview(second)
+        try registry.beginUpload(first)
+        try registry.acknowledge(first)
+        assert(registry.isEmpty)
+        print("OK: 0.6.0 session registry (capacity, multi-host isolation, duplicates, transitions, uncertainty, out-of-order uploads)")
+    }
+}
