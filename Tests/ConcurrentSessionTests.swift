@@ -84,6 +84,18 @@ import Foundation
         try recovery.releaseAfterManualReview(reviewed)
         assert(recovery.isEmpty)
 
+
+        // Regressione: -1700 e -1712 sono temporanei SOLO per un numero limitato
+        // di tentativi. Un errore di monitoraggio non autorizza mai la POST.
+        assert(WordMonitorRetryPolicy.shouldRetry(code: -1700, consecutiveFailures: 1))
+        assert(WordMonitorRetryPolicy.shouldRetry(code: -1700, consecutiveFailures: 4))
+        assert(!WordMonitorRetryPolicy.shouldRetry(code: -1700, consecutiveFailures: 5))
+        assert(WordMonitorRetryPolicy.shouldRetry(code: -1712, consecutiveFailures: 1))
+        assert(!WordMonitorRetryPolicy.shouldRetry(code: -1712, consecutiveFailures: 5))
+        assert(!WordMonitorRetryPolicy.shouldRetry(code: -1743, consecutiveFailures: 1))
+        assert(!WordMonitorRetryPolicy.shouldRetry(code: -1728, consecutiveFailures: 1))
+        assert(!WordMonitorRetryPolicy.shouldRetry(code: -1700, consecutiveFailures: 0))
+
         print("OK: 0.6.0 session registry (capacity, multi-host isolation, duplicates, transitions, manual recovery, uncertainty, out-of-order uploads)")
     }
 }
