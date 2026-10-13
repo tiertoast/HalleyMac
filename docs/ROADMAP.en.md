@@ -70,10 +70,10 @@
 ### 0.6.0 fourth tranche — Explicit original-operation completion (experimental)
 - [x] Protect `UUID + Halley host + nrec` in the **macOS Keychain**, without storing credentials, source document URLs, RTF content or act identifiers in the local manifest.
 - [x] Monotonic persisted upload stage `prepared → attempted` recorded **before** any document POST; crashes cannot permit an automatic second upload.
-- [x] An explicit “Complete original upload after review” action is exposed ONLY for pending copies whose Keychain record confirms no prior POST, with confirmation and two Word CLOSED checks.
+- [x] An explicit “Invio manuale” (Manual upload) action is exposed ONLY for pending copies whose Keychain record confirms no prior POST, with confirmation and two Word CLOSED checks.
 - [x] Mark the local manifest `uncertain` before POST and `acknowledged` only after HTTP 200 + OK; never retry uncertain uploads automatically.
 - [x] Offline validation/serialization/attempt-state tests added.
-- [ ] **Actual end-to-end browser recovery NOT yet proven:** test two fresh waiting Halley tabs, app restart, Word closed, each manual completion, and confirm the correct browser tabs stop waiting and receive the intended content.
+- [x] Original-operation recovery after a restart was reported successful by the author on the Mac mini (2026-10-13), following the two-tab test procedure. The refined success-notification UI requires a short regression check.
 - [ ] Failure tests: network loss during POST, Keychain denial, crash after marking attempted, two tenants and expired Halley sessions.
 - [ ] Copies created before this feature have **no Keychain host/nrec metadata**, so only their local RTFs can be recovered.
 
