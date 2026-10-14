@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 
 // Solo simulazione in memoria. Nessuna URLSession, nessun socket, nessun POST.
 enum HalleyCAdESSimulatedTransport {
@@ -25,9 +26,17 @@ enum HalleyCAdESUploadSimulator {
               signedDocument.count == record.signedBytes else {
             throw HalleyCAdESUploadStateError.invalidMetadata
         }
+        // Anche un file diverso con IDENTICA dimensione non deve essere
+        // simulato come l'originale firmato e registrato nel Portachiavi.
+        let actualDigest = SHA256.hash(data: signedDocument)
+            .map { String(format: "%02x", $0) }.joined()
+        guard actualDigest == record.signedSHA256 else {
+            throw HalleyCAdESUploadStateError.invalidMetadata
+        }
         // Qui i campi sono forniti ESPLICITAMENTE da test sintetici:
         // index e destinazione reali della firma Halley non sono ancora noti.
-        // Il digest andrà ricontrollato prima di un futuro invio reale.
+        // Un eventuale invio REALE deve comunque ricontrollare hash e identità
+        // del file, subito prima della POST, senza affidarsi a questo simulatore.
         let draft = HalleyCAdESUploadDraft(
             recordID: record.recordID, index: explicitIndex,
             destination: explicitDestination, filename: filename,

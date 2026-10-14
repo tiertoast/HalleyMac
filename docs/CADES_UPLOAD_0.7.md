@@ -12,7 +12,7 @@
 
 - `HalleyCAdESUploadState.swift`: stato di invio immutabile sui passaggi critici, formato Codable validato. `signedLocally → attempted → httpAcceptedUnverified/uncertain`; un timeout non abilita il retry e HTTP 200 non equivale a ricevuta del gestionale.
 - `HalleyCAdESUploadKeychain.swift`: archivia host, nrec, UUID, dimensione e SHA-256 del `.p7m` verificato in un servizio Portachiavi **separato da Word**. Nessun percorso locale/documento/credenziale memorizzato lì. Salvataggio con `SecItemAdd`, solo nuovo UUID; aggiornamenti futuri `attempted` richiedono `SecItemUpdate` e readback. Fail closed.
-- `HalleyCAdESUploadSimulator.swift`: genera un multipart soltanto in memoria con valori **sintetici, forniti esplicitamente** e simula successo HTTP, errore e timeout. Non crea `URLSession` né esegue POST, e non altera la registrazione Keychain.
+- `HalleyCAdESUploadSimulator.swift`: verifica anche lo SHA-256 del documento contro il valore registrato, poi genera un multipart soltanto in memoria con valori **sintetici, forniti esplicitamente** e simula successo HTTP, errore e timeout. Non crea `URLSession` né esegue POST, e non altera la registrazione Keychain.
 - In build di firma locale, dopo il successo Signum, HalleyMac prova a registrare la correlazione protetta. Se fallisce, la copia firmata rimane presente e un avviso blocca la futura operazione.
 - `scripts/test_cades_upload_offline_0.7.sh` esegue i test indipendenti dalla rete.
 

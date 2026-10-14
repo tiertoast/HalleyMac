@@ -1,9 +1,10 @@
 import Foundation
+import CryptoKit
 
 @main struct CAdESUploadOfflineTests {
     static func main() throws {
         let cms = Data([0x30] + Array(repeating: 0x12, count: 63)) // sintetico, non una vera firma
-        let sha = String(repeating: "a", count: 64)
+        let sha = SHA256.hash(data: cms).map { String(format: "%02x", $0) }.joined()
         let id = UUID()
         let host = "comuneprova.halleyas.com"
         guard let signed = HalleyCAdESUploadRecord(
@@ -35,6 +36,16 @@ import Foundation
         assert(ok.wouldCreateMultipartBytes > cms.count)
         assert(!ok.summary.contains(host) && !ok.summary.contains("10001"))
         assert(signed.phase == .signedLocally) // simulazione SENZA persistenza
+        // Protegge anche da un .p7m sostituito mantenendo la stessa dimensione.
+        var tampered = cms
+        tampered[tampered.startIndex + 8] ^= 0x01
+        do {
+            _ = try HalleyCAdESUploadSimulator.run(
+                record: signed, signedDocument: tampered, explicitIndex: 1,
+                explicitDestination: "/ht1/test/DEST.p7m", filename: "FIRMA.p7m",
+                transport: .http(200, endpointTrusted: true))
+            fatalError("Digest differente accettato dalla simulazione")
+        } catch is HalleyCAdESUploadStateError { }
         let lost = try simulate(.connectionLost)
         let rejected = try simulate(.http(500, endpointTrusted: true))
         let wrongEndpoint = try simulate(.http(200, endpointTrusted: false))
