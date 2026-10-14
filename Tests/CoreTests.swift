@@ -5,6 +5,18 @@ import Foundation
         let valid = "halley://comunealpha.halleyas.com/HPlugin_2?tipofunz=esegui&fileistr=https://comunealpha.halleyas.com/halley//ht1/ambiente1/HP2B123456.tmp"
         let inv = try HalleyInvocation.parse(valid)
         assert(inv.host == "comunealpha.halleyas.com")
+        // La firma integrata usa tipofunz=all_exec; il bridge Word usa esegui.
+        let signatureInvocation = valid.replacingOccurrences(of: "tipofunz=esegui", with: "tipofunz=all_exec")
+        let signed = try HalleyInvocation.parse(signatureInvocation)
+        assert(signed.host == inv.host)
+        assert(signed.instructionsURL == inv.instructionsURL)
+        for unsupported in ["all_exec_extra", "lanciaexe", "ALL_EXEC", ""] {
+            let bad = valid.replacingOccurrences(of: "tipofunz=esegui", with: "tipofunz=\(unsupported)")
+            do {
+                _ = try HalleyInvocation.parse(bad)
+                fatalError("tipofunz inatteso accettato")
+            } catch HalleyParseError.unsupportedCommand { }
+        }
         let raw = "nrec=697&funz=blobu&arg1=https://comunealpha.halleyas.com/halley//ht1/ambiente1/HP2B654321.RTF&arg2=/ht1/ambiente1/DOCB123456.RTF&arg3=0&arg4=0&arg5="
         let cmd = try HalleyInstruction.parse(raw, host: inv.host)
         assert(cmd.recordID == "697")

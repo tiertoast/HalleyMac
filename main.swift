@@ -21,6 +21,9 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     private var registry = HalleySessionRegistry(maximumConcurrentSessions: 3)
     private var sessionNumbers: [UUID: Int] = [:]
     private var nextSessionNumber = 1
+    #if HALLEYMAC_SIGNUM_LOCAL_TEST
+    private let signumLocalCoordinator = HalleySignumLocalCoordinator()
+    #endif
 
     // Ogni WordMonitor mantiene il proprio stato OPEN -> CLOSED e la copia
     // originale. La richiesta AppleScript, invece, viene serializzata.
@@ -804,6 +807,66 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         guard let instructionText = String(data: data, encoding: .utf8)
                 ?? String(data: data, encoding: .windowsCP1252) else {
             cancelUnregisteredSession(id, message: "File di istruzioni non leggibile.", event: "instructions.encoding_error")
+            return
+        }
+        // 0.7.x: riconosce la richiesta CAdES senza firmare, fare POST o leggere PIN.
+        // Il bridge Word 0.6.1 conserva integralmente il percorso precedente.
+        if instructionText.contains("funz=firma") {
+            do {
+                #if HALLEYMAC_SIGNUM_LOCAL_TEST
+                let localSignature = try HalleyLocalSignatureInput.parse(
+                    instructionText, host: record.invocation.host)
+                #else
+                let batch = try HalleySignatureInstructionBatch.parse(
+                    instructionText, host: record.invocation.host)
+                #endif
+                #if HALLEYMAC_SIGNUM_LOCAL_TEST
+                // Sessione Word rilasciata. La firma non invia POST né esegue fdele.
+                try registry.cancelUnregistered(id)
+                refreshSessionMenu()
+                log("signature.local_test.accepted")
+                signumLocalCoordinator.begin(pdfURL: localSignature.pdfURL,
+                    download: { [weak self] url, finished in
+                        guard let self = self else {
+                            finished(.failure(HalleySignumLocalCoordinator.Failure.cancelled))
+                            return
+                        }
+                        self.download(url,
+                                      limit: HalleySignumLocalValidation.maximumPDFBytes,
+                                      completion: finished)
+                    },
+                    completion: { [weak self] outcome in
+                        guard let self = self else { return }
+                        switch outcome {
+                        case .success(let signed):
+                            self.log("signature.local_test.signed")
+                            self.alert("Firma CAdES completata e verificata localmente. Il documento resta sul Mac: \(signed.path). Nessun file è stato inviato al gestionale.")
+                        case .failure(let error):
+                            self.log("signature.local_test.stopped")
+                            self.alert("Prova di firma locale non completata: \(error.localizedDescription). Nessun file è stato inviato a Halley.")
+                        }
+                    })
+                #else
+                _ = batch
+                cancelUnregisteredSession(id,
+                    message: "Richiesta di firma integrata Halley riconosciuta. Questa versione di sviluppo esegue soltanto la diagnosi del protocollo: nessuna firma e nessun invio sono stati effettuati.",
+                    event: "signature.instructions_recognized")
+                #endif
+            } catch let diagnostic as HalleyLocalSignatureError {
+                // Solo un codice costante: mai URL, PIN o parametri.
+                cancelUnregisteredSession(id,
+                    message: "Istruzioni firma non compatibili [\(diagnostic.code)]. Nessuna operazione eseguita.",
+                    event: "signature.local_test.invalid")
+            } catch let signatureError as HalleySignatureError {
+                // I messaggi di errore sono fissi, senza URL, PIN o parametri.
+                cancelUnregisteredSession(id,
+                    message: "Istruzioni firma rifiutate: \(signatureError.localizedDescription) Nessuna operazione eseguita.",
+                    event: "signature.instructions_invalid")
+            } catch {
+                cancelUnregisteredSession(id,
+                    message: "Istruzioni della firma non valide. Nessuna operazione eseguita.",
+                    event: "signature.instructions_invalid")
+            }
             return
         }
         do {

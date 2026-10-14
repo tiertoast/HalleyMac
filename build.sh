@@ -23,9 +23,14 @@ if [ "$PLIST_MIN_MACOS" != "$MIN_MACOS" ]; then
   echo "ERRORE: LSMinimumSystemVersion ($PLIST_MIN_MACOS) diverso dal target ($MIN_MACOS)."
   exit 1
 fi
-xcrun swiftc -target "arm64-apple-macosx${MIN_MACOS}" -O \
+# Esplicito opt-in SOLO a compile-time: build normale resta diagnostica e Word.
+SIGNUM_SWIFT_FLAGS=()
+if [[ "${HALLEYMAC_SIGNUM_LOCAL_TEST:-0}" == "1" ]]; then
+  SIGNUM_SWIFT_FLAGS=(-D HALLEYMAC_SIGNUM_LOCAL_TEST)
+fi
+xcrun swiftc -target "arm64-apple-macosx${MIN_MACOS}" -O "${SIGNUM_SWIFT_FLAGS[@]}" \
   -framework AppKit -framework Carbon -framework UserNotifications -framework Security \
-  HalleyCore.swift HalleyUploadOutcome.swift HalleySessionRegistry.swift HalleySessionStatusSummary.swift \
+  HalleyCore.swift HalleySignatureCore.swift HalleyLocalSignatureInput.swift HalleySignumLocalValidation.swift HalleySignumLocalCoordinator.swift HalleyUploadOutcome.swift HalleySessionRegistry.swift HalleySessionStatusSummary.swift \
   HalleyMidnightReminderPolicy.swift \
   HalleyProtectedOperation.swift \
   HalleyOperationKeychain.swift HalleyDocumentStore.swift \

@@ -33,7 +33,13 @@ struct HalleyInvocation {
             throw HalleyParseError.untrustedHost
         }
         let params = try uniqueQueryItems(c.queryItems ?? [])
-        guard params["tipofunz"] == "esegui" else { throw HalleyParseError.unsupportedCommand }
+        // Word continua a utilizzare `esegui`; la firma integrata Halley
+        // invoca lo stesso plugin con `all_exec` (osservato nell'HAR Windows).
+        // Ogni altro comando resta vietato.
+        guard let operation = params["tipofunz"],
+              operation == "esegui" || operation == "all_exec" else {
+            throw HalleyParseError.unsupportedCommand
+        }
         guard let textURL = params["fileistr"] else { throw HalleyParseError.missingParameter("fileistr") }
         let u = try validatedRemoteURL(textURL, host: host, suffix: ".tmp")
         return HalleyInvocation(host: host, instructionsURL: u)
