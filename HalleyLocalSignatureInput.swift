@@ -22,6 +22,9 @@ enum HalleyLocalSignatureError: Error {
 }
 
 struct HalleyLocalSignatureInput {
+    // Necessario per correlare una futura firma al record Halley originale.
+    // Non inserire recordID in log, alert o nomi file.
+    let recordID: String
     let pdfURL: URL
 
     static func parse(_ raw: String, host: String) throws -> Self {
@@ -72,7 +75,7 @@ struct HalleyLocalSignatureInput {
         }
         guard seenFirma else { throw HalleyLocalSignatureError.invalidCommand }
         guard let source, !source.isEmpty else { throw HalleyLocalSignatureError.missingPDF }
-        return Self(pdfURL: try safePDFURL(source, host: host))
+        return Self(recordID: record, pdfURL: try safePDFURL(source, host: host))
     }
 
     private static func acceptsTenant(_ host: String) -> Bool {

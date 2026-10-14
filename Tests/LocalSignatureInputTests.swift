@@ -6,11 +6,13 @@ import Foundation
         let pdf = "https://\(host)/halley//ht1/abc/INPUT.PDF"
         let message = "nrec=1234&funz=firma&arg1=\(pdf)&arg2=TESTO%INUSUALE=CON%TOKENS\r\necc&arg9=https://another.invalid/unused.zip&argx=ignored&funz=fdele&arg1=C:%5Ctemp%5Coutfirma.txt"
         let local = try HalleyLocalSignatureInput.parse(message, host: host)
+        assert(local.recordID == "1234")
         assert(local.pdfURL.host == host)
         assert(local.pdfURL.pathExtension.lowercased() == "pdf")
         let encoded = message.replacingOccurrences(of: pdf, with: pdf.addingPercentEncoding(withAllowedCharacters: .alphanumerics)!)
         let parsedEncoded = try HalleyLocalSignatureInput.parse(encoded, host: host)
         assert(parsedEncoded.pdfURL == local.pdfURL)
+        assert(parsedEncoded.recordID == local.recordID)
 
         func rejects(_ label: String, _ text: String, host checkHost: String = host) {
             do {
