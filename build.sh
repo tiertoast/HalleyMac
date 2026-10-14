@@ -30,7 +30,7 @@ if [[ "${HALLEYMAC_SIGNUM_LOCAL_TEST:-0}" == "1" ]]; then
 fi
 xcrun swiftc -target "arm64-apple-macosx${MIN_MACOS}" -O "${SIGNUM_SWIFT_FLAGS[@]}" \
   -framework AppKit -framework Carbon -framework UserNotifications -framework Security \
-  HalleyCore.swift HalleySignatureCore.swift HalleyLocalSignatureInput.swift HalleySignumLocalValidation.swift HalleySignumLocalCoordinator.swift HalleyUploadOutcome.swift HalleySessionRegistry.swift HalleySessionStatusSummary.swift \
+  HalleyCore.swift HalleySignatureCore.swift HalleyCAdESUploadState.swift HalleyCAdESUploadSimulator.swift HalleyCAdESUploadKeychain.swift HalleyLocalSignatureInput.swift HalleySignumLocalValidation.swift HalleySignumLocalCoordinator.swift HalleyUploadOutcome.swift HalleySessionRegistry.swift HalleySessionStatusSummary.swift \
   HalleyMidnightReminderPolicy.swift \
   HalleyProtectedOperation.swift \
   HalleyOperationKeychain.swift HalleyDocumentStore.swift \

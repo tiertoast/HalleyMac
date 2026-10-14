@@ -839,8 +839,19 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                         guard let self = self else { return }
                         switch outcome {
                         case .success(let signed):
-                            self.log("signature.local_test.signed")
-                            self.alert("Firma CAdES completata e verificata localmente. Il documento resta sul Mac: \(signed.path). Nessun file è stato inviato al gestionale.")
+                            // Risultato CAdES già validato da Signum. Memorizziamo
+                            // il nrec nel Portachiavi, non nei manifest locali.
+                            // Nessun invio, nessuna pulizia o modifica delle sessioni Word.
+                            do {
+                                try HalleyCAdESUploadKeychain.shared.registerSignedFile(
+                                    signed, host: record.invocation.host,
+                                    recordID: localSignature.recordID)
+                                self.log("signature.local_test.state_saved")
+                                self.alert("Firma CAdES completata. Copia locale conservata e stato protetto nel Portachiavi. Nessun file è stato inviato a Halley.")
+                            } catch {
+                                self.log("signature.local_test.state_not_saved")
+                                self.alert("Documento firmato correttamente, ma lo stato protetto non è stato salvato. La copia locale rimane disponibile; nessun invio a Halley è autorizzato.")
+                            }
                         case .failure(let error):
                             self.log("signature.local_test.stopped")
                             self.alert("Prova di firma locale non completata: \(error.localizedDescription). Nessun file è stato inviato a Halley.")

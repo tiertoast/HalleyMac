@@ -1,0 +1,94 @@
+import Foundation
+
+// Stato CAdES senza rete. Host/nrec e digest devono vivere esclusivamente
+// nel Portachiavi: mai in UserDefaults, manifest RTF o log.
+enum HalleyCAdESUploadPhase: String, Codable {
+    case signedLocally, attempted, httpAcceptedUnverified, uncertain
+}
+
+enum HalleyCAdESUploadStateError: Error {
+    case invalidMetadata, forbiddenTransition
+}
+
+struct HalleyCAdESUploadRecord: Codable, CustomStringConvertible, CustomDebugStringConvertible {
+    static let currentSchema = 1
+    let schemaVersion: Int
+    let sessionID: UUID
+    let host: String
+    let recordID: String
+    let signedSHA256: String
+    let signedBytes: Int
+    let createdAt: Date
+    private(set) var phase: HalleyCAdESUploadPhase
+    private(set) var attemptedAt: Date?
+
+    init?(sessionID: UUID, host: String, recordID: String,
+          signedSHA256: String, signedBytes: Int, createdAt: Date = Date()) {
+        let normalizedHost = host.lowercased()
+        guard HalleyHostPolicy.accepts(normalizedHost),
+              (1...16).contains(recordID.utf8.count),
+              recordID.utf8.allSatisfy({ (48...57).contains($0) }),
+              signedSHA256.utf8.count == 64,
+              signedSHA256.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }),
+              (16...HalleyCAdESUploadDraft.maximumSignedSize).contains(signedBytes),
+              createdAt <= Date().addingTimeInterval(60) else { return nil }
+        schemaVersion = Self.currentSchema
+        self.sessionID = sessionID
+        self.host = normalizedHost
+        self.recordID = recordID
+        self.signedSHA256 = signedSHA256
+        self.signedBytes = signedBytes
+        self.createdAt = createdAt
+        phase = .signedLocally
+        attemptedAt = nil
+    }
+
+    var isValid: Bool {
+        guard schemaVersion == Self.currentSchema,
+              HalleyHostPolicy.accepts(host), host == host.lowercased(),
+              (1...16).contains(recordID.utf8.count),
+              recordID.utf8.allSatisfy({ (48...57).contains($0) }),
+              signedSHA256.utf8.count == 64,
+              signedSHA256.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }),
+              (16...HalleyCAdESUploadDraft.maximumSignedSize).contains(signedBytes),
+              createdAt <= Date().addingTimeInterval(60) else { return false }
+        switch phase {
+        case .signedLocally: return attemptedAt == nil
+        case .attempted, .httpAcceptedUnverified, .uncertain:
+            guard let attemptedAt else { return false }
+            return attemptedAt >= createdAt && attemptedAt <= Date().addingTimeInterval(60)
+        }
+    }
+
+    var description: String {
+        "HalleyCAdESUploadRecord(phase=\(phase.rawValue), dati protetti omessi)"
+    }
+    var debugDescription: String { description }
+
+    // Persistenza Keychain OBBLIGATORIA prima di qualunque futura POST.
+    mutating func markAttempted(at date: Date = Date()) throws {
+        guard isValid, phase == .signedLocally,
+              date >= createdAt, date <= Date().addingTimeInterval(60) else {
+            throw HalleyCAdESUploadStateError.forbiddenTransition
+        }
+        attemptedAt = date
+        phase = .attempted
+    }
+
+    mutating func observeHTTP(status: Int, trustedEndpoint: Bool) throws {
+        guard isValid, phase == .attempted else {
+            throw HalleyCAdESUploadStateError.forbiddenTransition
+        }
+        phase = trustedEndpoint && status == 200 ? .httpAcceptedUnverified : .uncertain
+    }
+
+    mutating func transportFailedOrTimedOut() throws {
+        guard isValid, phase == .attempted else {
+            throw HalleyCAdESUploadStateError.forbiddenTransition
+        }
+        phase = .uncertain
+    }
+
+    // Nessun markConfirmed: HTTP 200 NON conferma l'accettazione del portale.
+    var canStartNewUpload: Bool { isValid && phase == .signedLocally }
+}
