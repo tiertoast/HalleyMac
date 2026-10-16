@@ -1,0 +1,32 @@
+{
+  "repository": "tiertoast/Signum",
+  "commit": "be84a1e44f3b0bbe41bee9a2f46dbed36342ab70",
+  "working_tree_clean": true,
+  "package_sha256": "b201790dfc443aed07683770e71c41d6b1fd532a6fa316bc99a8e6891d65dce3",
+  "license_sha256": "b1d2870f1a00e4d7f56576e5f0870cba109e041f8af66866cf5b499478e654e7",
+  "remote_package_dependencies": [],
+  "build_architecture": "arm64",
+  "minimum_macos_for_cades": "13.0",
+  "toolchain": "Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)\nTarget: arm64-apple-macosx27.2.0",
+  "xcode": "Xcode 27.1\nBuild version 27A9275",
+  "runtime_dependencies": [
+    {
+      "path": "/Library/bit4id/pkcs11/libbit4xpki.dylib",
+      "sha256": "ae5c3618f0eaf3fce76ce0bf095d088c98f7604240b81431337b6e48bc8ded91",
+      "file": "/Library/bit4id/pkcs11/libbit4xpki.dylib: Mach-O universal binary with 2 architectures: [x86_64:Mach-O 64-bit bundle x86_64] [arm64]\n/Library/bit4id/pkcs11/libbit4xpki.dylib (for architecture x86_64):\tMach-O 64-bit bundle x86_64\n/Library/bit4id/pkcs11/libbit4xpki.dylib (for architecture arm64):\tMach-O 64-bit bundle arm64",
+      "role": "required PKCS#11 provider (not redistributed)"
+    },
+    {
+      "path": "/Library/OpenSC/lib/opensc-pkcs11.so",
+      "sha256": "f7f5035f9d3185a4639e7d7dd8c514cc6027085cf925fbd3d23e1827a134df3a",
+      "file": "/Library/OpenSC/lib/opensc-pkcs11.so: Mach-O universal binary with 2 architectures: [x86_64:Mach-O 64-bit bundle x86_64] [arm64]\n/Library/OpenSC/lib/opensc-pkcs11.so (for architecture x86_64):\tMach-O 64-bit bundle x86_64\n/Library/OpenSC/lib/opensc-pkcs11.so (for architecture arm64):\tMach-O 64-bit bundle arm64",
+      "role": "present, not used as bridge provider (not redistributed)"
+    },
+    {
+      "path": "/usr/bin/openssl",
+      "sha256": "9004f458fa403d5fdb763ffffb45803b2fad45a579bf7353930e781b5db07d43",
+      "file": "/usr/bin/openssl: Mach-O universal binary with 3 architectures: [x86_64:Mach-O 64-bit executable x86_64] [arm64e:Mach-O 64-bit executable arm64e] [arm64e.x1]\n/usr/bin/openssl (for architecture x86_64):\tMach-O 64-bit executable x86_64\n/usr/bin/openssl (for architecture arm64e):\tMach-O 64-bit executable arm64e\n/usr/bin/openssl (for architecture arm64e.x1):\tMach-O 64-bit executable arm64e.x1",
+      "role": "system CMS verifier"
+    }
+  ]
+}

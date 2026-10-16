@@ -21,6 +21,23 @@ enum HalleyLocalSignatureError: Error {
     }
 }
 
+// Naming dinamico: usa il basename dell'URL PDF gia' validato da Halley.
+// Non costruire nomi DOCB o altri identificativi tecnici: li fornisce il server.
+enum HalleyCAdESSignedFilename {
+    static func fromPDFURL(_ pdfURL: URL) -> String? {
+        let sourceName = pdfURL.lastPathComponent
+        guard sourceName.lowercased().hasSuffix(".pdf"),
+              sourceName.utf8.count <= 250, sourceName.utf8.count > 4,
+              !sourceName.hasPrefix("."), !sourceName.contains(".."),
+              !sourceName.contains("/"), !sourceName.contains("\\"),
+              !sourceName.contains("\""), !sourceName.contains(":"),
+              sourceName.utf8.allSatisfy({ (0x20...0x7e).contains($0) }) else {
+            return nil
+        }
+        return sourceName + ".p7m"
+    }
+}
+
 struct HalleyLocalSignatureInput {
     // Necessario per correlare una futura firma al record Halley originale.
     // Non inserire recordID in log, alert o nomi file.

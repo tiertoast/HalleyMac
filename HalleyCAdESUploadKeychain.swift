@@ -43,11 +43,18 @@ final class HalleyCAdESUploadKeychain {
         }
         let root = support.appendingPathComponent("HalleyMac/Firme-CAdES-Test", isDirectory: true)
         let folder = file.deletingLastPathComponent()
-        guard let id = UUID(uuidString: folder.lastPathComponent),
+        // Il firmato deve avere il nome derivato dal PDF originale presente
+        // nella medesima cartella privata. Non fissare "DocumentoHalley.pdf.p7m".
+        let original = file.deletingPathExtension()
+        guard let signedName = HalleyCAdESSignedFilename.fromPDFURL(original),
+              file.lastPathComponent == signedName,
+              let id = UUID(uuidString: folder.lastPathComponent),
               file.standardizedFileURL == root.appendingPathComponent(id.uuidString, isDirectory: true)
-                .appendingPathComponent("DocumentoHalley.pdf.p7m").standardizedFileURL,
+                .appendingPathComponent(signedName).standardizedFileURL,
               let folderProperties = try? folder.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey]),
               folderProperties.isDirectory == true, folderProperties.isSymbolicLink != true,
+              let originalProperties = try? original.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey]),
+              originalProperties.isRegularFile == true, originalProperties.isSymbolicLink != true,
               let properties = try? file.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey]),
               properties.isRegularFile == true, properties.isSymbolicLink != true,
               let size = properties.fileSize, size >= 16,
@@ -73,8 +80,8 @@ final class HalleyCAdESUploadKeychain {
     }
 
     // Per la futura POST: update persistente PRIMA dell'invio.
-    // Questo metodo non esegue operazioni di rete e attualmente non è invocato.
-    func markAttempted(_ id: UUID) throws {
+    // Chiamato esclusivamente dopo il claim atomico dell’operazione.
+    private func markAttempted(_ id: UUID) throws {
         guard var record = try load(id) else { throw problem(errSecItemNotFound) }
         do { try record.markAttempted() } catch { throw problem(errSecParam) }
         let data = try JSONEncoder().encode(record)
@@ -85,4 +92,42 @@ final class HalleyCAdESUploadKeychain {
             throw problem(errSecDecode)
         }
     }
+    // SecItemAdd è atomico anche tra processi. Il claim è permanente: nrec
+    // riutilizzato nello stesso host richiede verifica, mai un retry implicito.
+    func claimAttempt(_ expected: HalleyCAdESUploadRecord) throws {
+        guard let current = try load(expected.sessionID), current.canStartNewUpload,
+              current.host == expected.host, current.recordID == expected.recordID,
+              current.signedSHA256 == expected.signedSHA256,
+              current.signedBytes == expected.signedBytes else { throw problem(errSecParam) }
+        let identity = Data((current.host + "\n" + current.recordID).utf8)
+        let account = "attempt-" + SHA256.hash(data: identity).map { String(format: "%02x", $0) }.joined()
+        var claim: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service, kSecAttrAccount as String: account,
+            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
+            kSecValueData as String: Data(current.sessionID.uuidString.utf8)]
+        let status = SecItemAdd(claim as CFDictionary, nil)
+        guard status == errSecSuccess else { throw problem(status) }
+        claim.removeValue(forKey: kSecValueData as String)
+        claim.removeValue(forKey: kSecAttrAccessible as String)
+        claim[kSecReturnData as String] = true
+        var result: CFTypeRef?
+        guard SecItemCopyMatching(claim as CFDictionary, &result) == errSecSuccess,
+              result as? Data == Data(current.sessionID.uuidString.utf8) else { throw problem(errSecDecode) }
+        // Un crash tra claim e attempted blocca conservativamente il nuovo invio.
+        try markAttempted(current.sessionID)
+    }
+
+    func saveOutcome(_ id: UUID, outcome: HalleySigningUploadOutcome) throws {
+        guard var record = try load(id) else { throw problem(errSecItemNotFound) }
+        switch outcome {
+        case .transportSucceeded: try record.observeHTTP(status: 200, trustedEndpoint: true)
+        case .uncertain: try record.transportFailedOrTimedOut()
+        }
+        let data = try JSONEncoder().encode(record)
+        let status = SecItemUpdate(query(id) as CFDictionary,
+                                   [kSecValueData as String: data] as CFDictionary)
+        guard status == errSecSuccess, let verified = try load(id),
+              verified.phase == record.phase else { throw problem(errSecDecode) }
+    }
+
 }

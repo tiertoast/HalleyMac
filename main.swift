@@ -130,6 +130,11 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         let logItem = NSMenuItem(title: "Mostra registro diagnostico", action: #selector(showLog), keyEquivalent: "l")
         logItem.target = self
         menu.addItem(logItem)
+        #if HALLEYMAC_CADES_RETURN_EXPERIMENTAL
+        let cadesLogItem = NSMenuItem(title: "Apri diagnostica HTTP CAdES", action: #selector(showCAdESHTTPDiagnostics), keyEquivalent: "")
+        cadesLogItem.target = self
+        menu.addItem(cadesLogItem)
+        #endif
         menu.addItem(NSMenuItem.separator())
         let quit = NSMenuItem(title: "Esci da HalleyMac", action: #selector(quitApp), keyEquivalent: "q")
         quit.target = self
@@ -786,7 +791,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                 switch result {
                 case .failure(let error):
                     self.cancelUnregisteredSession(id, message: "Impossibile leggere le istruzioni: \(error.localizedDescription)", event: "instructions.failed")
-                case .success(let data): self.handleInstructionData(data, sessionID: id)
+                case .success(let data): self.handleInstructionData(data, sessionID: id, signatureInvocation: rawURL)
                 }
             }
         } catch { alert(error.localizedDescription) }
@@ -802,14 +807,57 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         alert(message)
     }
 
-    private func handleInstructionData(_ data: Data, sessionID id: UUID) {
+    #if HALLEYMAC_CADES_RETURN_EXPERIMENTAL
+    @objc private func showCAdESHTTPDiagnostics() {
+        let folder = HalleyCAdESHTTPDiagnostics.directory
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true,
+                                                   attributes: [.posixPermissions: 0o700])
+            NSWorkspace.shared.open(folder)
+        } catch { alert("Impossibile aprire la cartella della diagnostica HTTP CAdES.") }
+    }
+
+    private func offerCAdESReturn(_ signed: URL, instructions: String, invocation: String) {
+        do {
+            let context = try HalleyCAdESReturnContext.resolve(instructions: instructions,
+                invocation: invocation, signedFilename: signed.lastPathComponent)
+            let consent = NSAlert()
+            consent.messageText = "Invio CAdES sperimentale a Halley Web"
+            consent.informativeText = "La firma locale è completata. Autorizzi ora una sola POST del .p7m al tenant Halley? Usa esclusivamente l'ambiente di collaudo e un documento fittizio. PDF e firmato saranno conservati anche dopo HTTP 200; l'acquisizione dovrà essere verificata nel gestionale. Nessun reinvio automatico."
+            consent.addButton(withTitle: "Autorizzo l'invio sperimentale")
+            consent.addButton(withTitle: "Conserva solo sul Mac")
+            consent.alertStyle = .warning
+            guard consent.runModal() == .alertFirstButtonReturn else { return }
+            try HalleyCAdESReturnCoordinator.send(file: signed, context: context,
+                explicitConsent: true, diagnostics: { [weak self] diagnostic in
+                    let saved = diagnostic.persist()
+                    DispatchQueue.main.async {
+                        self?.log(saved ? "cades.http_diagnostic.saved" : "cades.http_diagnostic.failed")
+                    }
+                }) { [weak self] outcome in
+                    switch outcome {
+                    case .transportSucceeded:
+                        self?.alert("Trasporto CAdES riuscito (HTTP 200). Acquisizione da verificare in Halley Web. PDF e .p7m conservati; nessun reinvio consentito.")
+                    case .uncertain:
+                        self?.alert("Esito invio CAdES incerto. Verifica in Halley Web prima di ogni altra operazione. PDF e .p7m conservati; nessun reinvio consentito.")
+                    }
+                }
+        } catch let error as HalleyCAdESReturnContext.Failure {
+            alert(error.localizedDescription + " PDF e .p7m conservati; nessuna POST eseguita.")
+        } catch {
+            alert("Invio CAdES bloccato prima della POST: contesto, integrità o stato protetto non disponibili, oppure operazione già tentata. PDF e .p7m conservati.")
+        }
+    }
+    #endif
+
+    private func handleInstructionData(_ data: Data, sessionID id: UUID, signatureInvocation: String) {
         guard let record = registry.session(id: id), record.phase == .preparing else { return }
         guard let instructionText = String(data: data, encoding: .utf8)
                 ?? String(data: data, encoding: .windowsCP1252) else {
             cancelUnregisteredSession(id, message: "File di istruzioni non leggibile.", event: "instructions.encoding_error")
             return
         }
-        // 0.7.x: riconosce la richiesta CAdES senza firmare, fare POST o leggere PIN.
+        // 0.7.x: CAdES locale; restituzione solo con flag sperimentale e consenso.
         // Il bridge Word 0.6.1 conserva integralmente il percorso precedente.
         if instructionText.contains("funz=firma") {
             do {
@@ -821,7 +869,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                     instructionText, host: record.invocation.host)
                 #endif
                 #if HALLEYMAC_SIGNUM_LOCAL_TEST
-                // Sessione Word rilasciata. La firma non invia POST né esegue fdele.
+                // Sessione Word rilasciata. Signum firma localmente; fdele non viene eseguito.
                 try registry.cancelUnregistered(id)
                 refreshSessionMenu()
                 log("signature.local_test.accepted")
@@ -841,13 +889,18 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                         case .success(let signed):
                             // Risultato CAdES già validato da Signum. Memorizziamo
                             // il nrec nel Portachiavi, non nei manifest locali.
-                            // Nessun invio, nessuna pulizia o modifica delle sessioni Word.
+                            // La restituzione separata richiede questo stato protetto; nessuna pulizia.
                             do {
                                 try HalleyCAdESUploadKeychain.shared.registerSignedFile(
                                     signed, host: record.invocation.host,
                                     recordID: localSignature.recordID)
                                 self.log("signature.local_test.state_saved")
+                                #if HALLEYMAC_CADES_RETURN_EXPERIMENTAL
+                                self.offerCAdESReturn(signed, instructions: instructionText,
+                                                      invocation: signatureInvocation)
+                                #else
                                 self.alert("Firma CAdES completata. Copia locale conservata e stato protetto nel Portachiavi. Nessun file è stato inviato a Halley.")
+                                #endif
                             } catch {
                                 self.log("signature.local_test.state_not_saved")
                                 self.alert("Documento firmato correttamente, ma lo stato protetto non è stato salvato. La copia locale rimane disponibile; nessun invio a Halley è autorizzato.")

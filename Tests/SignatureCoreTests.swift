@@ -48,33 +48,33 @@ import Foundation
             catch { }
         }
         let cms = Data([0x30, 0x82, 0x01, 0x02, 0x00, 0xFF, 0x80]) // DER fittizio: NON una firma vera
-        let draft = HalleyCAdESUploadDraft(recordID: "1234", index: 0,
+        let draft = HalleyCAdESUploadDraft(recordID: "1234", index: 1,
                                           destination: "/ht1/amb1/OUT.p7m",
                                           filename: "FIRMA-1.p7m", signedDocument: cms)
         let bytes = try draft.multipartBody(boundary: "BoundaryTEST123")
         let text = String(decoding: bytes, as: UTF8.self)
         assert(text.contains("name=\"nrec\""))
-        assert(text.contains("name=\"file-0\""))
-        assert(text.contains("name=\"destinazione-0\""))
+        assert(text.contains("name=\"file-1\""))
+        assert(text.contains("name=\"destinazione-1\""))
         assert(bytes.range(of: cms) != nil)
         // Ogni caso è etichettato: su macOS un fallimento deve identificare
         // immediatamente il dato rifiutato, senza mostrare informazioni private.
         let unsafeDrafts: [(label: String, draft: HalleyCAdESUploadDraft)] = [
             ("indice negativo", HalleyCAdESUploadDraft(recordID: "1234", index: -1,
                 destination: "x", filename: "F.p7m", signedDocument: cms)),
-            ("CRLF nella destinazione", HalleyCAdESUploadDraft(recordID: "1234", index: 0,
+            ("CRLF nella destinazione", HalleyCAdESUploadDraft(recordID: "1234", index: 1,
                 destination: "x\r\nInjected: yes", filename: "F.p7m", signedDocument: cms)),
-            ("CR isolato", HalleyCAdESUploadDraft(recordID: "1234", index: 0,
+            ("CR isolato", HalleyCAdESUploadDraft(recordID: "1234", index: 1,
                 destination: "x\rInjected", filename: "F.p7m", signedDocument: cms)),
-            ("LF isolato", HalleyCAdESUploadDraft(recordID: "1234", index: 0,
+            ("LF isolato", HalleyCAdESUploadDraft(recordID: "1234", index: 1,
                 destination: "x\nInjected", filename: "F.p7m", signedDocument: cms)),
-            ("NUL nella destinazione", HalleyCAdESUploadDraft(recordID: "1234", index: 0,
+            ("NUL nella destinazione", HalleyCAdESUploadDraft(recordID: "1234", index: 1,
                 destination: "x\0Injected", filename: "F.p7m", signedDocument: cms)),
-            ("controllo C1", HalleyCAdESUploadDraft(recordID: "1234", index: 0,
+            ("controllo C1", HalleyCAdESUploadDraft(recordID: "1234", index: 1,
                 destination: "x\u{0085}Injected", filename: "F.p7m", signedDocument: cms)),
-            ("nome file con directory", HalleyCAdESUploadDraft(recordID: "1234", index: 0,
+            ("nome file con directory", HalleyCAdESUploadDraft(recordID: "1234", index: 1,
                 destination: "x", filename: "../F.p7m", signedDocument: cms)),
-            ("allegato non DER", HalleyCAdESUploadDraft(recordID: "1234", index: 0,
+            ("allegato non DER", HalleyCAdESUploadDraft(recordID: "1234", index: 1,
                 destination: "x", filename: "F.p7m", signedDocument: Data([0x50, 0x4B])))
         ]
         for item in unsafeDrafts {

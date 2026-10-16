@@ -153,9 +153,7 @@ struct HalleySignatureInstructionBatch: CustomStringConvertible, CustomDebugStri
     }
 }
 
-// Il contratto multipart è confermato staticamente; non sono ancora confermati
-// l'indice usato dalla firma singola, il valore di destinazione, il ramo zipfirma
-// o l'ACK applicativo. Per questo il builder è PURAMENTE IN MEMORIA.
+// Adattatore per i test precedenti: unico serializzatore condiviso col trasporto.
 struct HalleyCAdESUploadDraft {
     let recordID: String
     let index: Int
@@ -166,29 +164,23 @@ struct HalleyCAdESUploadDraft {
     static let maximumSignedSize = 20 * 1024 * 1024
 
     func multipartBody(boundary: String) throws -> Data {
-        guard !recordID.isEmpty, recordID.utf8.count <= 16,
-              recordID.utf8.allSatisfy({ $0 >= 48 && $0 <= 57 }),
-              (0...99).contains(index),
-              filename.range(of: "^[A-Za-z0-9_-]{1,64}\\.[Pp]7[Mm]$", options: .regularExpression) != nil,
-              !signedDocument.isEmpty, signedDocument.count <= Self.maximumSignedSize,
-              signedDocument.first == 0x30,
-              !destination.isEmpty, destination.utf8.count <= 2048,
-              !hasForbiddenControlScalars(destination),
-              boundary.range(of: "^[A-Za-z0-9-]{8,70}$", options: .regularExpression) != nil else {
+        guard index == 1, signedDocument.first == 0x30,
+              signedDocument.count <= Self.maximumSignedSize else {
             throw HalleySignatureError.invalidUpload
         }
-        var body = Data()
-        func write(_ string: String) { body.append(contentsOf: string.utf8) }
-        func textPart(_ key: String, _ value: String) {
-            write("--\(boundary)\r\nContent-Disposition: form-data; name=\"\(key)\"\r\n\r\n\(value)\r\n")
-        }
-        textPart("nrec", recordID)
-        textPart("destinazione-\(index)", destination)
-        write("--\(boundary)\r\nContent-Disposition: form-data; name=\"file-\(index)\"; filename=\"\(filename)\"\r\n")
-        write("Content-Type: application/pkcs7-mime\r\n\r\n")
-        body.append(signedDocument)
-        write("\r\n--\(boundary)--\r\n")
-        return body
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false,
+                                                attributes: [.posixPermissions: 0o700])
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appendingPathComponent("signed.p7m")
+        try signedDocument.write(to: file)
+        do {
+            let body = try HalleySigningMultipartWriter.prepare(recordID: recordID,
+                attachments: [HalleySigningAttachment(localURL: file, filename: filename,
+                                                       destinationPath: destination)],
+                sessionDirectory: folder, boundary: boundary)
+            return try Data(contentsOf: body.fileURL)
+        } catch { throw HalleySignatureError.invalidUpload }
     }
 }
 

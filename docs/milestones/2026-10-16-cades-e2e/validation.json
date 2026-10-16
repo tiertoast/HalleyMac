@@ -1,0 +1,29 @@
+{
+  "date": "2026-10-16",
+  "halley_offline_exit_code": 0,
+  "halley_suites": 7,
+  "halley_test_executables": 18,
+  "signum_tests": 15,
+  "signum_failures": 0,
+  "rebuild_exit_code": 0,
+  "rebuild_is_byte_identical": false,
+  "exact_app_preserved": true,
+  "halley_provenance_sources_match": 30,
+  "signum_provenance_sources_match": 14,
+  "gitleaks_candidate_findings": 0,
+  "gitleaks_history_findings": 0,
+  "history_commits_scanned": 511,
+  "local_log_sha256": {
+    "offline-tests.log": "fb0173e2a2b78570a78e350fd4b2e122a9626c91dd01814bce391ba114e2a362",
+    "signum-tests.log": "28141a2b9810355da6dded756d51c79de077e5eb0354a820ef945e885f954584",
+    "rebuild.log": "b109c0f251bd818cf88763826317b18c8bee8d529441048fc5a39260e573c57c",
+    "secrets-working.log": "8b9b41ffc1821b3e62ed3e6087e5dcc4204ecff8ea5681d24a502b6e35dcaebb",
+    "secrets-history.log": "1c746b9fc2e63b13669cadc1b6c162387f302fcdd2c1eec83a270b62baa1676b"
+  },
+  "real_signatures_or_halley_posts_during_archival": 0,
+  "final_scan_findings_reviewed": 4,
+  "final_scan_real_secrets": 0,
+  "final_scan_false_positives": "Four SHA-256 values: two Keychain source file digests in original provenance, two scanner-log digests; verified against corresponding local files.",
+  "signum_history_commits_scanned": 87,
+  "signum_history_secret_findings": 0
+}

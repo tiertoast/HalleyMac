@@ -1,0 +1,17 @@
+{
+  "Contents/Info.plist": "3ce762c0a2da97520ea8682afd95a91b7467d1018addd726aa045e4c68b9d526",
+  "Contents/_CodeSignature/CodeResources": "e8253332bf0dd307f15a547bb58190a0760e16e693260f52c389582b1e9dafa9",
+  "Contents/MacOS/HalleyMac": "aba29d824dc8a11f9aefb82f90aa2fef4c397e36ffbb4558d3d1e7968fe5bc09",
+  "Contents/Resources/WordStatus.scpt": "b1ba17375d0210ce764800dc55974f008dd3a35601238ec4a9e9b0b85ec15678",
+  "Contents/Resources/MenuBarTemplate.png": "a838ed81a1fae680cdf6c31be3b27cac2118e27752c0e744327454180b4beca5",
+  "Contents/Resources/Signum-LICENSE-Apache-2.0.txt": "b1d2870f1a00e4d7f56576e5f0870cba109e041f8af66866cf5b499478e654e7",
+  "Contents/Resources/LICENSE": "c0ea4a896d2c8c394b29f9427589996db826cd501c512279ff0ed3ef48fabbe5",
+  "Contents/Resources/CometAbout.png": "528740125e0ea3546651022e8d1695ec663666e8ceaccfbc8d0e1a27ccbc67cc",
+  "Contents/Resources/AppIcon.icns": "feb2862a9b56b43b49f998a14c1d7008a6e5f585b87a99856e9346b30559b8ea",
+  "Contents/Resources/CAdESBuildProvenance.json": "878e13b582bbbcd27340ff8d6fb35f826509cc6b9786cba45ed8705d519a8d10",
+  "Contents/Resources/NOTICE": "c9cb2e56da1e06ad563e6f84d3dfa0fb4331cdbbdc6eb99ff40af6a7b0afc703",
+  "Contents/Resources/AppIconPreview.png": "ae589b8d3ad3f64800b62738b6b851191b479bd138df3315913a3318e576092c",
+  "Contents/Resources/MenuBarTemplate@2x.png": "7ffb498f58460e49126a63b9c08f38d2758ec7d763db972b599eadd97a40a1f0",
+  "Contents/Resources/MenuBarTemplate_256.png": "12c9aa9ff987eac98fdf47ec3d2ea33d03ffbaa08b86a21d2968835b63c34222",
+  "Contents/Helpers/HalleySignumBridge": "46ef448aa6c55296b61e835adb36112e49338a850d628db560177b7df8431ccd"
+}

@@ -1,7 +1,8 @@
 import Foundation
 import CryptoKit
 
-// Solo simulazione in memoria. Nessuna URLSession, nessun socket, nessun POST.
+// Simulazione offline: multipart condiviso su spool temporaneo, poi rimosso.
+// Nessuna URLSession, nessun socket, nessun POST.
 enum HalleyCAdESSimulatedTransport {
     case http(Int, endpointTrusted: Bool)
     case connectionLost
@@ -34,7 +35,7 @@ enum HalleyCAdESUploadSimulator {
             throw HalleyCAdESUploadStateError.invalidMetadata
         }
         // Qui i campi sono forniti ESPLICITAMENTE da test sintetici:
-        // index e destinazione reali della firma Halley non sono ancora noti.
+        // La destinazione reale è risolta separatamente da arg5/arg8; indice ordinario 1.
         // Un eventuale invio REALE deve comunque ricontrollare hash e identità
         // del file, subito prima della POST, senza affidarsi a questo simulatore.
         let draft = HalleyCAdESUploadDraft(

@@ -28,9 +28,12 @@ SIGNUM_SWIFT_FLAGS=()
 if [[ "${HALLEYMAC_SIGNUM_LOCAL_TEST:-0}" == "1" ]]; then
   SIGNUM_SWIFT_FLAGS=(-D HALLEYMAC_SIGNUM_LOCAL_TEST)
 fi
-xcrun swiftc -target "arm64-apple-macosx${MIN_MACOS}" -O "${SIGNUM_SWIFT_FLAGS[@]}" \
+if [[ "${HALLEYMAC_CADES_RETURN_EXPERIMENTAL:-0}" == "1" ]]; then
+  SIGNUM_SWIFT_FLAGS=(-D HALLEYMAC_SIGNUM_LOCAL_TEST -D HALLEYMAC_CADES_RETURN_EXPERIMENTAL)
+fi
+xcrun swiftc -target "arm64-apple-macosx${MIN_MACOS}" -O ${SIGNUM_SWIFT_FLAGS[@]+"${SIGNUM_SWIFT_FLAGS[@]}"} \
   -framework AppKit -framework Carbon -framework UserNotifications -framework Security \
-  HalleyCore.swift HalleySignatureCore.swift HalleyCAdESUploadState.swift HalleyCAdESUploadSimulator.swift HalleyCAdESUploadKeychain.swift HalleyCAdESReceiptPolicy.swift HalleyLocalSignatureInput.swift HalleySignumLocalValidation.swift HalleySignumLocalCoordinator.swift HalleyUploadOutcome.swift HalleySessionRegistry.swift HalleySessionStatusSummary.swift \
+  HalleyCore.swift HalleySignatureCore.swift HalleySigningTransport.swift HalleyCAdESHTTPDiagnostics.swift HalleyCAdESReturnContext.swift HalleyCAdESReturnCoordinator.swift HalleyCAdESUploadState.swift HalleyCAdESUploadSimulator.swift HalleyCAdESUploadKeychain.swift HalleyCAdESReceiptPolicy.swift HalleyLocalSignatureInput.swift HalleySignumLocalValidation.swift HalleySignumLocalCoordinator.swift HalleyUploadOutcome.swift HalleySessionRegistry.swift HalleySessionStatusSummary.swift \
   HalleyMidnightReminderPolicy.swift \
   HalleyProtectedOperation.swift \
   HalleyOperationKeychain.swift HalleyDocumentStore.swift \
@@ -47,4 +50,8 @@ echo "Compatibilità Mach-O verificata: arm64, macOS >= $BUILT_MIN_MACOS."
 # Firma ad-hoc locale; per la notarizzazione occorre una firma Developer ID.
 codesign --force --deep --sign - "$APP"
 echo "App creata: $APP"
-echo "Compilazione completata. Per installare in /Applications: bash ./install.sh"
+if [[ "${HALLEYMAC_CADES_RETURN_EXPERIMENTAL:-0}" == "1" ]]; then
+  echo "Per build completa e installazione CAdES usare scripts/build_cades_development_0.7.sh e scripts/install_cades_development_0.7.sh."
+else
+  echo "Compilazione completata. Per installare in /Applications: bash ./install.sh"
+fi

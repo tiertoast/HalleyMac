@@ -1,0 +1,192 @@
+{
+  "base_commit": "f99e2f1d79cecd77ebfcd4d4e205fe84b51fb179",
+  "export_commit": "f99e2f1d79cecd77ebfcd4d4e205fe84b51fb179",
+  "entries": [
+    {
+      "file": "HalleySignatureCore.swift",
+      "base_sha256": "ccad4d916236ed8d75ac2bf96b4bfe83cbde36f3d8b35cc88c034e91af9c7f1c",
+      "export_sha256": "6115ba45709a3b306187d08960ab5cd3410caac6b0c87cd79a58c548e4ec8af4",
+      "changed": true
+    },
+    {
+      "file": "HalleyCAdESUploadKeychain.swift",
+      "base_sha256": "e0f91fb229bb2894f493a3227222fab9c6d5713e53b3eb39d97645350563ab2a",
+      "export_sha256": "35606fb8c2362dcc988020a14cfd349537a1c4254b38e5f47425b9b218ffb2e3",
+      "changed": true
+    },
+    {
+      "file": "HalleyCAdESReturnContext.swift",
+      "base_sha256": null,
+      "export_sha256": "05ba3d1d955e16783e0673e3b3d32865c8f4aa0841d4e6af608674dedb9a101a",
+      "changed": true
+    },
+    {
+      "file": "HalleySignumLocalValidation.swift",
+      "base_sha256": "5f8b51d94c452a7985810742d99f62e86d41e09f77e84805d9c6003c0387b4f9",
+      "export_sha256": "5f8b51d94c452a7985810742d99f62e86d41e09f77e84805d9c6003c0387b4f9",
+      "changed": false
+    },
+    {
+      "file": "HalleyCAdESReturnCoordinator.swift",
+      "base_sha256": null,
+      "export_sha256": "9376973b93a5b5554481bab19ed25531109cc82766dfeaed2166716e4b405a3c",
+      "changed": true
+    },
+    {
+      "file": "HalleyLocalSignatureInput.swift",
+      "base_sha256": "027f149ef157c0da843ca3db124548f67ecaa82fafb09eafe470186129784269",
+      "export_sha256": "db3080109599c61d80fe8dd3a8bc4e1abc35bfaf24edcc5c90e65f6038db4f74",
+      "changed": true
+    },
+    {
+      "file": "HalleyCAdESUploadState.swift",
+      "base_sha256": "58ad44e0fcbb640dc00586e364d401c1374e22f29bd92ca7d5c98a3e19a87e99",
+      "export_sha256": "58ad44e0fcbb640dc00586e364d401c1374e22f29bd92ca7d5c98a3e19a87e99",
+      "changed": false
+    },
+    {
+      "file": "HalleySigningTransport.swift",
+      "base_sha256": null,
+      "export_sha256": "b2f7da73138004f076331e56ae1246663bc3b7c3c83d2e0c3f89c4dde1ee980d",
+      "changed": true
+    },
+    {
+      "file": "HalleyCore.swift",
+      "base_sha256": "8ab8d964bfd4b7e5ff1fc358fd3078948ed1009f9c490a2c7fcbd1ed721bc9c1",
+      "export_sha256": "8ab8d964bfd4b7e5ff1fc358fd3078948ed1009f9c490a2c7fcbd1ed721bc9c1",
+      "changed": false
+    },
+    {
+      "file": "HalleyCAdESUploadSimulator.swift",
+      "base_sha256": "0ada475aefa10644a6d302a3b269b358e55b717e089f79419f3d1f476b977c9a",
+      "export_sha256": "3e6d1f5928abf19379a56198ced96f9488ce06b9e6face7d921c2adc74dbefa6",
+      "changed": true
+    },
+    {
+      "file": "main.swift",
+      "base_sha256": "563f353635dea24c165b8eb5a7dd60244e3f7c4a4f1ad1c0decdc96f70f89479",
+      "export_sha256": "91c6fd8e69506b3d8cf8e7ba398c323d449abfad5fa1451919851c7463d40a3f",
+      "changed": true
+    },
+    {
+      "file": "HalleySignumLocalCoordinator.swift",
+      "base_sha256": "333d0928203c9c4257bba1a49ae36147d19f98b1b7266c3585bf53f9f8853d24",
+      "export_sha256": "db037af36601a321bc89cb915579c9cda421083631befb3adf9ce323bfdf8491",
+      "changed": true
+    },
+    {
+      "file": "HalleyCAdESReceiptPolicy.swift",
+      "base_sha256": "1f851c9fcc981ac319e289cda2ac2508f2c485c93210ed4d372f35a6fce2ad0d",
+      "export_sha256": "1f851c9fcc981ac319e289cda2ac2508f2c485c93210ed4d372f35a6fce2ad0d",
+      "changed": false
+    },
+    {
+      "file": "build.sh",
+      "base_sha256": "f43c2f57943844c4553926e0c46d3caf1a6cf6296b027b1b3fca63a5e739b9e2",
+      "export_sha256": "752febc1ded33206a33b3f12ee461900fdb5459d3c45f414e6170f31690eb712",
+      "changed": true
+    },
+    {
+      "file": "Tests/CAdESServerPathTests.swift",
+      "base_sha256": null,
+      "export_sha256": "5179198e95e17792f51df4336454a02bb51ddebd512b700a6d8f0579879c4c0e",
+      "changed": true
+    },
+    {
+      "file": "Tests/CAdESSignedFilenameTests.swift",
+      "base_sha256": null,
+      "export_sha256": "bac3de424f8a856d5fc768388a12d64698b7a49b369285cfe132a67685086c09",
+      "changed": true
+    },
+    {
+      "file": "Tests/CAdESReceiptPolicyTests.swift",
+      "base_sha256": "3ff6183c74aafd6cd44240129459e2372bce671b39ca84fbf0430b688a0378b3",
+      "export_sha256": "3ff6183c74aafd6cd44240129459e2372bce671b39ca84fbf0430b688a0378b3",
+      "changed": false
+    },
+    {
+      "file": "Tests/CAdESReturnCoordinatorTests.swift",
+      "base_sha256": null,
+      "export_sha256": "933d959d4e85df5936af8a5cbb12a4bbb0852373567c23a8a2b53b263fdde81e",
+      "changed": true
+    },
+    {
+      "file": "Tests/CAdESArg8ZeroIntegrationTests.swift",
+      "base_sha256": null,
+      "export_sha256": "5f4f16a8a7fd23fb5460378243f7c99dce06efd6eeb8e1f8f1b564e082b4915b",
+      "changed": true
+    },
+    {
+      "file": "Tests/LocalSignatureInputTests.swift",
+      "base_sha256": "0a6690565c837c06921eea67e0ca3a1548bf24fe283247e84691f789dfe03805",
+      "export_sha256": "0a6690565c837c06921eea67e0ca3a1548bf24fe283247e84691f789dfe03805",
+      "changed": false
+    },
+    {
+      "file": "Tests/CAdESReturnContextTests.swift",
+      "base_sha256": null,
+      "export_sha256": "14ddb3f20cabc2ef13690ae280e6406ac6f0d6583987f537a45a5b62e7614395",
+      "changed": true
+    },
+    {
+      "file": "Tests/CAdESUploadOfflineTests.swift",
+      "base_sha256": "fda91a428fc76fdd46be2e003680758a51f2042b0eb975440f37c331826fb63f",
+      "export_sha256": "fda91a428fc76fdd46be2e003680758a51f2042b0eb975440f37c331826fb63f",
+      "changed": false
+    },
+    {
+      "file": "Tests/SignatureCoreTests.swift",
+      "base_sha256": "9e6c9c67e635475ea6bd7fd17745de56cce82a84adfc828beae7a719d4791640",
+      "export_sha256": "846cbab83c7b2d611709cd29c350497d4143cdbaa5c146955281247f5ae7cd6a",
+      "changed": true
+    },
+    {
+      "file": "Tests/SigningTransportTests.swift",
+      "base_sha256": null,
+      "export_sha256": "3d496f5764f7736c293ec2b34c5cc179125b36dc072fd90dbd45cc90acaa15f5",
+      "changed": true
+    },
+    {
+      "file": "scripts/test_cades_receipt_offline_0.7.sh",
+      "base_sha256": "9be8e16f14abe1119a0dbdf07da9615695f1ee8d3960bf39d544e72a1de7fa39",
+      "export_sha256": "9be8e16f14abe1119a0dbdf07da9615695f1ee8d3960bf39d544e72a1de7fa39",
+      "changed": false
+    },
+    {
+      "file": "scripts/build_signum_bridge_0.7.sh",
+      "base_sha256": "b7dd65ba0cc79fb48be3e619c7d0795093003654781c3883d55c9d2520db1260",
+      "export_sha256": "b7dd65ba0cc79fb48be3e619c7d0795093003654781c3883d55c9d2520db1260",
+      "changed": false
+    },
+    {
+      "file": "scripts/test_cades_return_offline_0.7.sh",
+      "base_sha256": null,
+      "export_sha256": "db792bef10cda830f3d1057bfe52fff8524c038906f02e0791e56afa787d50f3",
+      "changed": true
+    },
+    {
+      "file": "scripts/test_local_signature_input_0.7.sh",
+      "base_sha256": "aebd6d4344acdd6b336a8f1c227a1ca6b68737b7bf364e430badb1884cc5b840",
+      "export_sha256": "aebd6d4344acdd6b336a8f1c227a1ca6b68737b7bf364e430badb1884cc5b840",
+      "changed": false
+    },
+    {
+      "file": "scripts/test_signature_0.7.sh",
+      "base_sha256": "a40b178a474511340750f39b133151d5c0cead2e1844cea2e5db9d43210a0d7a",
+      "export_sha256": "e6ca4b838c111695958e458e78cf65805c4ff4943141ab56eb6e33541c5cf84c",
+      "changed": true
+    },
+    {
+      "file": "scripts/test_cades_upload_offline_0.7.sh",
+      "base_sha256": "f29fd5b49a1866ed811fb9653bebbd3751a8aaf8df2964c2ef7da0aeab0ddbe7",
+      "export_sha256": "9b8af32b4638e8438ba55645b6d5df94fa28688158312f2816394767ed34d28e",
+      "changed": true
+    },
+    {
+      "file": "scripts/test_signum_local_0.7.sh",
+      "base_sha256": "53425382dde3e22a9ccfc53500e35652cecec03f715b0bddb673cbfbf8e1f419",
+      "export_sha256": "53425382dde3e22a9ccfc53500e35652cecec03f715b0bddb673cbfbf8e1f419",
+      "changed": false
+    }
+  ]
+}

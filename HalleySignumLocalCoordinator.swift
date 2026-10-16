@@ -1,8 +1,8 @@
 import AppKit
 import Foundation
 
-// Solo test locale: non usa i parametri opachi della firma, non invia il p7m
-// e non tocca le sessioni Word. Il processo helper richiede macOS 13+.
+// Firma locale esistente: non invia il p7m e non tocca le sessioni Word.
+// La restituzione opzionale avviene nel chiamante. Il processo helper richiede macOS 13+.
 final class HalleySignumLocalCoordinator {
     enum Failure: LocalizedError {
         case busy, missingHelper, unsupportedOS, invalidPDF, cannotSave, cancelled, signingFailed, invalidOutput
@@ -39,7 +39,11 @@ final class HalleySignumLocalCoordinator {
 
         let consent = NSAlert()
         consent.messageText = "Firma CAdES locale — prova HalleyMac"
+        #if HALLEYMAC_CADES_RETURN_EXPERIMENTAL
+        consent.informativeText = "Il PDF sarà scaricato dal tenant Halley e firmato con Signum. Dopo la firma potrai autorizzare separatamente l'invio sperimentale del .p7m. Senza quel consenso il file resterà sul Mac. Usa esclusivamente l'ambiente di collaudo e un documento fittizio."
+        #else
         consent.informativeText = "Il PDF sarà scaricato dal tenant Halley e firmato con Signum. Il file .p7m resterà soltanto sul Mac: nessun upload o conferma verrà inviato al gestionale. Usa esclusivamente la funzione di test e un documento fittizio."
+        #endif
         consent.alertStyle = .warning
         consent.addButton(withTitle: "Prosegui con la prova locale")
         consent.addButton(withTitle: "Annulla")
@@ -61,7 +65,7 @@ final class HalleySignumLocalCoordinator {
                         return
                     }
                     do {
-                        let paths = try Self.savePrivatePDF(pdf)
+                        let paths = try Self.savePrivatePDF(pdf, sourcePDFURL: pdfURL)
                         try self.launch(helper: helper, input: paths.input,
                                         output: paths.output, completion: completion)
                     } catch {
@@ -73,7 +77,10 @@ final class HalleySignumLocalCoordinator {
         }
     }
 
-    private static func savePrivatePDF(_ data: Data) throws -> (input: URL, output: URL) {
+    private static func savePrivatePDF(_ data: Data, sourcePDFURL: URL) throws -> (input: URL, output: URL) {
+        guard let signedName = HalleyCAdESSignedFilename.fromPDFURL(sourcePDFURL) else {
+            throw Failure.invalidPDF
+        }
         guard let support = FileManager.default.urls(for: .applicationSupportDirectory,
                                                      in: .userDomainMask).first else {
             throw Failure.cannotSave
@@ -83,8 +90,8 @@ final class HalleySignumLocalCoordinator {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true,
                                                 attributes: [.posixPermissions: 0o700])
         try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder.path)
-        let input = folder.appendingPathComponent("DocumentoHalley.pdf")
-        let output = folder.appendingPathComponent("DocumentoHalley.pdf.p7m")
+        let input = folder.appendingPathComponent(sourcePDFURL.lastPathComponent)
+        let output = folder.appendingPathComponent(signedName)
         guard FileManager.default.createFile(atPath: input.path, contents: data,
                                              attributes: [.posixPermissions: 0o600]) else {
             throw Failure.cannotSave

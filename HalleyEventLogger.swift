@@ -5,6 +5,7 @@ final class HalleyEventLogger {
     let fileURL: URL
 
     private static let allowedEvents: Set<String> = [
+        "cades.http_diagnostic.saved", "cades.http_diagnostic.failed",
         "app.started", "operation.begin", "operation.reviewed", "operation.notice_dismissed", "instructions.valid", "instructions.failed",
         "instructions.encoding_error", "instructions.invalid", "initial_post.sent",
         "initial_post.failed", "initial_post.ok", "rtf.failed", "rtf.invalid",

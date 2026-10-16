@@ -33,8 +33,8 @@ let package = Package(
         linkerSettings: [.linkedFramework("AppKit")])]
 )
 SWIFT
-xcrun swift build --package-path "$TEMP_DIR" --scratch-path "$TEMP_DIR/.build" -c release --product HalleySignumBridge
-BIN_DIR="$(xcrun swift build --package-path "$TEMP_DIR" --scratch-path "$TEMP_DIR/.build" -c release --show-bin-path)"
+xcrun swift build --arch arm64 --package-path "$TEMP_DIR" --scratch-path "$TEMP_DIR/.build" -c release --product HalleySignumBridge
+BIN_DIR="$(xcrun swift build --arch arm64 --package-path "$TEMP_DIR" --scratch-path "$TEMP_DIR/.build" -c release --show-bin-path)"
 APP="$PWD/dist/HalleyMac.app"
 mkdir -p "$APP/Contents/Helpers" "$APP/Contents/Resources"
 cp "$SIGNUM_SOURCE_DIR/LICENSE" "$APP/Contents/Resources/Signum-LICENSE-Apache-2.0.txt"
