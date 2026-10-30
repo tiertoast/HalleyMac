@@ -45,3 +45,11 @@ DerivedData/
 .env.*
 secrets/
 private/
+
+# Local migration evidence and runtime diagnostics
+*.log
+*.tar.gz
+*.partial
+__pycache__/
+*.pyc
+preservation/

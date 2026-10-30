@@ -1,127 +1,118 @@
 import AppKit
 import Foundation
 import SignumCore
+import HalleySignumBridgeCore
+import Darwin
 
-// Helper standalone macOS 13+. Nessuna rete. Il PIN non transita per HalleyMac,
-// riga di comando, file, log o Keychain. Driver PKCS#11 già installato dall'utente.
-private enum BridgeError: LocalizedError {
-    case invalidInvocation, invalidInput, noCertificates, cancelled, incorrectResult
-    var errorDescription: String? {
-        switch self {
-        case .invalidInvocation: return "Argomenti del processo non validi."
-        case .invalidInput: return "Documento locale non valido o percorso non sicuro."
-        case .noCertificates: return "Nessun certificato di firma disponibile."
-        case .cancelled: return "Operazione annullata."
-        case .incorrectResult: return "La verifica crittografica locale del p7m non è riuscita."
-        }
-    }
-}
-
-private struct Candidate {
-    let slot: UInt
-    let certificate: SignumCertificate
-    let title: String
-}
-
+// PIN is acquired by this helper only. No credential argv/env/file/Keychain.
+// Driver calls execute in the separately bundled, supervised Signum worker.
 @MainActor
-private func showError(_ message: String) {
-    let alert = NSAlert()
-    alert.messageText = "Signum — firma CAdES non completata"
-    alert.informativeText = message
-    alert.alertStyle = .warning
-    alert.addButton(withTitle: "Chiudi")
-    alert.runModal()
-}
-
-@MainActor
-private func sign() throws {
-    let args = Array(CommandLine.arguments.dropFirst())
-    guard args.count == 3, args[0] == "--sign-cades" else { throw BridgeError.invalidInvocation }
-    let source = URL(fileURLWithPath: args[1]).standardizedFileURL
-    let output = URL(fileURLWithPath: args[2]).standardizedFileURL
-    let fm = FileManager.default
-    guard args[1].hasPrefix("/"), args[2].hasPrefix("/"),
-          source != output, source.pathExtension.lowercased() == "pdf",
-          output.pathExtension.lowercased() == "p7m",
-          source.deletingLastPathComponent() == output.deletingLastPathComponent(),
-          !fm.fileExists(atPath: output.path) else { throw BridgeError.invalidInput }
-    let info = try source.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
-    guard info.isRegularFile == true, info.isSymbolicLink != true else { throw BridgeError.invalidInput }
-    let size = try fm.attributesOfItem(atPath: source.path)[.size] as? NSNumber
-    guard let size, size.intValue > 0, size.intValue <= CAdES.maximumDocumentBytes else {
-        throw BridgeError.invalidInput
+private func sign(request: BridgeRequest, operation: SigningOperation) async throws {
+    let executable = URL(fileURLWithPath: CommandLine.arguments[0]).standardizedFileURL
+        .deletingLastPathComponent().appendingPathComponent("SignumPKCS11Worker")
+    guard FileManager.default.isExecutableFile(atPath: executable.path) else {
+        throw SupervisedProcess.Failure.launch
     }
-    let pdf = try Data(contentsOf: source)
-    guard pdf.starts(with: Data("%PDF-".utf8)), pdf.count <= CAdES.maximumDocumentBytes else {
-        throw BridgeError.invalidInput
-    }
-
-    // Il percorso middleware NON deriva dai dati del server Halley.
-    let provider = "/Library/bit4id/pkcs11/libbit4xpki.dylib"
-    let module = try PKCS11Module(path: provider)
-    var candidates: [Candidate] = []
-    for token in try module.tokens() {
-        for certificate in try module.certificates(slot: token.slot) {
-            let name = (try? module.certificateIdentity(slot: token.slot, certificate: certificate).fullName)
-                ?? certificate.label
-            candidates.append(Candidate(slot: token.slot, certificate: certificate,
-                                        title: "\(name) — \(token.label)"))
-        }
-    }
-    guard !candidates.isEmpty else { throw BridgeError.noCertificates }
+    let client = IsolatedPKCS11Client(executable: executable)
+    let destination = try BridgeDestination(request)
+    let snapshot = try await Task.detached { try request.capture(isCancelled: { operation.isCancellationRequested }) }.value
+    defer { snapshot.close() }
+    let routes = try await Task.detached {
+        try BridgeEngine.discover(using: client, isCancelled: { operation.isCancellationRequested })
+    }.value
+    if operation.isCancellationRequested { throw SupervisedProcess.Failure.cancelled }
 
     let selection = NSAlert()
-    selection.messageText = "Firma digitale — seleziona il certificato"
-    selection.informativeText = "Documento di prova Halley. Scegli il certificato di firma, non quello di autenticazione. Nessun invio al server."
-    let popup = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 390, height: 28))
-    popup.addItems(withTitles: candidates.map(\.title))
+    selection.messageText = "Firma CAdES — seleziona il certificato"
+    selection.informativeText = "Documento: \(request.source.lastPathComponent)\nSono mostrati soltanto certificati idonei ai controlli locali. Attendibilità CA, revoca e qualificazione non valutate."
+    let popup = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 450, height: 28))
+    popup.addItems(withTitles: routes.map { "\($0.title) — \($0.deviceDescription)" })
     selection.accessoryView = popup
-    selection.addButton(withTitle: "Continua")
-    selection.addButton(withTitle: "Annulla")
-    guard selection.runModal() == .alertFirstButtonReturn else { throw BridgeError.cancelled }
-    guard candidates.indices.contains(popup.indexOfSelectedItem) else {
-        throw BridgeError.cancelled
-    }
-    let selected = candidates[popup.indexOfSelectedItem]
+    selection.addButton(withTitle: "Continua"); selection.addButton(withTitle: "Annulla")
+    guard selection.runModal() == .alertFirstButtonReturn,
+          routes.indices.contains(popup.indexOfSelectedItem) else { throw BridgeFailure.cancelled }
+    let selected = routes[popup.indexOfSelectedItem]
+    let job = try await Task.detached {
+        try BridgeEngine.prepare(request: request, snapshot: snapshot, route: selected, client: client,
+                                 isCancelled: { operation.isCancellationRequested })
+    }.value
+    if operation.isCancellationRequested { throw SupervisedProcess.Failure.cancelled }
 
     let dialog = NSAlert()
-    dialog.messageText = "Signum — PIN del dispositivo"
-    dialog.informativeText = "Il PIN viene utilizzato solo localmente dal middleware PKCS#11. Non viene passato a HalleyMac o al gestionale da questo helper."
+    dialog.messageText = "Signum — approva documento e PIN"
+    dialog.informativeText = job.approvalDescription + "\n\nCertificato: " + selected.title +
+        "\nSHA-256 certificato: " + job.certificateSHA256 +
+        "\n\nIl PIN resta locale. Nessun invio a Halley da questo helper. Nessun tentativo automatico aggiuntivo."
     let input = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 300, height: 28))
     input.placeholderString = "PIN del token"
     dialog.accessoryView = input
-    dialog.addButton(withTitle: "Firma CAdES")
-    dialog.addButton(withTitle: "Annulla")
-    guard dialog.runModal() == .alertFirstButtonReturn else { throw BridgeError.cancelled }
+    dialog.addButton(withTitle: "Firma CAdES"); dialog.addButton(withTitle: "Annulla")
+    guard dialog.runModal() == .alertFirstButtonReturn else { input.stringValue = ""; throw BridgeFailure.cancelled }
     var secret = input.stringValue
     input.stringValue = ""
-    defer { secret = "" } // Non costituisce una garanzia di azzeramento della memoria Swift.
-    guard !secret.isEmpty else { throw BridgeError.cancelled }
-
-    let signed = try module.createCAdES(document: pdf, slot: selected.slot,
-                                         certificate: selected.certificate, pin: secret)
+    defer { secret = "" } // Best effort only; Swift String copies are not securely erasable.
+    try BridgeEngine.requirePIN(secret)
+    let signingPIN = secret
     secret = ""
-    // Verifica del contenitore prima della conservazione; NON verifica qualificazione,
-    // trust list, revoca o validità legale del certificato.
-    let verified = try CAdESVerifier.verify(data: signed, filename: output.lastPathComponent)
-    guard verified.originalDocument == pdf else { throw BridgeError.incorrectResult }
-    try SignumFileOutput.writeNew(signed, to: output)
+    try await Task.detached {
+        try BridgeEngine.perform(job: job, client: client, pin: signingPIN, operation: operation, destination: destination)
+    }.value
 }
 
-// L'entry point esegue sul thread principale. Swift 6 richiede che le
-// chiamate a funzioni @MainActor siano esplicitamente isolate anche qui.
-// Non introduce task asincroni e preserva il flusso sincrono di NSAlert.
-MainActor.assumeIsolated {
-    NSApplication.shared.setActivationPolicy(.regular)
-    NSApplication.shared.activate(ignoringOtherApps: true)
-    do {
-        try sign()
-        exit(EXIT_SUCCESS)
-    } catch BridgeError.cancelled {
-        exit(EXIT_FAILURE)
-    } catch {
-        // Mostrare solo il messaggio locale all'utente, MAI su stdout/stderr.
-        showError(error.localizedDescription)
-        exit(EXIT_FAILURE)
-    }
+// App-owned UI mode: only public certificate labels leave this process. The PIN
+// arrives once over an anonymous pipe, never argv/env/files. No AppKit activation.
+private func signSession(request: BridgeRequest, operation: SigningOperation) throws {
+    let worker = URL(fileURLWithPath: CommandLine.arguments[0]).standardizedFileURL
+        .deletingLastPathComponent().appendingPathComponent("SignumPKCS11Worker")
+    guard FileManager.default.isExecutableFile(atPath: worker.path) else { throw SupervisedProcess.Failure.launch }
+    let client = IsolatedPKCS11Client(executable: worker)
+    let destination = try BridgeDestination(request)
+    let snapshot = try request.capture(isCancelled: { operation.isCancellationRequested })
+    defer { snapshot.close() }
+    let routes = try BridgeEngine.discover(using: client, isCancelled: { operation.isCancellationRequested })
+    let offer = BridgeSessionOffer(certificates: routes.map { "\($0.title) — \($0.deviceDescription)" })
+    guard offer.valid else { throw BridgeFailure.noCertificates }
+    var data = try JSONEncoder().encode(offer); data.append(10)
+    guard data.count <= 65536 else { throw BridgeFailure.noCertificates }
+    try FileHandle.standardOutput.write(contentsOf: data)
+    var selection = try BridgeSessionSelection.read(from: .standardInput)
+    defer { selection.pin = "" }
+    guard !operation.isCancellationRequested else { throw BridgeFailure.cancelled }
+    guard routes.indices.contains(selection.index) else { throw BridgeFailure.invocation }
+    try BridgeEngine.requirePIN(selection.pin)
+    let job = try BridgeEngine.prepare(request: request, snapshot: snapshot, route: routes[selection.index],
+        client: client, isCancelled: { operation.isCancellationRequested })
+    try BridgeEngine.perform(job: job, client: client, pin: selection.pin,
+        operation: operation, destination: destination)
 }
+
+// Malformed requests never load a provider or open a window.
+var arguments = Array(CommandLine.arguments.dropFirst())
+let sessionMode = arguments.first == "--session-cades"
+if sessionMode { arguments[0] = "--sign-cades" }
+let request: BridgeRequest
+ do { request = try BridgeRequest(arguments: arguments) }
+ catch { exit(BridgeExit.failed.rawValue) }
+let operation = SigningOperation()
+signal(SIGINT, SIG_IGN); signal(SIGTERM, SIG_IGN)
+let interrupts = [SIGINT, SIGTERM].map { signalNumber -> DispatchSourceSignal in
+    let source = DispatchSource.makeSignalSource(signal: signalNumber, queue: .global(qos: .userInitiated))
+    source.setEventHandler { operation.requestCancellation(preservingPrivateOutcome: true) }
+    source.resume(); return source
+}
+if sessionMode {
+    do { try signSession(request: request, operation: operation); exit(BridgeExit.success.rawValue) }
+    catch { exit(BridgeEngine.exitStatus(for: error, operation: operation).rawValue) }
+}
+// Preserve standalone --sign-cades compatibility without a second Dock app.
+NSApplication.shared.setActivationPolicy(.accessory)
+if let icon = NSImage(contentsOf: URL(fileURLWithPath: CommandLine.arguments[0])
+    .deletingLastPathComponent().appendingPathComponent("../Resources/AppIcon.icns").standardizedFileURL) {
+    NSApplication.shared.applicationIconImage = icon
+}
+NSApplication.shared.activate(ignoringOtherApps: true)
+Task { @MainActor in
+    do { try await sign(request: request, operation: operation); exit(BridgeExit.success.rawValue) }
+    catch { exit(BridgeEngine.exitStatus(for: error, operation: operation).rawValue) }
+}
+NSApplication.shared.run()

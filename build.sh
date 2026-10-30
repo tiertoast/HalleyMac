@@ -1,13 +1,17 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
-APP="$PWD/dist/HalleyMac.app"
+APP="${HALLEYMAC_BUILD_APP:-$PWD/dist/HalleyMac.app}"
+if [[ "$APP" == /Applications/* ]]; then
+  echo "ERRORE: la compilazione non può scrivere in /Applications." >&2
+  exit 1
+fi
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+if [[ "${HALLEYMAC_REUSE_RESOURCES:-0}" != "1" ]]; then
 # La sintassi AppleScript viene validata in compilazione, prima di usare Halley.
 # Se fallisce, il compilatore segnala la riga specifica di WordStatus.applescript.
 echo "Verifica e compilazione AppleScript per Word..."
 /usr/bin/osacompile -o "$APP/Contents/Resources/WordStatus.scpt" WordStatus.applescript
-cp Info.plist "$APP/Contents/Info.plist"
 # Mantiene licenza e avviso di copyright all'interno dell'app distribuita.
 cp LICENSE NOTICE "$APP/Contents/Resources/"
 echo "Generazione delle icone HalleyMac..."
@@ -15,6 +19,8 @@ ICON_TOOL_DIR="$(mktemp -d)"
 trap 'rm -rf "$ICON_TOOL_DIR"' EXIT
 xcrun swiftc -parse-as-library -O -framework AppKit IconFactory.swift -o "$ICON_TOOL_DIR/halley-icons"
 "$ICON_TOOL_DIR/halley-icons" "$APP/Contents/Resources" "Assets/AppIconApproved_1024.webp"
+fi
+cp Info.plist "$APP/Contents/Info.plist"
 # Il tool IconFactory viene eseguito solo sul Mac di build: non è distribuito nel DMG.
 # L’eseguibile distribuito deve invece avere un deployment target esplicito.
 MIN_MACOS="12.0"
@@ -33,7 +39,7 @@ if [[ "${HALLEYMAC_CADES_RETURN_EXPERIMENTAL:-0}" == "1" ]]; then
 fi
 xcrun swiftc -target "arm64-apple-macosx${MIN_MACOS}" -O ${SIGNUM_SWIFT_FLAGS[@]+"${SIGNUM_SWIFT_FLAGS[@]}"} \
   -framework AppKit -framework Carbon -framework UserNotifications -framework Security \
-  HalleyCore.swift HalleySignatureCore.swift HalleySigningTransport.swift HalleyCAdESHTTPDiagnostics.swift HalleyCAdESReturnContext.swift HalleyCAdESReturnCoordinator.swift HalleyCAdESUploadState.swift HalleyCAdESUploadSimulator.swift HalleyCAdESUploadKeychain.swift HalleyCAdESReceiptPolicy.swift HalleyLocalSignatureInput.swift HalleySignumLocalValidation.swift HalleySignumLocalCoordinator.swift HalleyUploadOutcome.swift HalleySessionRegistry.swift HalleySessionStatusSummary.swift \
+  HalleyCore.swift HalleySignatureCore.swift HalleySigningTransport.swift HalleyCAdESHTTPDiagnostics.swift HalleyCAdESReturnContext.swift HalleyCAdESReturnCoordinator.swift HalleyCAdESUploadState.swift HalleyCAdESUploadSimulator.swift HalleyCAdESUploadKeychain.swift HalleyCAdESReceiptPolicy.swift HalleyLocalSignatureInput.swift HalleySignumLocalValidation.swift HalleySignumBridgeStatus.swift HalleySigningSessionState.swift Tools/SignumBridge/Core/BridgeSessionProtocol.swift HalleySignumLocalCoordinator.swift HalleyUploadOutcome.swift HalleySessionRegistry.swift HalleySessionStatusSummary.swift \
   HalleyMidnightReminderPolicy.swift \
   HalleyProtectedOperation.swift \
   HalleyOperationKeychain.swift HalleyDocumentStore.swift \
@@ -48,10 +54,14 @@ if [ "$BUILT_MIN_MACOS" != "$MIN_MACOS" ]; then
 fi
 echo "Compatibilità Mach-O verificata: arm64, macOS >= $BUILT_MIN_MACOS."
 # Firma ad-hoc locale; per la notarizzazione occorre una firma Developer ID.
-codesign --force --deep --sign - "$APP"
+if [[ "${HALLEYMAC_REUSE_RESOURCES:-0}" == "1" ]]; then
+  codesign --force --sign - "$APP"
+else
+  codesign --force --deep --sign - "$APP"
+fi
 echo "App creata: $APP"
 if [[ "${HALLEYMAC_CADES_RETURN_EXPERIMENTAL:-0}" == "1" ]]; then
-  echo "Per build completa e installazione CAdES usare scripts/build_cades_development_0.7.sh e scripts/install_cades_development_0.7.sh."
+  echo "Per il bundle completo Build26 usare scripts/build_signum_0.8.py; nessuna installazione automatica."
 else
   echo "Compilazione completata. Per installare in /Applications: bash ./install.sh"
 fi

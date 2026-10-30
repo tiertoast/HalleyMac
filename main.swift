@@ -213,6 +213,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     }
 
     @objc private func quitApp() {
+        if signumLocalCoordinator.isBusy { signumLocalCoordinator.showExistingWindow(); return }
         if !recoveredUploadsInProgress.isEmpty {
             alert("Un recupero sta inviando dati a Halley. Attendi l'esito prima di chiudere HalleyMac.")
             return
@@ -821,13 +822,9 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         do {
             let context = try HalleyCAdESReturnContext.resolve(instructions: instructions,
                 invocation: invocation, signedFilename: signed.lastPathComponent)
-            let consent = NSAlert()
-            consent.messageText = "Invio CAdES sperimentale a Halley Web"
-            consent.informativeText = "La firma locale è completata. Autorizzi ora una sola POST del .p7m al tenant Halley? Usa esclusivamente l'ambiente di collaudo e un documento fittizio. PDF e firmato saranno conservati anche dopo HTTP 200; l'acquisizione dovrà essere verificata nel gestionale. Nessun reinvio automatico."
-            consent.addButton(withTitle: "Autorizzo l'invio sperimentale")
-            consent.addButton(withTitle: "Conserva solo sul Mac")
-            consent.alertStyle = .warning
-            guard consent.runModal() == .alertFirstButtonReturn else { return }
+            guard signumLocalCoordinator.hasExplicitConsent else {
+                signumLocalCoordinator.uploadFailed(uncertain: false); return
+            }
             try HalleyCAdESReturnCoordinator.send(file: signed, context: context,
                 explicitConsent: true, diagnostics: { [weak self] diagnostic in
                     let saved = diagnostic.persist()
@@ -837,15 +834,17 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                 }) { [weak self] outcome in
                     switch outcome {
                     case .transportSucceeded:
-                        self?.alert("Trasporto CAdES riuscito (HTTP 200). Acquisizione da verificare in Halley Web. PDF e .p7m conservati; nessun reinvio consentito.")
+                        self?.signumLocalCoordinator.uploadSucceeded()
                     case .uncertain:
-                        self?.alert("Esito invio CAdES incerto. Verifica in Halley Web prima di ogni altra operazione. PDF e .p7m conservati; nessun reinvio consentito.")
+                        self?.signumLocalCoordinator.uploadFailed(uncertain: true)
                     }
                 }
-        } catch let error as HalleyCAdESReturnContext.Failure {
-            alert(error.localizedDescription + " PDF e .p7m conservati; nessuna POST eseguita.")
+        } catch is HalleyCAdESReturnContext.Failure {
+            log("signature.return.context_rejected")
+            signumLocalCoordinator.uploadFailed(uncertain: false)
         } catch {
-            alert("Invio CAdES bloccato prima della POST: contesto, integrità o stato protetto non disponibili, oppure operazione già tentata. PDF e .p7m conservati.")
+            log("signature.return.blocked")
+            signumLocalCoordinator.uploadFailed(uncertain: false)
         }
     }
     #endif
@@ -869,11 +868,14 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                     instructionText, host: record.invocation.host)
                 #endif
                 #if HALLEYMAC_SIGNUM_LOCAL_TEST
+                let returnContext = try HalleyCAdESReturnContext.resolve(instructions: instructionText,
+                    invocation: signatureInvocation, signedFilename: localSignature.pdfURL.lastPathComponent + ".p7m")
                 // Sessione Word rilasciata. Signum firma localmente; fdele non viene eseguito.
                 try registry.cancelUnregistered(id)
                 refreshSessionMenu()
                 log("signature.local_test.accepted")
                 signumLocalCoordinator.begin(pdfURL: localSignature.pdfURL,
+                    destination: returnContext.host + " — " + returnContext.destination,
                     download: { [weak self] url, finished in
                         guard let self = self else {
                             finished(.failure(HalleySignumLocalCoordinator.Failure.cancelled))
@@ -903,11 +905,11 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                                 #endif
                             } catch {
                                 self.log("signature.local_test.state_not_saved")
-                                self.alert("Documento firmato correttamente, ma lo stato protetto non è stato salvato. La copia locale rimane disponibile; nessun invio a Halley è autorizzato.")
+                                self.signumLocalCoordinator.uploadFailed(uncertain: false)
                             }
                         case .failure(let error):
                             self.log("signature.local_test.stopped")
-                            self.alert("Prova di firma locale non completata: \(error.localizedDescription). Nessun file è stato inviato a Halley.")
+                            _ = error // Already presented in the signing window. Never log PIN or context.
                         }
                     })
                 #else

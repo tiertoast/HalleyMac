@@ -2,9 +2,16 @@
 
 **Italiano** · [English](README.en.md)
 
-**Client macOS indipendente per la modifica dei documenti RTF negli ambienti web Halley.**
+**Client macOS indipendente per documenti Word e firma CAdES negli ambienti web Halley.**
 
-**Ultima versione pubblicata: 0.6.1 Beta · Build 21** — [Scarica il DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.1-beta/HalleyMac-0.6.1-beta-build21-arm64.dmg) · [Checksum SHA-256](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.1-beta/DMG_SHA256SUMS.txt) · [Note di rilascio](docs/RELEASE_0.6.1.md)
+**Versione corrente su `main`: HalleyMac 0.8.0 · Build 26 · arm64 (Daily Driver privato).**
+Firma CAdES con Signum 0.7 Beta e **OpenSC**, una sola finestra per certificato/PIN e consenso «Firma e carica». Il ciclo Halley Cloud → firma → restituzione è stato verificato dallo sviluppatore sulla Build 26. Nessuna nuova release pubblicata.
+
+- App principale macOS 12+; firma Signum **macOS 13+**. Bundle ID separato dalla 0.7: `it.local.halleymac.signum08`.
+- Worker PKCS#11 isolato, certificati idonei e vincolo DER, snapshot immutabile, verifica CMS e registro anti-reinvio. PIN esclusivamente locale; nessun retry automatico.
+- [Compilazione completa, dipendenze, test e rollback della Build 26](docs/BUILD_26.md). [Contratto Signum/OpenSC](docs/SIGNUM_MIGRATION_0.8.md).
+
+**Ultima release storica pubblicata: 0.6.1 Beta · Build 21** — [Scarica il DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.1-beta/HalleyMac-0.6.1-beta-build21-arm64.dmg) · [Checksum SHA-256](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.1-beta/DMG_SHA256SUMS.txt) · [Note di rilascio](docs/RELEASE_0.6.1.md)
 
 **Novità 0.6.1:** conferme di invio più rigorose, **stato separato dei documenti**, archiviazione reversibile degli avvisi, menu sempre aggiornato dopo la pulizia, **promemoria delle 23:50 solo con Word da inviare** e Impostazioni riorganizzate.
 
@@ -17,7 +24,7 @@ HalleyMac collega il protocollo `halley://` al flusso di modifica in **Microsoft
 
 > **Progetto non ufficiale.** HalleyMac è sviluppato in modo indipendente, non è affiliato né ufficialmente supportato da Halley. È distribuito come **Beta** per ambienti autorizzati; non è garantita la compatibilità con tutte le installazioni. Il sorgente è concesso secondo [PolyForm Noncommercial 1.0.0](LICENSE): la disponibilità pubblica del codice non autorizza usi commerciali.
 
-## Funzionalità attuali (0.6.1 Beta)
+## Funzionalità Word mantenute dalla 0.6.1 Beta
 
 ### Integrazione con Halley e Word
 
@@ -58,7 +65,9 @@ HalleyMac collega il protocollo `halley://` al flusso di modifica in **Microsoft
 
 HalleyMac è un'app della **barra dei menu**: normalmente non compare nel Dock. Sono supportate fino a **3 richieste simultanee**; la compatibilità con ogni variante di Halley, con due ambienti contemporanei e con la firma digitale **non è garantita** in questa Beta.
 
-## Installazione
+## Installazione della release storica 0.6.1
+
+Per Build 26 seguire [le istruzioni dedicate](docs/BUILD_26.md); il DMG sotto non contiene Signum/OpenSC.
 
 1. Apri la [Release 0.6.1 Beta — Build 21](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta) e scarica **`HalleyMac-0.6.1-beta-build21-arm64.dmg`** e **`DMG_SHA256SUMS.txt`**. Verifica con `shasum -a 256 -c DMG_SHA256SUMS.txt` dalla stessa cartella.
 2. Completa e chiudi le sessioni Word/Halley eventualmente in corso, poi esci da HalleyMac.

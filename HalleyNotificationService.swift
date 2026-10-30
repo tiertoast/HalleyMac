@@ -77,17 +77,17 @@ final class HalleyNotificationService: NSObject, UNUserNotificationCenterDelegat
         }
     }
 
-    func notifyAcknowledgedUpload() {
+    func notifyAcknowledgedUpload(cades: Bool = false) {
         guard HalleySettings.uploadNotificationsEnabled else { return }
         center.getNotificationSettings { [weak self] settings in
             guard let self = self else { return }
             switch settings.authorizationStatus {
             case .authorized, .provisional:
-                self.postAcknowledgment()
+                self.postAcknowledgment(cades: cades)
             case .notDetermined:
                 self.center.requestAuthorization(options: [.alert]) { [weak self] granted, _ in
                     guard granted, HalleySettings.uploadNotificationsEnabled else { return }
-                    self?.postAcknowledgment()
+                    self?.postAcknowledgment(cades: cades)
                 }
             default:
                 break // Autorizzazione negata: rispettare le preferenze macOS.
@@ -95,11 +95,12 @@ final class HalleyNotificationService: NSObject, UNUserNotificationCenterDelegat
         }
     }
 
-    private func postAcknowledgment() {
+    private func postAcknowledgment(cades: Bool) {
         guard HalleySettings.uploadNotificationsEnabled else { return }
         let content = UNMutableNotificationContent()
         content.title = "HalleyMac"
-        content.body = "Il server Halley ha confermato la ricezione del documento."
+        content.body = cades ? "Documento firmato e caricato correttamente"
+                             : "Il server Halley ha confermato la ricezione del documento."
         // Nessuna opzione .sound e nessun contenuto sensibile.
         let request = UNNotificationRequest(
             identifier: "it.local.halleymac.upload.\(UUID().uuidString)",
