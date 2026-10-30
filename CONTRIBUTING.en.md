@@ -18,5 +18,5 @@ To avoid conflicts with potential separately authorized commercial uses, **inclu
 
 - Preserve host/path validation, uncertain-upload warnings and local-document safeguards.
 - Do not include proprietary Halley components or third-party middleware without permission.
-- Offline tests and real Word/Halley regression checks are performed locally; GitHub Actions remain manual-only.
+- Offline tests and real Word/Halley regression checks are performed locally only; GitHub Actions workflows are not used.
 - Verify application behavior on authorized test environments before merging.

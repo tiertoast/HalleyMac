@@ -2,6 +2,8 @@
 
 [Italiano](BUILD_WITH_GITHUB_ACTIONS.md) · **English**
 
+> **Historical document:** GitHub Actions workflows have been removed; builds and tests are local only. Release, visibility and download references below are historical. For current instructions see [Build 26](BUILD_26.md) (Italian).
+
 ## Published release
 
 **HalleyMac 0.5.2 Beta · Build 19** is the recommended build, available from its [GitHub pre-release](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta). [0.5.1 Beta Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1) remains available as the previous version.

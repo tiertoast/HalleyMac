@@ -2,6 +2,16 @@
 
 **Italiano** · [English](ROADMAP.en.md)
 
+## Stato attuale — 0.8.0 Build 26 (privata)
+
+- [x] Signum/OpenSC CAdES, verifica CMS e restituzione Cloud.
+- [x] Una sola finestra certificato/PIN e «Firma e carica», test reale confermato dallo sviluppatore.
+- [x] Codice consolidato sul solo branch `main`; nessuna release 0.8.0 pubblicata.
+- [ ] Compatibilità su altri Mac/OpenSC, CNS separata, prove guasti token/rete.
+- [ ] Migliorie grafiche differite; riuso del PIN di Halley Web non implementato.
+
+[Build 26](BUILD_26.md) · [Contratto Signum/OpenSC](SIGNUM_MIGRATION_0.8.md). Le milestone 0.6.x sotto sono storiche.
+
 La **[0.6.1 Beta · Build 21](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta)** è la versione pubblicata più recente. Rafforza la conferma degli invii, distingue gli stati dei documenti e rende reversibile l'archiviazione degli avvisi. La [0.6.0 Beta · Build 20](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta) resta disponibile come versione precedente. Le prove di perdita rete a metà POST, Portachiavi negato e due enti distinti restano aperte.
 
 ## 0.5.0 — Identità grafica, interfaccia e gestione documenti ✅

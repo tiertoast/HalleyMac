@@ -18,5 +18,5 @@ Per evitare conflitti sulla possibilità di concedere in futuro autorizzazioni c
 
 - Preservare la convalida di host e percorsi, gli avvisi in caso di upload incerto e i meccanismi di protezione delle copie locali.
 - Non utilizzare componenti proprietari Halley o middleware di terzi senza autorizzazione.
-- I test automatici e i collaudi Word/Halley si eseguono localmente; i workflow GitHub Actions restano manuali.
+- I test automatici e i collaudi Word/Halley si eseguono esclusivamente in locale; i workflow GitHub Actions non sono utilizzati.
 - Prima di un merge, verificare il comportamento dell'app su ambienti di prova autorizzati.

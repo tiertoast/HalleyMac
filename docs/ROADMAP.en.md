@@ -1,5 +1,15 @@
 # Roadmap
 
+## Current status — 0.8.0 Build 26 (private)
+
+- [x] Signum/OpenSC CAdES, CMS verification and Halley Cloud return.
+- [x] One certificate/PIN/“Sign and upload” window, real-world cycle developer-confirmed.
+- [x] Source consolidated on `main`, no 0.8.0 GitHub Release.
+- [ ] Test other Macs/OpenSC, separate CNS cards, token/network failures.
+- [ ] Visual polish deferred; Halley Web PIN reuse not implemented.
+
+[Build 26](BUILD_26.md) · [Signum/OpenSC contract](SIGNUM_MIGRATION_0.8.md) (Italian). The 0.6.x milestones below are historical.
+
 **[0.6.1 Beta · Build 21](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta)** is the latest published pre-release. It improves upload receipt checks, distinguishes menu states and introduces reversible archived notices. [0.6.0 Beta · Build 20](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta) remains available. In-flight network interruption, denied Keychain and separate tenant-host testing remain on the Beta roadmap.
 
 ## 0.5.0 — Native macOS UI and document safeguards ✅ Released 2026-10-10

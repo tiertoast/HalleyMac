@@ -1,10 +1,12 @@
 # Security and privacy
 
-HalleyMac is an **unofficial Beta client**. Version 0.5.1 (Build 17) has passed offline tests and local trials in authorized environments, but it is not an officially supported Halley integration.
+HalleyMac is an **unofficial Beta client**. Build 26 (0.8.0) integrates Signum/OpenSC CAdES signing and Halley Cloud return, with a real-world test reported by the developer. It is neither an officially supported Halley integration nor a public release validated for other machines.
 
 ## Safe reporting
 
 When reporting a bug, include the HalleyMac version, macOS/Word versions, and sanitized diagnostic event names only. **Never** include session cookies, authorization tokens, live `halley://` URLs, instruction-file contents, real RTF documents, certificates, private keys, PINs, HAR/SAZ exports or system network captures. If a secret is exposed, revoke/rotate it.
+
+Build 26 takes the PIN in a native window and passes it to the bridge over an anonymous pipe, without intentional storage in files, logs, URLs or Keychain. It does not reuse the Halley Web PIN. Preserve the isolated PKCS#11 worker, CMS verification and anti-resend safeguards. Wiping every Swift in-memory PIN copy cannot be guaranteed; the tested OpenSC provider is machine-specific. [Details](docs/SIGNUM_MIGRATION_0.8.md) (Italian).
 
 ## Boundaries
 

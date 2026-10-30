@@ -57,12 +57,12 @@ HalleyMac connects the `halley://` URL scheme to an editing workflow in **Micros
 
 ## Requirements
 
-- **Apple Silicon Mac**, running **macOS 12.0 or later**.
+- **Apple Silicon Mac** with macOS 12+ for Word; **macOS 13+ for signing** with a configured OpenSC provider and token (Build 26).
 - **Microsoft Word for macOS**.
 - Authorized access to a compatible Halley tenant over HTTPS.
 - Permission to automate Word if requested by macOS.
 
-HalleyMac is a **menu-bar app** and normally has no Dock icon. Up to **three simultaneous edits** are supported; interoperability with all Halley installations, simultaneous cross-tenant operation and digital signatures is **not guaranteed** in this Beta.
+HalleyMac is a **menu-bar app** and normally has no Dock icon. Up to **three simultaneous edits** are supported; interoperability with all Halley installations and cross-tenant operation is **not guaranteed**. Build 26 CAdES was tested by the developer on one configured Mac, not yet other machines.
 
 ## Installation
 
@@ -84,35 +84,11 @@ HalleyMac is a **menu-bar app** and normally has no Dock icon. Up to **three sim
 
 An HTTP `OK` confirms server receipt; for important operations, verify the document contents in the Halley web interface. If the result is uncertain, check Halley **before** retrying to avoid duplicates.
 
-## Local development
+## Local development — Build 26
 
-Building from source requires **Xcode** with an appropriate Swift toolchain and macOS SDK. From the repository root:
+**Important:** `build.sh` alone produces an incomplete app, without the Signum/OpenSC signing runtime. A complete Build 26 requires the pinned Signum checkout, native dependencies and `scripts/build_signum_0.8.py`. Legacy `install.sh` is blocked for 0.8 to prevent overwriting a working app.
 
-```bash
-bash ./build.sh
-# Output: dist/HalleyMac.app
-```
-
-To compile and install to `/Applications`:
-
-```bash
-bash ./install.sh
-```
-
-To build the DMG locally after compiling (requires Python **3.9+** and PyPI access for isolated dependencies):
-
-```bash
-bash ./scripts/build_dmg.sh artifacts
-# Output: artifacts/HalleyMac-0.6.1-beta-build21-arm64.dmg
-```
-
-Run offline protocol and document-store tests:
-
-```bash
-bash ./scripts/test_0.6.1.sh
-```
-
-**GitHub Actions runs only when started manually:** pushes and pull requests do not trigger macOS builds. Local builds and packaging consume no GitHub Actions minutes.
+See [Build 26 instructions, tests and rollback](docs/BUILD_26.md) (Italian). Build historical 0.6.x releases from their respective tags. **Local builds/tests only; no GitHub Actions workflows.**
 
 ## License and copyright
 
@@ -137,7 +113,6 @@ Pull Requests follow the [contribution policy](CONTRIBUTING.en.md); the project 
 - [Changelog](CHANGELOG.en.md) · [Italiano](CHANGELOG.md)
 - [Roadmap](docs/ROADMAP.en.md) · [Italiano](docs/ROADMAP.md)
 - [Verification and regression checklist](docs/TESTPLAN.en.md) · [Italiano](docs/TESTPLAN.md)
-- [Optional GitHub Actions builds](docs/BUILD_WITH_GITHUB_ACTIONS.en.md) · [Italiano](docs/BUILD_WITH_GITHUB_ACTIONS.md)
 - [Security and vulnerability reporting](SECURITY.en.md) · [Italiano](SECURITY.md)
 - [PolyForm Noncommercial 1.0.0 License](LICENSE) · [Copyright and notices](NOTICE)
 - [Contributing](CONTRIBUTING.en.md) · [Italiano](CONTRIBUTING.md)

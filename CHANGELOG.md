@@ -1,5 +1,13 @@
 # Cronologia delle versioni
 
+## [0.8.0 — Build 26] — 30 ottobre 2026 · Daily Driver privato (non pubblicato)
+
+- CAdES Signum 0.7 Beta 14 (`09316e0`) e OpenSC, firma attached RSA/SHA-256 con `signingTime`, verifica CMS e restituzione a Halley Cloud.
+- Unica finestra nativa HalleyMac per certificato, PIN e consenso «Firma e carica», senza seconda icona generica nel Dock; una sola notifica dopo ricezione confermata.
+- PIN via pipe anonima, worker PKCS#11 isolato, consenso singolo, prevenzione dei reinvii, nessun retry su esiti incerti.
+- Test offline/GUI documentati e ciclo completo Cloud confermato dallo sviluppatore; portabilità OpenSC e guasti hardware/rete ancora da verificare.
+- Sorgenti in `main`, arm64, firma ad-hoc e nessuna GitHub Release 0.8.0. [Compilazione e limiti](docs/BUILD_26.md).
+
 ## [0.6.1-beta] — 13 ottobre 2026 · Build 21 · [Pubblicata](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta)
 
 - **Invii fail-closed:** HTTP 200 + `OK` dall'endpoint atteso e nessun errore rete necessari per la conferma; timeout, connessione persa, redirect o risposta inattesa non autorizzano reinvii.

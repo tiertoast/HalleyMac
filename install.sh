@@ -2,6 +2,13 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+# Fail closed: the legacy installer cannot package the Build26 native signing runtime.
+VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Info.plist)
+if [[ "$VERSION" == 0.8.* ]]; then
+  echo "ERRORE: usare docs/BUILD_26.md e il packager completo Signum/OpenSC; install.sh non supporta 0.8." >&2
+  exit 2
+fi
+
 if pgrep -x HalleyMac >/dev/null 2>&1; then
   echo "HalleyMac e' ancora aperto: scegli Halley > Esci nella barra dei menu, poi riprova."
   exit 2

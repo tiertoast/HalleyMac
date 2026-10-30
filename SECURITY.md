@@ -2,13 +2,15 @@
 
 **Italiano** · [English](SECURITY.en.md)
 
-HalleyMac è un client **non ufficiale** in fase Beta. La versione 0.5.1 (Build 17) ha superato test offline e prove locali su ambienti autorizzati, ma non costituisce un'integrazione ufficialmente supportata da Halley.
+HalleyMac è un client **non ufficiale** in fase Beta. La Build 26 (0.8.0) integra firma CAdES Signum/OpenSC e restituzione al gestionale, con collaudo reale riferito dallo sviluppatore. Non è un'integrazione ufficialmente supportata da Halley né una release pubblica validata su altre postazioni.
 
 ## Segnalazione dei problemi
 
 Per segnalare un difetto indicare soltanto la versione di HalleyMac, le versioni di macOS e Word e i nomi degli eventi diagnostici anonimizzati.
 
 **Non pubblicare mai** cookie di sessione, token, URL `halley://` reali, contenuto dei file di istruzioni, documenti RTF, certificati, chiavi private, PIN, registrazioni HAR/SAZ o catture del traffico. Se una credenziale viene esposta, revocarla o sostituirla.
+
+Build 26 inserisce il PIN nella finestra nativa e lo trasferisce al bridge tramite pipe anonima, senza salvataggio intenzionale in file, log, URL o Portachiavi. Non riutilizza il PIN di Halley Web. Worker PKCS#11 isolato, verifica CMS e anti-reinvio devono restare attivi. Non è possibile garantire l'azzeramento di ogni copia del PIN in memoria Swift; l'OpenSC installato è specifico della postazione testata. [Dettagli](docs/SIGNUM_MIGRATION_0.8.md).
 
 ## Limiti di sicurezza
 

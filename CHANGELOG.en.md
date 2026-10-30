@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.0 — Build 26] — 2026-10-30 · Private Daily Driver (not released)
+
+- Pinned Signum 0.7 Beta 14 (`09316e0`) and OpenSC: attached RSA/SHA-256 CAdES, `signingTime`, CMS verification, Halley Cloud return.
+- One native HalleyMac certificate/PIN/“Sign and upload” window with no extra Dock icon; one notification on acknowledged completion.
+- PIN via anonymous pipe, isolated PKCS#11 worker, single-use consent, anti-resend state, no retry on uncertain outcomes.
+- Offline/GUI tests documented and developer-confirmed end-to-end Cloud test; OpenSC portability and hardware/network failures need more testing.
+- Source on `main`, arm64, ad-hoc signed, no 0.8.0 GitHub Release. [Build instructions](docs/BUILD_26.md) (Italian).
+
 ## [0.6.1-beta] — 2026-10-13 · Build 21 · [Released](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta)
 
 - **Fail-closed uploads:** only an expected HTTPS endpoint, HTTP 200 + `OK` and no transport error count as acknowledged; ambiguous failures never automatically retry.
