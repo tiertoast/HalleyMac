@@ -49,6 +49,14 @@ enum HalleySettings {
     private static let midnightReminderKey = "HalleyMac.midnightReminderEnabled"
     private static let lastMidnightReminderKey = "HalleyMac.lastMidnightReminderDay"
     private static let showArchivedCopiesKey = "HalleyMac.showArchivedCopiesInMenu"
+    private static let autoUploadKey = "HalleyMac.autoUploadOnWordClose"
+
+    // Invio automatico alla chiusura di Word: attivo finche' l'utente non lo
+    // spegne dal menu; la scelta resta valida anche dopo il riavvio.
+    static var autoUploadEnabled: Bool {
+        get { UserDefaults.standard.object(forKey: autoUploadKey) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: autoUploadKey) }
+    }
 
     // Gli aggiornamenti dalla 0.5.0 mantengono le notifiche abilitate
     // finché l'utente non sceglie esplicitamente di disattivarle.

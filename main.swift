@@ -11,7 +11,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     private var archivedMenuItem: NSMenuItem?
     private var recoveredUploadsInProgress: Set<UUID> = []
     private var autoUploadMenuItem: NSMenuItem?
-    private var autoUploadEnabled = true
+    private var autoUploadEnabled = HalleySettings.autoUploadEnabled
     private var cleanupTimer: Timer?
     private var midnightReminderTimer: Timer?
     private var monitorTimer: Timer?
@@ -100,7 +100,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         menu.addItem(NSMenuItem.separator())
         let autoItem = NSMenuItem(title: "Invio automatico alla chiusura di Word", action: #selector(toggleAutoUpload), keyEquivalent: "")
         autoItem.target = self
-        autoItem.state = .on
+        autoItem.state = autoUploadEnabled ? .on : .off
         menu.addItem(autoItem)
         autoUploadMenuItem = autoItem
         let active = NSMenuItem(title: "Documenti in lavorazione (0/3)", action: nil, keyEquivalent: "")
@@ -299,6 +299,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
 
     @objc private func toggleAutoUpload() {
         autoUploadEnabled.toggle()
+        HalleySettings.autoUploadEnabled = autoUploadEnabled
         autoUploadMenuItem?.state = autoUploadEnabled ? .on : .off
         log(autoUploadEnabled ? "auto.enabled" : "auto.disabled")
         for id in Array(wordMonitors.keys) {
@@ -361,8 +362,8 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         let list = registry.sessionsInAdmissionOrder
         // Anche le sessioni da verificare occupano uno dei 3 slot finché
         // l'utente non le rimuove esplicitamente.
-        sessionMenuItem?.title = "Sessioni Halley (\(list.count)/3)"
-        let submenu = NSMenu(title: "Sessioni Halley")
+        sessionMenuItem?.title = "Documenti in lavorazione (\(list.count)/3)"
+        let submenu = NSMenu(title: "Documenti in lavorazione")
         if list.isEmpty {
             let empty = NSMenuItem(title: "Nessun documento", action: nil, keyEquivalent: "")
             empty.isEnabled = false
@@ -1036,24 +1037,21 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.cachePolicy = .reloadIgnoringLocalCacheData
-        session.dataTask(with: request) { data, response, error in
+        // Limite controllato durante la ricezione: si interrompe appena superato.
+        HalleyLimitedDownload.start(request, in: session, limit: limit) { result in
             DispatchQueue.main.async {
-                if let error = error { completion(.failure(error)); return }
-                guard let r = response as? HTTPURLResponse, r.statusCode == 200 else {
+                switch result {
+                case .success(let data): completion(.success(data))
+                case .failure(HalleyLimitedDownload.Failure.httpStatus):
                     completion(.failure(self.localError("Il server non ha restituito HTTP 200.")))
-                    return
-                }
-                guard let data = data, data.count <= limit else {
+                case .failure(HalleyLimitedDownload.Failure.tooLarge):
                     completion(.failure(self.localError("Il documento supera il limite previsto.")))
-                    return
-                }
-                guard response?.url?.scheme == "https", response?.url?.host == url.host else {
+                case .failure(HalleyLimitedDownload.Failure.unexpectedHost):
                     completion(.failure(self.localError("Reindirizzamento verso host non autorizzato.")))
-                    return
+                case .failure(let error): completion(.failure(error))
                 }
-                completion(.success(data))
             }
-        }.resume()
+        }
     }
 
     private func openDocument(_ data: Data, sessionID id: UUID) {
