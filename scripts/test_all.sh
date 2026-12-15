@@ -17,7 +17,7 @@ import pathlib, re, sys
 build = pathlib.Path('build.sh').read_text()
 call = build[build.index('xcrun swiftc -target'):]
 call = call[:call.index('-o "$APP/Contents/MacOS/HalleyMac"')]
-built = set(re.findall(r'[\w/]+\.swift', call))
+built = set(re.findall(r'[\w/+]+\.swift', call))
 expected = {p.name for p in pathlib.Path('.').glob('*.swift')} - {'IconFactory.swift', 'Package.swift'}
 expected |= {'Tools/SignumBridge/Core/BridgeSessionProtocol.swift'}
 if built != expected:
