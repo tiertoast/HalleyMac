@@ -14,6 +14,35 @@ import Foundation
         assert(parsedEncoded.pdfURL == local.pdfURL)
         assert(parsedEncoded.recordID == local.recordID)
 
+        assert(local.kind == .pdf)
+        // .p7m gia' firmato (Halley Cloud, 2026-12-15): stesso comando funz=firma.
+        let envelope = try HalleyLocalSignatureInput.parse(
+            message.replacingOccurrences(of: "INPUT.PDF", with: "FTPC000001.p7m"), host: host)
+        assert(envelope.kind == .signedEnvelope)
+        assert(envelope.sourceURL.lastPathComponent == "FTPC000001.p7m")
+
+        assert(local.halleyPIN == nil, "arg2 senza riga firma_digitale.exe: nessun PIN")
+        // PIN digitato in Halley e riportato in arg2 (valori fittizi).
+        func command(_ file: String, _ pin: String, extra: String = "") -> String {
+            "firma_digitale.exe 4 \"bit4ipki.dll\" \"0\" \"C:\\h\\tmp\\\(file)\" \"\(pin)\" \"c:\\h\\tmp\" \"\" \"\"\(extra) \"c:\\h\\tmp\\outfirma.txt\""
+        }
+        func pin(_ arg2: String) -> String? {
+            try! HalleyLocalSignatureInput.parse("nrec=1&funz=firma&arg1=\(pdf)&arg2=\(arg2)&arg3=4.4.1.0\nnrec=2&funz=fdele&arg1=c:\\h\\log.txt&arg2=0",
+                                               host: host).halleyPIN
+        }
+        assert(pin(command("INPUT.PDF", "16012002")) == "16012002")
+        assert(pin(command("input.pdf", "12345678")) == "12345678")
+        assert(pin(command("ALTRO.PDF", "16012002")) == nil, "File diverso da arg1: PIN ignorato")
+        assert(pin(command("INPUT.PDF", "")) == nil)
+        assert(pin(command("INPUT.PDF", "123")) == nil)
+        assert(pin(command("INPUT.PDF", "12 34")) == nil)
+        assert(pin(command("INPUT.PDF", "16012002", extra: " \"in più\"")) == nil, "Forma inattesa: PIN ignorato")
+        assert(pin("altro.exe 4 \"a\" \"0\" \"C:\\h\\INPUT.PDF\" \"16012002\" \"c\" \"\" \"\" \"o\"") == nil)
+        assert(pin("0") == nil)
+        let withPIN = try HalleyLocalSignatureInput.parse("nrec=1&funz=firma&arg1=\(pdf)&arg2=\(command("INPUT.PDF", "16012002"))", host: host)
+        assert(!String(describing: withPIN).contains("16012002") && !String(reflecting: withPIN).contains("16012002"),
+               "Il PIN non compare nella descrizione")
+
         func rejects(_ label: String, _ text: String, host checkHost: String = host) {
             do {
                 _ = try HalleyLocalSignatureInput.parse(text, host: checkHost)
@@ -35,6 +64,8 @@ import Foundation
         rejects("arg1 duplicato", message.replacingOccurrences(of: "&arg2=", with: "&arg1=\(pdf)&arg2="))
         rejects("nrec errato", message.replacingOccurrences(of: "nrec=1234", with: "nrec=12x4"))
         rejects("pdf assente", message.replacingOccurrences(of: "&arg1=\(pdf)", with: ""))
+        rejects("p7s non supportato", message.replacingOccurrences(of: "INPUT.PDF", with: "INPUT.p7s"))
+        rejects("docx non supportato", message.replacingOccurrences(of: "INPUT.PDF", with: "INPUT.docx"))
         print("OK: parser locale Halley CAdES: istruzioni opache, PDF HTTPS e casi ostili.")
     }
 }

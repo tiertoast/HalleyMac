@@ -15,7 +15,7 @@ private final class MemoryStore: HalleyCAdESReturnStore {
     func saveOutcome(_ id: UUID, outcome: HalleySigningUploadOutcome) throws {
         if failSave { throw HalleyCAdESUploadStateError.invalidMetadata }
         switch outcome {
-        case .transportSucceeded: try record.observeHTTP(status: 200, trustedEndpoint: true)
+        case .transportSucceeded, .rejectedByServer: try record.observeHTTP(status: 200, trustedEndpoint: true)
         case .uncertain: try record.transportFailedOrTimedOut()
         }
     }
@@ -225,7 +225,7 @@ private final class OfflineProtocol: URLProtocol {
         OfflineProtocol.responseBody = Data("{\"success\":false,\"message\":\"errore secret-person secret-token\"}".utf8)
         let applicationError = MemoryStore(record)
         let errorResult = try run(applicationError)
-        assert(errorResult == .transportSucceeded)
+        assert(errorResult == .rejectedByServer)
         assert(applicationError.record.phase == .httpAcceptedUnverified)
         assert(lastDiagnostic?.bodySummary.contains("errore") == true)
         assert(lastDiagnostic?.bodySummary.contains("secret") == false)

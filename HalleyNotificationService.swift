@@ -99,7 +99,9 @@ final class HalleyNotificationService: NSObject, UNUserNotificationCenterDelegat
         guard HalleySettings.uploadNotificationsEnabled else { return }
         let content = UNMutableNotificationContent()
         content.title = "HalleyMac"
-        content.body = cades ? "Documento firmato e caricato correttamente"
+        // CAdES: HTTP 200 senza errori dichiarati, ma il formato della ricevuta
+        // Halley non è noto: non affermare un'acquisizione verificata.
+        content.body = cades ? "Documento firmato e inviato a Halley. Verifica l'acquisizione nel portale."
                              : "Il server Halley ha confermato la ricezione del documento."
         // Nessuna opzione .sound e nessun contenuto sensibile.
         let request = UNNotificationRequest(

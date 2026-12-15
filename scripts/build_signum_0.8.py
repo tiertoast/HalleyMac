@@ -41,7 +41,8 @@ def dependencies(path):
 def system(ref):
     return ref.startswith(('/usr/lib/', '/System/Library/', '@rpath/libswift'))
 
-def bundle_native(app, prefix):
+def bundle_native(app, prefix, extra_prefixes=()):
+    prefixes = [prefix] + [p for p in extra_prefixes if p != prefix]
     binaries = list((app / 'Contents/Helpers').iterdir())
     frameworks = app / 'Contents/Frameworks'; frameworks.mkdir()
     origins = {path: path for path in binaries}
@@ -50,14 +51,21 @@ def bundle_native(app, prefix):
         origin = pending.pop()
         for ref in dependencies(origin):
             if system(ref): continue
-            if ref.startswith('@rpath/'): source = prefix / 'lib' / Path(ref).name
+            if ref.startswith('@rpath/'):
+                candidates = [p / 'lib' / Path(ref).name for p in prefixes]
+                source = next((c for c in candidates if c.is_file()), candidates[0])
             elif ref.startswith('@loader_path/'): source = origin.parent / ref[len('@loader_path/'):]
             else: source = Path(ref)
             source = source.resolve()
-            if not source.is_relative_to(prefix) or not source.is_file(): raise ValueError('Nonportable native reference: ' + ref)
-            dest = frameworks / source.name
+            if not any(source.is_relative_to(p) for p in prefixes) or not source.is_file():
+                raise ValueError('Nonportable native reference: ' + ref)
+            # Nome del riferimento (install name), non del file risolto: per
+            # libpodofo.4.dylib -> libpodofo.1.1.2.dylib il loader cerca il primo.
+            dest = frameworks / Path(ref).name
             if dest in origins:
-                if origins[dest] != source: raise ValueError('Ambiguous dylib basename')
+                # Lo stesso dylib (es. libcrypto) puo' arrivare da due prefissi:
+                # ammesso soltanto se i byte coincidono.
+                if origins[dest] != source and sha(origins[dest]) != sha(source): raise ValueError('Ambiguous dylib basename')
             else:
                 shutil.copy2(source, dest); origins[dest] = source; pending.append(source)
     for dest in origins:
@@ -74,8 +82,11 @@ def bundle_native(app, prefix):
         for path in rpaths:
             if path != '/usr/lib/swift': args += ['-delete_rpath', path]
         if len(args) > 1: run(args + [dest])
-    return {str(path.relative_to(app)): str(source.relative_to(prefix)) if source.is_relative_to(prefix) else 'compiled Swift product'
-            for path, source in origins.items()}
+    def label(source):
+        for p in prefixes:
+            if source.is_relative_to(p): return str(source.relative_to(p))
+        return 'compiled Swift product'
+    return {str(path.relative_to(app)): label(source) for path, source in origins.items()}
 
 def main():
     info = plistlib.loads((ROOT / 'Info.plist').read_bytes())
@@ -88,6 +99,12 @@ def main():
     p.add_argument('--scratch', required=True, type=Path)
     p.add_argument('--provider-evidence', type=Path, help='Read-only installed OpenSC inventory')
     p.add_argument('--reuse-scratch', action='store_true', help='Reuse compiler cache only; app output must still be new')
+    # Cofirma dei .p7m: Signum verifica le firme esistenti con il motore nativo
+    # signum-pades-local (PoDoFo/OpenSSL), costruito da Signum al commit fissato
+    # con FreeType e PoDoFo dai sorgenti fissati in Resources/ThirdPartySources
+    # (ricetta di scripts/build-beta-native.py). Senza, la cofirma fallisce in modo chiuso.
+    p.add_argument('--verification-helper', required=True, type=Path, help='signum-pades-local built from the pinned Signum')
+    p.add_argument('--verification-prefix', required=True, type=Path, help='Native prefix of the verification helper (PoDoFo, FreeType, OpenSSL)')
     a = p.parse_args()
     signum, prefix, app, scratch = [x.resolve() for x in [a.signum_source, a.native_prefix, a.output, a.scratch]]
     if app.exists() or (scratch.exists() and not a.reuse_scratch): raise ValueError('Output must be new; scratch requires explicit reuse')
@@ -113,7 +130,11 @@ def main():
         bins = Path(read(swift_args(package, scratch / directory, prefix) + ['--show-bin-path'], env=env))
         path = bins / name
         shutil.copy2(path, helpers / name)
-    closure = bundle_native(app, prefix)
+    verifier, verifier_prefix = a.verification_helper.resolve(), a.verification_prefix.resolve()
+    if not verifier.is_file() or read(['/usr/bin/lipo', '-archs', verifier]) != 'arm64':
+        raise ValueError('Verification helper missing or not arm64')
+    shutil.copy2(verifier, helpers / 'signum-pades-local')
+    closure = bundle_native(app, prefix, [verifier_prefix])
     resources = app / 'Contents/Resources'
     shutil.copy2(signum / 'LICENSE', resources / 'Signum-LICENSE-Apache-2.0.txt')
     shutil.copytree(prefix / 'share/halley-signum-notices', resources / 'SignumNativeNotices')
@@ -123,6 +144,7 @@ def main():
         'compile_definitions': ['HALLEYMAC_SIGNUM_LOCAL_TEST', 'HALLEYMAC_CADES_RETURN_EXPERIMENTAL'],
         'experimental_cades_return': True, 'halley_source_dirty': True, 'workerAPI': 'public Swift declarations, internal/unstable Signum app API; pinned exact revision',
         'native': native['sources'], 'native_closure': closure,
+        'verification_helper_sha256': sha(verifier), 'cades_cosign': True,
         'toolchain': read(['xcrun', 'swift', '--version']), 'xcode': read(['xcodebuild', '-version']),
         'source_sha256': {str(f.relative_to(ROOT)): sha(f) for f in sorted(ROOT.rglob('*')) if f.is_file()
             and '.git' not in f.parts and f.suffix in ['.swift', '.sh', '.py', '.plist']},

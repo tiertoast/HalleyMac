@@ -81,6 +81,54 @@ import Foundation
             precondition(callbacks == 1)
         }
         precondition(successNotifications == 1)
+
+        // PIN gia' digitato in Halley: casella nascosta, solo controllo certificato e conferma.
+        for scenario in ["halley-pin", "halley-pin-rejected", "halley-pin-override"] {
+            let helper = root.appendingPathComponent(scenario)
+            let received = root.appendingPathComponent(scenario + ".selection")
+            let code = scenario == "halley-pin-rejected" ? 1 : 0
+            let offer = "{\"version\":1,\"certificates\":[\"Mario Rossi — token A\",\"Mario Rossi — token B\"]}"
+            let script = "#!/bin/bash\nprintf '%s\\n' '\(offer)'\nIFS= read -r selection || exit 2\nprintf '%s' \"$selection\" > '\(received.path)'\nprintf '\\060abcdefghijklmnop' > \"$3\"\nexit \(code)\n"
+            try script.write(to: helper, atomically: true, encoding: .utf8)
+            try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: helper.path)
+            let coordinator = HalleySignumLocalCoordinator(helperURL: helper, storageRoot: root, notifySuccess: {})
+            var callbacks = 0
+            coordinator.begin(pdfURL: URL(string: "https://example.invalid/halley/Documento.pdf")!, halleyPIN: "16012002",
+                destination: "example.invalid — /ambiente/Documento.pdf.p7m",
+                download: { _, callback in callback(.success(Data("%PDF-offline".utf8))) },
+                completion: { result in
+                    callbacks += 1
+                    if case .success = result { coordinator.uploadSucceeded() }
+                })
+            let window = NSApp.windows.filter { $0.isVisible && $0.title == "HalleyMac — Firma documento" }.first!
+            let all = views(window.contentView!)
+            let button = all.compactMap { $0 as? NSButton }.first { $0.title == "Firma e carica" }!
+            let other = all.compactMap { $0 as? NSButton }.first { $0.title == "Usa un altro PIN" }!
+            let cancel = all.compactMap { $0 as? NSButton }.first { $0.title == "Annulla" }!
+            let pin = all.compactMap { $0 as? NSSecureTextField }.first!
+            let labels = { all.compactMap { $0 as? NSTextField }.map(\.stringValue) }
+            precondition(pin.isHidden, "Con il PIN di Halley la casella non va mostrata")
+            precondition(!labels().contains { $0.contains("16012002") }, "Il PIN non compare mai a video")
+            spin { button.isEnabled }
+            precondition(labels().contains { $0.contains("sono collegati 2 certificati") })
+            precondition(labels().contains { $0.contains("PIN inserito in Halley") })
+            var expected = "16012002"
+            if scenario == "halley-pin-override" {
+                other.performClick(nil); precondition(!pin.isHidden)
+                pin.stringValue = "altro-PIN"; expected = "altro-PIN"
+            }
+            button.performClick(nil); button.performClick(nil)
+            spin { callbacks == 1 }
+            let selection = try JSONDecoder().decode(BridgeSessionSelection.self, from: Data(contentsOf: received))
+            precondition(selection.pin == expected && selection.index == 0)
+            if scenario == "halley-pin-rejected" {
+                precondition(labels().contains { $0.contains("riprova da Halley") })
+                precondition(coordinator.isBusy && cancel.title == "Chiudi")
+                cancel.performClick(nil)
+            }
+            precondition(!coordinator.isBusy && callbacks == 1)
+        }
         print("PASS: 10 native-window scenarios; one window/consent/notification, protected PIN, exits 0/1/2/3, pre-PIN cancel, malformed IPC, download failure, upload uncertainty; no network/token")
+        print("PASS: PIN di Halley: casella nascosta e mai mostrata, avviso con due certificati, conferma unica, PIN rifiutato senza nuovo tentativo, «Usa un altro PIN»")
     }
 }

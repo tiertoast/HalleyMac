@@ -23,7 +23,8 @@ private func sign(request: BridgeRequest, operation: SigningOperation) async thr
     if operation.isCancellationRequested { throw SupervisedProcess.Failure.cancelled }
 
     let selection = NSAlert()
-    selection.messageText = "Firma CAdES — seleziona il certificato"
+    selection.messageText = request.mode == .coSign ? "Firma parallela CAdES — seleziona il certificato"
+                                                    : "Firma CAdES — seleziona il certificato"
     selection.informativeText = "Documento: \(request.source.lastPathComponent)\nSono mostrati soltanto certificati idonei ai controlli locali. Attendibilità CA, revoca e qualificazione non valutate."
     let popup = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 450, height: 28))
     popup.addItems(withTitles: routes.map { "\($0.title) — \($0.deviceDescription)" })
@@ -46,7 +47,8 @@ private func sign(request: BridgeRequest, operation: SigningOperation) async thr
     let input = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 300, height: 28))
     input.placeholderString = "PIN del token"
     dialog.accessoryView = input
-    dialog.addButton(withTitle: "Firma CAdES"); dialog.addButton(withTitle: "Annulla")
+    dialog.addButton(withTitle: request.mode == .coSign ? "Aggiungi firma" : "Firma CAdES")
+    dialog.addButton(withTitle: "Annulla")
     guard dialog.runModal() == .alertFirstButtonReturn else { input.stringValue = ""; throw BridgeFailure.cancelled }
     var secret = input.stringValue
     input.stringValue = ""
@@ -55,7 +57,8 @@ private func sign(request: BridgeRequest, operation: SigningOperation) async thr
     let signingPIN = secret
     secret = ""
     try await Task.detached {
-        try BridgeEngine.perform(job: job, client: client, pin: signingPIN, operation: operation, destination: destination)
+        try performSigning(request: request, job: job, client: client, pin: signingPIN,
+                           operation: operation, destination: destination)
     }.value
 }
 
@@ -70,7 +73,9 @@ private func signSession(request: BridgeRequest, operation: SigningOperation) th
     let snapshot = try request.capture(isCancelled: { operation.isCancellationRequested })
     defer { snapshot.close() }
     let routes = try BridgeEngine.discover(using: client, isCancelled: { operation.isCancellationRequested })
-    let offer = BridgeSessionOffer(certificates: routes.map { "\($0.title) — \($0.deviceDescription)" })
+    let existing = request.mode == .coSign ? try BridgeRequest.existingSignatures(in: snapshot.approvedBytes) : nil
+    let offer = BridgeSessionOffer(certificates: routes.map { "\($0.title) — \($0.deviceDescription)" },
+                                   existingSignatures: existing)
     guard offer.valid else { throw BridgeFailure.noCertificates }
     var data = try JSONEncoder().encode(offer); data.append(10)
     guard data.count <= 65536 else { throw BridgeFailure.noCertificates }
@@ -82,14 +87,28 @@ private func signSession(request: BridgeRequest, operation: SigningOperation) th
     try BridgeEngine.requirePIN(selection.pin)
     let job = try BridgeEngine.prepare(request: request, snapshot: snapshot, route: routes[selection.index],
         client: client, isCancelled: { operation.isCancellationRequested })
-    try BridgeEngine.perform(job: job, client: client, pin: selection.pin,
-        operation: operation, destination: destination)
+    try performSigning(request: request, job: job, client: client, pin: selection.pin,
+                       operation: operation, destination: destination)
+}
+
+private func performSigning(request: BridgeRequest, job: SigningJob, client: IsolatedPKCS11Client, pin: String,
+                            operation: SigningOperation, destination: BridgeDestination) throws {
+    switch request.mode {
+    case .cades:
+        try BridgeEngine.perform(job: job, client: client, pin: pin, operation: operation, destination: destination)
+    case .coSign:
+        let helper = BridgeEngine.verificationHelper(nextTo: URL(fileURLWithPath: CommandLine.arguments[0]))
+        try BridgeEngine.performCoSign(job: job, client: client, pin: pin, operation: operation,
+                                       destination: destination, verificationHelper: helper)
+    }
 }
 
 // Malformed requests never load a provider or open a window.
 var arguments = Array(CommandLine.arguments.dropFirst())
-let sessionMode = arguments.first == "--session-cades"
-if sessionMode { arguments[0] = "--sign-cades" }
+// --session-cades (PDF) e --session-cades-cosign (.p7m gia' firmato).
+let sessionMode = arguments.first == "--session-cades" || arguments.first == "--session-cades-cosign"
+if arguments.first == "--session-cades" { arguments[0] = "--sign-cades" }
+if arguments.first == "--session-cades-cosign" { arguments[0] = "--sign-cades-cosign" }
 let request: BridgeRequest
  do { request = try BridgeRequest(arguments: arguments) }
  catch { exit(BridgeExit.failed.rawValue) }

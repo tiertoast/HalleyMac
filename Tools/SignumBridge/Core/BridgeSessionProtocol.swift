@@ -4,10 +4,15 @@ import Foundation
 public struct BridgeSessionOffer: Codable {
     public let version: Int
     public let certificates: [String]
-    public init(certificates: [String]) { version = 1; self.certificates = certificates }
+    /// Solo per la cofirma: firme gia' presenti nella busta .p7m (assente per i PDF).
+    public let existingSignatures: Int?
+    public init(certificates: [String], existingSignatures: Int? = nil) {
+        version = 1; self.certificates = certificates; self.existingSignatures = existingSignatures
+    }
     public var valid: Bool {
         version == 1 && (1...128).contains(certificates.count) &&
-        certificates.allSatisfy { !$0.isEmpty && $0.utf8.count <= 4096 }
+        certificates.allSatisfy { !$0.isEmpty && $0.utf8.count <= 4096 } &&
+        (existingSignatures.map { (1...32).contains($0) } ?? true)
     }
 }
 public struct BridgeSessionSelection: Codable {
