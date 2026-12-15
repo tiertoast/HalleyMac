@@ -59,7 +59,9 @@ def bundle_native(app, prefix, extra_prefixes=()):
             source = source.resolve()
             if not any(source.is_relative_to(p) for p in prefixes) or not source.is_file():
                 raise ValueError('Nonportable native reference: ' + ref)
-            dest = frameworks / source.name
+            # Nome del riferimento (install name), non del file risolto: per
+            # libpodofo.4.dylib -> libpodofo.1.1.2.dylib il loader cerca il primo.
+            dest = frameworks / Path(ref).name
             if dest in origins:
                 # Lo stesso dylib (es. libcrypto) puo' arrivare da due prefissi:
                 # ammesso soltanto se i byte coincidono.
@@ -99,7 +101,8 @@ def main():
     p.add_argument('--reuse-scratch', action='store_true', help='Reuse compiler cache only; app output must still be new')
     # Cofirma dei .p7m: Signum verifica le firme esistenti con il motore nativo
     # signum-pades-local (PoDoFo/OpenSSL), costruito da Signum al commit fissato
-    # con scripts/rebuild-beta-native.py. Senza, la cofirma fallisce in modo chiuso.
+    # con FreeType e PoDoFo dai sorgenti fissati in Resources/ThirdPartySources
+    # (ricetta di scripts/build-beta-native.py). Senza, la cofirma fallisce in modo chiuso.
     p.add_argument('--verification-helper', required=True, type=Path, help='signum-pades-local built from the pinned Signum')
     p.add_argument('--verification-prefix', required=True, type=Path, help='Native prefix of the verification helper (PoDoFo, FreeType, OpenSSL)')
     a = p.parse_args()
