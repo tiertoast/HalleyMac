@@ -1,14 +1,16 @@
 import AppKit
 import Foundation
+import XCTest
+@testable import HalleyMacCore
 
-@main struct SigningWindowTests {
-    static func spin(_ condition: () -> Bool) {
+final class SigningWindowTests: XCTestCase {
+    func spin(_ condition: () -> Bool) {
         let deadline = Date().addingTimeInterval(8)
         while !condition() && Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.01)) }
-        precondition(condition(), "UI test timed out")
+        XCTAssert(condition(), "UI test timed out")
     }
-    static func views(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(views) }
-    static func main() throws {
+    func views(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(views) }
+    func testSigningWindow() throws {
         NSApplication.shared.setActivationPolicy(.accessory)
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("HalleyUI-offline-" + UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
@@ -34,26 +36,26 @@ import Foundation
                     callbacks += 1
                     switch result {
                     case .success:
-                        precondition(coordinator.hasExplicitConsent)
+                        XCTAssert(coordinator.hasExplicitConsent)
                         if scenario == "upload-uncertain" { coordinator.uploadFailed(uncertain: true) }
                         else { coordinator.uploadSucceeded(); coordinator.uploadSucceeded() }
                     case .failure: break
                     }
                 })
             let windows = NSApp.windows.filter { $0.isVisible && $0.title == "HalleyMac — Firma documento" }
-            precondition(windows.count == 1)
+            XCTAssert(windows.count == 1)
             let window = windows[0]
             let all = views(window.contentView!)
             let button = all.compactMap { $0 as? NSButton }.first { $0.title == "Firma e carica" }!
             let cancel = all.compactMap { $0 as? NSButton }.first { $0.title == "Annulla" }!
             let pin = all.compactMap { $0 as? NSSecureTextField }.first!
-            precondition(!button.isEnabled && !coordinator.hasExplicitConsent)
+            XCTAssert(!button.isEnabled && !coordinator.hasExplicitConsent)
             if scenario == "cancel-before-pin" { cancel.performClick(nil) }
             else if !["malformed", "download-error", "premature-success", "oversized"].contains(scenario) {
                 spin { button.isEnabled }
-                precondition(pin.isEnabled)
+                XCTAssert(pin.isEnabled)
                 // Capture actual AppKit layout using synthetic labels only.
-                if scenario == "success", CommandLine.arguments.count > 1 {
+                if scenario == "success", let snapshot = ProcessInfo.processInfo.environment["HALLEYMAC_WINDOW_SNAPSHOT"] {
                     window.contentView!.layoutSubtreeIfNeeded()
                     let view = window.contentView!
                     let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
@@ -64,23 +66,23 @@ import Foundation
                     bitmap.draw(in: view.bounds)
                     composite.unlockFocus()
                     try NSBitmapImageRep(data: composite.tiffRepresentation!)!
-                        .representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: CommandLine.arguments[1]))
+                        .representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: snapshot))
                 }
                 pin.stringValue = "offline-only"; button.performClick(nil); button.performClick(nil)
-                precondition(pin.stringValue.isEmpty && !button.isEnabled)
+                XCTAssert(pin.stringValue.isEmpty && !button.isEnabled)
             }
             spin { callbacks == 1 }
-            if scenario == "success" { precondition(!coordinator.isBusy) }
+            if scenario == "success" { XCTAssert(!coordinator.isBusy) }
             else {
-                precondition(coordinator.isBusy && cancel.title == "Chiudi")
+                XCTAssert(coordinator.isBusy && cancel.title == "Chiudi")
                 if scenario == "upload-uncertain" {
-                    precondition(all.compactMap { $0 as? NSTextField }.contains { $0.stringValue.contains("caricamento incerto") })
+                    XCTAssert(all.compactMap { $0 as? NSTextField }.contains { $0.stringValue.contains("caricamento incerto") })
                 }
-                cancel.performClick(nil); precondition(!coordinator.isBusy)
+                cancel.performClick(nil); XCTAssert(!coordinator.isBusy)
             }
-            precondition(callbacks == 1)
+            XCTAssert(callbacks == 1)
         }
-        precondition(successNotifications == 1)
+        XCTAssert(successNotifications == 1)
 
         // PIN gia' digitato in Halley: casella nascosta, solo controllo certificato e conferma.
         for scenario in ["halley-pin", "halley-pin-rejected", "halley-pin-override"] {
@@ -107,26 +109,26 @@ import Foundation
             let cancel = all.compactMap { $0 as? NSButton }.first { $0.title == "Annulla" }!
             let pin = all.compactMap { $0 as? NSSecureTextField }.first!
             let labels = { all.compactMap { $0 as? NSTextField }.map(\.stringValue) }
-            precondition(pin.isHidden, "Con il PIN di Halley la casella non va mostrata")
-            precondition(!labels().contains { $0.contains("16012002") }, "Il PIN non compare mai a video")
+            XCTAssert(pin.isHidden, "Con il PIN di Halley la casella non va mostrata")
+            XCTAssert(!labels().contains { $0.contains("16012002") }, "Il PIN non compare mai a video")
             spin { button.isEnabled }
-            precondition(labels().contains { $0.contains("sono collegati 2 certificati") })
-            precondition(labels().contains { $0.contains("PIN inserito in Halley") })
+            XCTAssert(labels().contains { $0.contains("sono collegati 2 certificati") })
+            XCTAssert(labels().contains { $0.contains("PIN inserito in Halley") })
             var expected = "16012002"
             if scenario == "halley-pin-override" {
-                other.performClick(nil); precondition(!pin.isHidden)
+                other.performClick(nil); XCTAssert(!pin.isHidden)
                 pin.stringValue = "altro-PIN"; expected = "altro-PIN"
             }
             button.performClick(nil); button.performClick(nil)
             spin { callbacks == 1 }
             let selection = try JSONDecoder().decode(BridgeSessionSelection.self, from: Data(contentsOf: received))
-            precondition(selection.pin == expected && selection.index == 0)
+            XCTAssert(selection.pin == expected && selection.index == 0)
             if scenario == "halley-pin-rejected" {
-                precondition(labels().contains { $0.contains("riprova da Halley") })
-                precondition(coordinator.isBusy && cancel.title == "Chiudi")
+                XCTAssert(labels().contains { $0.contains("riprova da Halley") })
+                XCTAssert(coordinator.isBusy && cancel.title == "Chiudi")
                 cancel.performClick(nil)
             }
-            precondition(!coordinator.isBusy && callbacks == 1)
+            XCTAssert(!coordinator.isBusy && callbacks == 1)
         }
         print("PASS: 10 native-window scenarios; one window/consent/notification, protected PIN, exits 0/1/2/3, pre-PIN cancel, malformed IPC, download failure, upload uncertainty; no network/token")
         print("PASS: PIN di Halley: casella nascosta e mai mostrata, avviso con due certificati, conferma unica, PIN rifiutato senza nuovo tentativo, «Usa un altro PIN»")

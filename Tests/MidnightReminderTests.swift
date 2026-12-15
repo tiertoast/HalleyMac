@@ -1,7 +1,9 @@
 import Foundation
+import XCTest
+@testable import HalleyMacCore
 
-@main struct MidnightReminderTests {
-    static func main() throws {
+final class MidnightReminderTests: XCTestCase {
+    func testMidnightReminder() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0)!
         func date(_ day: Int, _ hour: Int, _ minute: Int) -> Date {
@@ -19,16 +21,16 @@ import Foundation
                 hasWordDocumentAwaitingUpload: hasDocument,
                 lastNotificationDay: sentDay)
         }
-        assert(!eligible(pre))
-        assert(eligible(first))
-        assert(eligible(last))
-        assert(!eligible(midnight))
-        assert(!eligible(first, false))  // nessun Word in attesa
-        assert(!eligible(first, true, false)) // disattivata in Impostazioni
+        XCTAssert(!eligible(pre))
+        XCTAssert(eligible(first))
+        XCTAssert(eligible(last))
+        XCTAssert(!eligible(midnight))
+        XCTAssert(!eligible(first, false))  // nessun Word in attesa
+        XCTAssert(!eligible(first, true, false)) // disattivata in Impostazioni
         let day = HalleyMidnightReminderPolicy.dayIdentifier(for: first, calendar: calendar)
-        assert(day == "2026-10-13")
-        assert(!eligible(last, true, true, day)) // mai due avvisi al giorno
-        assert(eligible(date(14, 23, 50), true, true, day)) // giorno successivo
+        XCTAssert(day == "2026-10-13")
+        XCTAssert(!eligible(last, true, true, day)) // mai due avvisi al giorno
+        XCTAssert(eligible(date(14, 23, 50), true, true, day)) // giorno successivo
 
         let host = "enteprova.halleyas.com"
         func invocation(_ name: String) -> HalleyInvocation {
@@ -42,27 +44,27 @@ import Foundation
         }
         var registry = HalleySessionRegistry()
         let firstID = try registry.admit(invocation("first"))
-        assert(!HalleyMidnightReminderPolicy.hasWordDocumentAwaitingUpload(
+        XCTAssert(!HalleyMidnightReminderPolicy.hasWordDocumentAwaitingUpload(
             registry, wordMonitorIDs: [firstID])) // preparing
         try registry.bind(instruction("100"), to: firstID)
         try registry.beginEditing(firstID, localDocumentURL:
             URL(fileURLWithPath: "/tmp/halley-100.rtf"))
-        assert(!HalleyMidnightReminderPolicy.hasWordDocumentAwaitingUpload(
+        XCTAssert(!HalleyMidnightReminderPolicy.hasWordDocumentAwaitingUpload(
             registry, wordMonitorIDs: [])) // Word non ancora avviato
-        assert(HalleyMidnightReminderPolicy.hasWordDocumentAwaitingUpload(
+        XCTAssert(HalleyMidnightReminderPolicy.hasWordDocumentAwaitingUpload(
             registry, wordMonitorIDs: [firstID]))
         try registry.beginUpload(firstID)
-        assert(!HalleyMidnightReminderPolicy.hasWordDocumentAwaitingUpload(
+        XCTAssert(!HalleyMidnightReminderPolicy.hasWordDocumentAwaitingUpload(
             registry, wordMonitorIDs: [firstID])) // la POST e' iniziata
         try registry.markUncertain(firstID)
-        assert(!HalleyMidnightReminderPolicy.hasWordDocumentAwaitingUpload(
+        XCTAssert(!HalleyMidnightReminderPolicy.hasWordDocumentAwaitingUpload(
             registry, wordMonitorIDs: [firstID])) // non chiedere nuovo invio
         let secondID = try registry.admit(invocation("second"))
         try registry.bind(instruction("101"), to: secondID)
         try registry.beginEditing(secondID, localDocumentURL:
             URL(fileURLWithPath: "/tmp/halley-101.rtf"))
         try registry.markNeedsAttention(secondID)
-        assert(!HalleyMidnightReminderPolicy.hasWordDocumentAwaitingUpload(
+        XCTAssert(!HalleyMidnightReminderPolicy.hasWordDocumentAwaitingUpload(
             registry, wordMonitorIDs: [secondID])) // errori di Word da trattare separatamente
         print("OK: midnight reminder only 23:50-23:59, once/day and only active Word edits not yet uploaded.")
     }

@@ -2,9 +2,11 @@ import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
+import XCTest
+@testable import HalleyMacCore
 
-@main struct SigningTransportTests {
-    static func main() throws {
+final class SigningTransportTests: XCTestCase {
+    func testSigningTransport() throws {
         let fm = FileManager.default
         let folder = fm.temporaryDirectory.appendingPathComponent("HalleyFirmaTests-\(UUID().uuidString)")
         try fm.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -23,21 +25,21 @@ import FoundationNetworking
             recordID: "697", attachments: [first, second], sessionDirectory: folder, boundary: "TestBoundary42")
         let body = try Data(contentsOf: encoded.fileURL)
         let text = String(decoding: body, as: UTF8.self)
-        assert(Int64(body.count) == encoded.contentLength)
-        assert(encoded.contentType == "multipart/form-data; boundary=TestBoundary42")
-        assert(text.contains("name=\"nrec\"\r\n\r\n697\r\n"))
-        assert(text.contains("name=\"destinazione-1\"\r\n\r\n/ht1/test/atto 1.pdf.p7m\r\n"))
-        assert(text.contains("name=\"destinazione-2\""))
-        assert(text.contains("name=\"file-1\"; filename=\"atto 1.pdf.p7m\""))
-        assert(text.contains("Content-Type: application/x-pkcs7-mime\r\n\r\n"))
-        assert(body.range(of: firstBytes) != nil && body.range(of: secondBytes) != nil)
-        assert(text.hasSuffix("--TestBoundary42--\r\n"))
+        XCTAssert(Int64(body.count) == encoded.contentLength)
+        XCTAssert(encoded.contentType == "multipart/form-data; boundary=TestBoundary42")
+        XCTAssert(text.contains("name=\"nrec\"\r\n\r\n697\r\n"))
+        XCTAssert(text.contains("name=\"destinazione-1\"\r\n\r\n/ht1/test/atto 1.pdf.p7m\r\n"))
+        XCTAssert(text.contains("name=\"destinazione-2\""))
+        XCTAssert(text.contains("name=\"file-1\"; filename=\"atto 1.pdf.p7m\""))
+        XCTAssert(text.contains("Content-Type: application/x-pkcs7-mime\r\n\r\n"))
+        XCTAssert(body.range(of: firstBytes) != nil && body.range(of: secondBytes) != nil)
+        XCTAssert(text.hasSuffix("--TestBoundary42--\r\n"))
         let dest1 = text.range(of: "name=\"destinazione-1\"")!.lowerBound
         let dest2 = text.range(of: "name=\"destinazione-2\"")!.lowerBound
         let file1 = text.range(of: "name=\"file-1\"")!.lowerBound
         let file2 = text.range(of: "name=\"file-2\"")!.lowerBound
-        assert(dest1 < dest2 && dest2 < file1 && file1 < file2)
-        assert(!text.contains("ver_plugin") && !text.contains("zipfirma"))
+        XCTAssert(dest1 < dest2 && dest2 < file1 && file1 < file2)
+        XCTAssert(!text.contains("ver_plugin") && !text.contains("zipfirma"))
 
         func rejects(_ record: String = "697", _ list: [HalleySigningAttachment],
                      boundary: String = "TestBoundary42") -> Bool {
@@ -46,26 +48,26 @@ import FoundationNetworking
                 return false
             } catch { return true }
         }
-        assert(rejects("abc", [first]))
-        assert(rejects("697\r\nInjected", [first]))
-        assert(rejects("697", [first], boundary: "bad\r\n"))
-        assert(rejects("697", []))
-        assert(rejects("697", [first, first]))
-        assert(rejects("697", [HalleySigningAttachment(localURL: first.localURL,
+        XCTAssert(rejects("abc", [first]))
+        XCTAssert(rejects("697\r\nInjected", [first]))
+        XCTAssert(rejects("697", [first], boundary: "bad\r\n"))
+        XCTAssert(rejects("697", []))
+        XCTAssert(rejects("697", [first, first]))
+        XCTAssert(rejects("697", [HalleySigningAttachment(localURL: first.localURL,
                                                        filename: "bad\"\r\nheader.p7m",
                                                        destinationPath: first.destinationPath)]))
-        assert(rejects("697", [HalleySigningAttachment(localURL: first.localURL,
+        XCTAssert(rejects("697", [HalleySigningAttachment(localURL: first.localURL,
                                                        filename: first.filename,
                                                        destinationPath: "/ht1/../evil")]))
         let outside = fm.temporaryDirectory.appendingPathComponent("OutsideFirma-\(UUID().uuidString).p7m")
         try firstBytes.write(to: outside)
         defer { try? fm.removeItem(at: outside) }
-        assert(rejects("697", [HalleySigningAttachment(localURL: outside,
+        XCTAssert(rejects("697", [HalleySigningAttachment(localURL: outside,
                                                        filename: "other.p7m",
                                                        destinationPath: "/ht1/test/other.p7m")]))
         let link = folder.appendingPathComponent("link.p7m")
         try fm.createSymbolicLink(at: link, withDestinationURL: first.localURL)
-        assert(rejects("697", [HalleySigningAttachment(localURL: link, filename: "link.p7m",
+        XCTAssert(rejects("697", [HalleySigningAttachment(localURL: link, filename: "link.p7m",
                                                        destinationPath: "/ht1/test/link.p7m")]))
 
         func response(_ code: Int, _ url: String = "https://alpha.halleyas.com/HH0:HHSHBROW.HBL") -> HTTPURLResponse {
@@ -76,26 +78,26 @@ import FoundationNetworking
         func evaluate(_ r: HTTPURLResponse?, _ d: Data? = Data(), _ e: Error? = nil) -> HalleySigningUploadOutcome {
             HalleySigningUploadOutcomePolicy.evaluate(response: r, body: d, error: e, expectedHost: host)
         }
-        assert(evaluate(response(200)) == .transportSucceeded)
-        assert(evaluate(response(200), Data("ERROR: documento non acquisito".utf8)) == .rejectedByServer)
-        assert(evaluate(response(200), Data("{\"success\":false,\"message\":\"x\"}".utf8)) == .rejectedByServer)
-        assert(evaluate(response(200), Data("{\"Success\":\"false\"}".utf8)) == .rejectedByServer)
-        assert(evaluate(response(200), Data("{\"error\":\"firma non valida\"}".utf8)) == .rejectedByServer)
-        assert(evaluate(response(200), Data("  Errore: destinazione".utf8)) == .rejectedByServer)
-        assert(evaluate(response(200), Data("{\"success\":true,\"error\":null}".utf8)) == .transportSucceeded)
-        assert(evaluate(response(200), Data("{\"success\":true,\"error\":\"\"}".utf8)) == .transportSucceeded)
-        assert(evaluate(response(200), Data("<html><body>Errorless page</body></html>".utf8)) == .transportSucceeded)
-        assert(evaluate(response(200), Data("Erroneous-but-not-error".utf8)) == .transportSucceeded)
-        assert(evaluate(response(200), Data("OK".utf8)) == .transportSucceeded)
-        assert(evaluate(response(201)) == .uncertain(.unexpectedStatus))
-        assert(evaluate(response(204)) == .uncertain(.unexpectedStatus))
-        assert(evaluate(response(302)) == .uncertain(.unexpectedStatus))
-        assert(evaluate(response(500)) == .uncertain(.unexpectedStatus))
-        assert(evaluate(response(200, "https://beta.halleyas.com/HH0:HHSHBROW.HBL")) == .uncertain(.unexpectedEndpoint))
-        assert(evaluate(response(200, "https://alpha.halleyas.com/other")) == .uncertain(.unexpectedEndpoint))
-        assert(evaluate(response(200), Data(), URLError(.timedOut)) == .uncertain(.transport))
-        assert(evaluate(response(200), Data(repeating: 0, count: 65537)) == .uncertain(.invalidResponse))
-        assert(evaluate(response(200), nil) == .uncertain(.invalidResponse))
+        XCTAssert(evaluate(response(200)) == .transportSucceeded)
+        XCTAssert(evaluate(response(200), Data("ERROR: documento non acquisito".utf8)) == .rejectedByServer)
+        XCTAssert(evaluate(response(200), Data("{\"success\":false,\"message\":\"x\"}".utf8)) == .rejectedByServer)
+        XCTAssert(evaluate(response(200), Data("{\"Success\":\"false\"}".utf8)) == .rejectedByServer)
+        XCTAssert(evaluate(response(200), Data("{\"error\":\"firma non valida\"}".utf8)) == .rejectedByServer)
+        XCTAssert(evaluate(response(200), Data("  Errore: destinazione".utf8)) == .rejectedByServer)
+        XCTAssert(evaluate(response(200), Data("{\"success\":true,\"error\":null}".utf8)) == .transportSucceeded)
+        XCTAssert(evaluate(response(200), Data("{\"success\":true,\"error\":\"\"}".utf8)) == .transportSucceeded)
+        XCTAssert(evaluate(response(200), Data("<html><body>Errorless page</body></html>".utf8)) == .transportSucceeded)
+        XCTAssert(evaluate(response(200), Data("Erroneous-but-not-error".utf8)) == .transportSucceeded)
+        XCTAssert(evaluate(response(200), Data("OK".utf8)) == .transportSucceeded)
+        XCTAssert(evaluate(response(201)) == .uncertain(.unexpectedStatus))
+        XCTAssert(evaluate(response(204)) == .uncertain(.unexpectedStatus))
+        XCTAssert(evaluate(response(302)) == .uncertain(.unexpectedStatus))
+        XCTAssert(evaluate(response(500)) == .uncertain(.unexpectedStatus))
+        XCTAssert(evaluate(response(200, "https://beta.halleyas.com/HH0:HHSHBROW.HBL")) == .uncertain(.unexpectedEndpoint))
+        XCTAssert(evaluate(response(200, "https://alpha.halleyas.com/other")) == .uncertain(.unexpectedEndpoint))
+        XCTAssert(evaluate(response(200), Data(), URLError(.timedOut)) == .uncertain(.transport))
+        XCTAssert(evaluate(response(200), Data(repeating: 0, count: 65537)) == .uncertain(.invalidResponse))
+        XCTAssert(evaluate(response(200), nil) == .uncertain(.invalidResponse))
         print("OK: firma multipart su file, binari invariati, controlli input ed esiti HTTP distinti dall'acquisizione.")
     }
 }

@@ -39,8 +39,7 @@ The executable's actual macOS minimum is checked against `Info.plist`, preventin
 Offline tests:
 
 ```bash
-xcrun swiftc HalleyCore.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests
-/tmp/halley-core-tests
+bash scripts/test_all.sh   # or: swift test
 ```
 
 ## GitHub Actions: manual runs only

@@ -1,6 +1,8 @@
 import Foundation
-@main struct CAdESServerPathTests {
-    static func main() throws {
+import XCTest
+@testable import HalleyMacCore
+final class CAdESServerPathTests: XCTestCase {
+    func testCAdESServerPath() throws {
         let host = "prova.halleyas.com"
         let inv = "halley://\(host)/HPlugin_2?tipofunz=esegui&fileistr=https://\(host)/halley/ht1/env/file.tmp&prot=https"
         func make(_ dst: String, arg8: String = "0") throws -> HalleyCAdESReturnContext {
@@ -8,12 +10,12 @@ import Foundation
             return try HalleyCAdESReturnContext.resolve(instructions:msg,invocation:inv,signedFilename:"DocumentoHalley.pdf.p7m")
         }
         let normal = try make("/ht1/env/document.x")
-        precondition(normal.destination == "/ht1/env/DocumentoHalley.pdf.p7m")
+        XCTAssert(normal.destination == "/ht1/env/DocumentoHalley.pdf.p7m")
         // Real diagnostic: absolute path without /ht1 root, env in middle, other extension.
         let alternate = try make("/server/share/env/outbox/filename.xyz")
-        precondition(alternate.destination == "/server/share/env/outbox/DocumentoHalley.pdf.p7m")
+        XCTAssert(alternate.destination == "/server/share/env/outbox/DocumentoHalley.pdf.p7m")
         let altPlain = try make("/server/share/env/outbox/filename.xyz",arg8:"1")
-        precondition(altPlain.destination == alternate.destination)
+        XCTAssert(altPlain.destination == alternate.destination)
         for hostile in [
             "/server/share/other/outbox/filename.xyz",
             "/server/share/env/env/filename.xyz",

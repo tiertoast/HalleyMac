@@ -1,27 +1,29 @@
 import Foundation
+import XCTest
+@testable import HalleyMacCore
 
-@main struct LocalSignatureInputTests {
-    static func main() throws {
+final class LocalSignatureInputTests: XCTestCase {
+    func testLocalSignatureInput() throws {
         let host = "comuneprova.halleyas.com"
         let pdf = "https://\(host)/halley//ht1/abc/INPUT.PDF"
         let message = "nrec=1234&funz=firma&arg1=\(pdf)&arg2=TESTO%INUSUALE=CON%TOKENS\r\necc&arg9=https://another.invalid/unused.zip&argx=ignored&funz=fdele&arg1=C:%5Ctemp%5Coutfirma.txt"
         let local = try HalleyLocalSignatureInput.parse(message, host: host)
-        assert(local.recordID == "1234")
-        assert(local.pdfURL.host == host)
-        assert(local.pdfURL.pathExtension.lowercased() == "pdf")
+        XCTAssert(local.recordID == "1234")
+        XCTAssert(local.pdfURL.host == host)
+        XCTAssert(local.pdfURL.pathExtension.lowercased() == "pdf")
         let encoded = message.replacingOccurrences(of: pdf, with: pdf.addingPercentEncoding(withAllowedCharacters: .alphanumerics)!)
         let parsedEncoded = try HalleyLocalSignatureInput.parse(encoded, host: host)
-        assert(parsedEncoded.pdfURL == local.pdfURL)
-        assert(parsedEncoded.recordID == local.recordID)
+        XCTAssert(parsedEncoded.pdfURL == local.pdfURL)
+        XCTAssert(parsedEncoded.recordID == local.recordID)
 
-        assert(local.kind == .pdf)
+        XCTAssert(local.kind == .pdf)
         // .p7m gia' firmato (Halley Cloud, 2026-12-15): stesso comando funz=firma.
         let envelope = try HalleyLocalSignatureInput.parse(
             message.replacingOccurrences(of: "INPUT.PDF", with: "FTPC000001.p7m"), host: host)
-        assert(envelope.kind == .signedEnvelope)
-        assert(envelope.sourceURL.lastPathComponent == "FTPC000001.p7m")
+        XCTAssert(envelope.kind == .signedEnvelope)
+        XCTAssert(envelope.sourceURL.lastPathComponent == "FTPC000001.p7m")
 
-        assert(local.halleyPIN == nil, "arg2 senza riga firma_digitale.exe: nessun PIN")
+        XCTAssert(local.halleyPIN == nil, "arg2 senza riga firma_digitale.exe: nessun PIN")
         // PIN digitato in Halley e riportato in arg2 (valori fittizi).
         func command(_ file: String, _ pin: String, extra: String = "") -> String {
             "firma_digitale.exe 4 \"bit4ipki.dll\" \"0\" \"C:\\h\\tmp\\\(file)\" \"\(pin)\" \"c:\\h\\tmp\" \"\" \"\"\(extra) \"c:\\h\\tmp\\outfirma.txt\""
@@ -30,17 +32,17 @@ import Foundation
             try! HalleyLocalSignatureInput.parse("nrec=1&funz=firma&arg1=\(pdf)&arg2=\(arg2)&arg3=4.4.1.0\nnrec=2&funz=fdele&arg1=c:\\h\\log.txt&arg2=0",
                                                host: host).halleyPIN
         }
-        assert(pin(command("INPUT.PDF", "16012002")) == "16012002")
-        assert(pin(command("input.pdf", "12345678")) == "12345678")
-        assert(pin(command("ALTRO.PDF", "16012002")) == nil, "File diverso da arg1: PIN ignorato")
-        assert(pin(command("INPUT.PDF", "")) == nil)
-        assert(pin(command("INPUT.PDF", "123")) == nil)
-        assert(pin(command("INPUT.PDF", "12 34")) == nil)
-        assert(pin(command("INPUT.PDF", "16012002", extra: " \"in più\"")) == nil, "Forma inattesa: PIN ignorato")
-        assert(pin("altro.exe 4 \"a\" \"0\" \"C:\\h\\INPUT.PDF\" \"16012002\" \"c\" \"\" \"\" \"o\"") == nil)
-        assert(pin("0") == nil)
+        XCTAssert(pin(command("INPUT.PDF", "16012002")) == "16012002")
+        XCTAssert(pin(command("input.pdf", "12345678")) == "12345678")
+        XCTAssert(pin(command("ALTRO.PDF", "16012002")) == nil, "File diverso da arg1: PIN ignorato")
+        XCTAssert(pin(command("INPUT.PDF", "")) == nil)
+        XCTAssert(pin(command("INPUT.PDF", "123")) == nil)
+        XCTAssert(pin(command("INPUT.PDF", "12 34")) == nil)
+        XCTAssert(pin(command("INPUT.PDF", "16012002", extra: " \"in più\"")) == nil, "Forma inattesa: PIN ignorato")
+        XCTAssert(pin("altro.exe 4 \"a\" \"0\" \"C:\\h\\INPUT.PDF\" \"16012002\" \"c\" \"\" \"\" \"o\"") == nil)
+        XCTAssert(pin("0") == nil)
         let withPIN = try HalleyLocalSignatureInput.parse("nrec=1&funz=firma&arg1=\(pdf)&arg2=\(command("INPUT.PDF", "16012002"))", host: host)
-        assert(!String(describing: withPIN).contains("16012002") && !String(reflecting: withPIN).contains("16012002"),
+        XCTAssert(!String(describing: withPIN).contains("16012002") && !String(reflecting: withPIN).contains("16012002"),
                "Il PIN non compare nella descrizione")
 
         func rejects(_ label: String, _ text: String, host checkHost: String = host) {

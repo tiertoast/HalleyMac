@@ -44,7 +44,9 @@ xcrun swiftc -target "arm64-apple-macosx${MIN_MACOS}" -O ${SIGNUM_SWIFT_FLAGS[@]
   HalleyProtectedOperation.swift \
   HalleyOperationKeychain.swift HalleyDocumentStore.swift \
   HalleyEventLogger.swift HalleyNotificationService.swift \
-  HalleyAboutWindow.swift HalleyPreferencesWindow.swift main.swift \
+  HalleyAboutWindow.swift HalleyPreferencesWindow.swift \
+  HalleyAppDelegate.swift HalleyAppDelegate+Menu.swift HalleyAppDelegate+Recovery.swift \
+  HalleyAppDelegate+Instructions.swift HalleyAppDelegate+Word.swift HalleyAppDelegate+Upload.swift main.swift \
   -o "$APP/Contents/MacOS/HalleyMac"
 # Verifica il requisito del Mach-O reale, non soltanto quello dichiarato nel plist.
 BUILT_MIN_MACOS="$(/usr/bin/otool -l "$APP/Contents/MacOS/HalleyMac" | /usr/bin/awk '/cmd LC_BUILD_VERSION/ { found=1; next } found && $1=="minos" { print $2; exit }')"
