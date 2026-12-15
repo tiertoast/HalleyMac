@@ -359,11 +359,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
               let signedName = HalleyCAdESSignedFilename.fromSourceURL(sourceURL) else {
             throw Failure.invalidPDF
         }
-        guard let support = FileManager.default.urls(for: .applicationSupportDirectory,
-                                                     in: .userDomainMask).first else {
-            throw Failure.cannotSave
-        }
-        let root = storageRoot ?? support.appendingPathComponent("HalleyMac/Firme-CAdES-Test", isDirectory: true)
+        guard let root = storageRoot ?? HalleyCAdESStorage.root() else { throw Failure.cannotSave }
         let folder = root.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true,
                                                 attributes: [.posixPermissions: 0o700])

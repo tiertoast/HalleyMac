@@ -3,7 +3,7 @@ import CryptoKit
 import Security
 
 // Portachiavi CAdES separato dalla gestione Word.
-// La copia .p7m vive nella cartella privata Firme-CAdES-Test/<UUID>.
+// La copia .p7m vive nella cartella privata Firme-CAdES/<UUID> (HalleyCAdESStorage).
 // Solo identificativo Halley, host, hash e stato sono persistiti qui.
 final class HalleyCAdESUploadKeychain {
     static let shared = HalleyCAdESUploadKeychain()
@@ -37,11 +37,7 @@ final class HalleyCAdESUploadKeychain {
 
     // Dopo la verifica CMS eseguita da Signum. Non tocca Word e non invia nulla.
     func registerSignedFile(_ file: URL, host: String, recordID: String) throws {
-        let fm = FileManager.default
-        guard let support = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
-            throw problem(errSecParam)
-        }
-        let root = support.appendingPathComponent("HalleyMac/Firme-CAdES-Test", isDirectory: true)
+        guard let root = HalleyCAdESStorage.root() else { throw problem(errSecParam) }
         let folder = file.deletingLastPathComponent()
         // Il firmato deve avere il nome derivato dall'originale presente nella
         // medesima cartella privata (PDF accanto, .p7m cofirmato in Originale/).
