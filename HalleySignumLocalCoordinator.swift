@@ -26,6 +26,8 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
     private var popup = NSPopUpButton()
     private var pin = NSSecureTextField()
     private var status = NSTextField(wrappingLabelWithString: "")
+    private var spinner = NSProgressIndicator()
+    private var offered: (certificates: Int, existing: Int?)?
     private var approve = NSButton()
     private var cancel = NSButton()
     private var state = HalleySigningSessionState()
@@ -60,6 +62,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
         assert(Thread.isMainThread)
         guard window == nil else { window?.makeKeyAndOrderFront(nil); return }
         state = HalleySigningSessionState(); generation = UUID(); let current = generation
+        offered = nil
         signedCompletion = completion
         sourceKind = kind
         providedPIN = halleyPIN; usedProvidedPIN = false
@@ -83,55 +86,164 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
         }
     }
 
+    enum StatusTone { case progress, info, warning, error }
+
+    /// Testo di stato con tono visivo: rotella durante le attese, arancio per
+    /// gli avvisi (più certificati), rosso per errori ed esiti incerti.
+    private func setStatus(_ text: String, _ tone: StatusTone) {
+        status.stringValue = text
+        switch tone {
+        case .progress, .info: status.textColor = .labelColor
+        case .warning: status.textColor = .systemOrange
+        case .error: status.textColor = .systemRed
+        }
+        if tone == .progress { spinner.isHidden = false; spinner.startAnimation(nil) }
+        else { spinner.stopAnimation(nil); spinner.isHidden = true }
+    }
+
+    /// "host — /percorso/file.p7m" → host e nome del file restituito.
+    static func splitDestination(_ destination: String) -> (host: String, file: String) {
+        let parts = destination.components(separatedBy: " — ")
+        guard parts.count == 2 else { return (destination, "") }
+        let file = (parts[1] as NSString).lastPathComponent
+        return (parts[0], file.isEmpty ? parts[1] : file)
+    }
+
     private func showWindow(document: String, destination: String) {
-        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 650, height: 460),
+        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: 300),
                          styleMask: [.titled, .closable], backing: .buffered, defer: false)
         w.title = "HalleyMac — Firma documento"; w.isReleasedWhenClosed = false; w.delegate = self
+
+        // Intestazione: icona, titolo e tipo di operazione.
+        let icon = NSImageView(image: NSApp.applicationIconImage ?? NSImage())
+        icon.imageScaling = .scaleProportionallyUpOrDown
         let title = NSTextField(labelWithString: sourceKind == .pdf ? "Firma e restituisci a Halley"
-                                                                   : "Aggiungi firma e restituisci a Halley")
-        title.font = .boldSystemFont(ofSize: 18)
-        let details = NSTextField(wrappingLabelWithString: "Documento: \(document)\nDestinazione: \(destination)")
-        details.isSelectable = true; details.maximumNumberOfLines = 3; details.toolTip = details.stringValue
+                                                                   : "Aggiungi una firma e restituisci a Halley")
+        title.font = .boldSystemFont(ofSize: 15)
+        let subtitle = NSTextField(labelWithString: sourceKind == .pdf
+            ? "Firma CAdES del documento PDF"
+            : "Cofirma: il documento è già firmato, le firme esistenti restano invariate")
+        subtitle.font = .systemFont(ofSize: 12); subtitle.textColor = .secondaryLabelColor
+        let titles = NSStackView(views: [title, subtitle])
+        titles.orientation = .vertical; titles.alignment = .leading; titles.spacing = 2
+        let header = NSStackView(views: [icon, titles])
+        header.orientation = .horizontal; header.alignment = .centerY; header.spacing = 12
+
+        // Dettagli in griglia: etichette a destra, valori a sinistra.
+        let target = Self.splitDestination(destination)
+        let documentValue = Self.value(document, bold: true)
+        let hostValue = Self.value(target.host)
+        let fileValue = Self.value(target.file)
+        hostValue.toolTip = destination; fileValue.toolTip = destination
         popup = NSPopUpButton(); popup.isEnabled = false
+        popup.addItem(withTitle: "Ricerca dei certificati…")
         pin = NSSecureTextField(); pin.placeholderString = "PIN del token"; pin.isEnabled = false
         // Con il PIN gia' digitato in Halley la casella resta nascosta: basta
         // controllare il certificato e confermare. «Usa un altro PIN» la riapre.
-        pinNote = NSTextField(labelWithString: "PIN: quello inserito in Halley")
-        pinNote.font = .systemFont(ofSize: 12); pinNote.textColor = .secondaryLabelColor
+        pinNote = NSTextField(labelWithString: "PIN inserito in Halley")
         otherPIN = NSButton(title: "Usa un altro PIN", target: self, action: #selector(showPINField))
-        otherPIN.bezelStyle = .inline; otherPIN.isEnabled = false
-        let pinRow = NSStackView(views: [pinNote, otherPIN]); pinRow.orientation = .horizontal
-        pin.isHidden = providedPIN != nil; pinRow.isHidden = providedPIN == nil
-        status = NSTextField(wrappingLabelWithString: "Preparazione del documento e ricerca dei certificati…")
+        otherPIN.isBordered = false; otherPIN.isEnabled = false
+        otherPIN.attributedTitle = NSAttributedString(string: "Usa un altro PIN", attributes: [
+            .foregroundColor: NSColor.linkColor, .font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)])
+        let pinRow = NSStackView(views: [pinNote, otherPIN, pin])
+        pinRow.orientation = .horizontal; pinRow.spacing = 8
+        pin.isHidden = providedPIN != nil; pinNote.isHidden = providedPIN == nil; otherPIN.isHidden = providedPIN == nil
+
+        let grid = NSGridView(views: [
+            [Self.label("Documento"), documentValue],
+            [Self.label("Invio a"), hostValue],
+            [Self.label("File restituito"), fileValue],
+            [Self.label("Certificato"), popup],
+            [Self.label("PIN"), pinRow],
+        ])
+        grid.rowSpacing = 8; grid.columnSpacing = 12
+        grid.column(at: 0).xPlacement = .trailing
+        grid.rowAlignment = .firstBaseline
+        grid.row(at: 3).yPlacement = .center; grid.row(at: 4).yPlacement = .center
+
+        // Stato con rotella, poi consenso esplicito in piccolo.
+        spinner = NSProgressIndicator(); spinner.style = .spinning; spinner.controlSize = .small
+        spinner.isDisplayedWhenStopped = false
+        status = NSTextField(wrappingLabelWithString: "")
+        let statusRow = NSStackView(views: [spinner, status])
+        statusRow.orientation = .horizontal; statusRow.alignment = .top; statusRow.spacing = 8
+        setStatus("Preparazione del documento e ricerca dei certificati…", .progress)
         let consent = NSTextField(wrappingLabelWithString: sourceKind == .pdf
             ? "Con «Firma e carica» autorizzi la firma del documento e un solo invio del .p7m alla destinazione indicata."
-            : "Il documento è già firmato. Con «Firma e carica» aggiungi una firma parallela nella stessa busta .p7m (le firme esistenti restano invariate) e autorizzi un solo invio alla destinazione indicata.")
-        consent.font = .systemFont(ofSize: 12)
+            : "Con «Firma e carica» aggiungi una firma parallela nella stessa busta .p7m e autorizzi un solo invio alla destinazione indicata.")
+        consent.font = .systemFont(ofSize: 11); consent.textColor = .secondaryLabelColor
+
+        // Pulsanti in basso a destra, come nelle finestre di sistema.
         approve = NSButton(title: "Firma e carica", target: self, action: #selector(signAndUpload))
         approve.bezelStyle = .rounded; approve.isEnabled = false; approve.keyEquivalent = "\r"
         cancel = NSButton(title: "Annulla", target: self, action: #selector(cancelPressed))
         cancel.bezelStyle = .rounded; cancel.keyEquivalent = "\u{1b}"
-        let buttons = NSStackView(views: [cancel, approve]); buttons.orientation = .horizontal
-        let stack = NSStackView(views: [title, details, popup, pinRow, pin, consent, status, buttons])
-        stack.orientation = .vertical; stack.alignment = .leading; stack.spacing = 14
+        let spacer = NSView(); spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        let buttons = NSStackView(views: [spacer, cancel, approve]); buttons.orientation = .horizontal
+
+        let separator = NSBox(); separator.boxType = .separator
+        let stack = NSStackView(views: [header, grid, separator, statusRow, consent, buttons])
+        stack.orientation = .vertical; stack.alignment = .leading; stack.spacing = 16
+        stack.setCustomSpacing(12, after: statusRow)
+        stack.edgeInsets = NSEdgeInsets(top: 20, left: 24, bottom: 20, right: 24)
         stack.translatesAutoresizingMaskIntoConstraints = false
-        w.contentView!.addSubview(stack)
+        let content = w.contentView!
+        content.addSubview(stack)
+        let inner = { (v: NSView) in v.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -48) }
         NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: w.contentView!.leadingAnchor, constant: 24),
-            stack.trailingAnchor.constraint(equalTo: w.contentView!.trailingAnchor, constant: -24),
-            stack.topAnchor.constraint(equalTo: w.contentView!.topAnchor, constant: 20),
-            stack.bottomAnchor.constraint(lessThanOrEqualTo: w.contentView!.bottomAnchor, constant: -20),
-            popup.widthAnchor.constraint(equalTo: stack.widthAnchor),
-            pin.widthAnchor.constraint(equalToConstant: 300)
+            stack.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+            stack.topAnchor.constraint(equalTo: content.topAnchor),
+            stack.bottomAnchor.constraint(equalTo: content.bottomAnchor),
+            stack.widthAnchor.constraint(equalToConstant: 560),
+            icon.widthAnchor.constraint(equalToConstant: 48), icon.heightAnchor.constraint(equalToConstant: 48),
+            inner(grid), inner(separator), inner(statusRow), inner(consent), inner(buttons),
+            popup.widthAnchor.constraint(equalToConstant: 360),
+            pin.widthAnchor.constraint(equalToConstant: 200),
+            approve.widthAnchor.constraint(greaterThanOrEqualToConstant: 110),
+            cancel.widthAnchor.constraint(greaterThanOrEqualToConstant: 90),
         ])
+        for v in [documentValue, hostValue, fileValue] {
+            v.widthAnchor.constraint(lessThanOrEqualToConstant: 360).isActive = true
+        }
+        w.setContentSize(stack.fittingSize)
         w.center(); window = w; w.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
 
+    private static func label(_ text: String) -> NSTextField {
+        let field = NSTextField(labelWithString: text)
+        field.textColor = .secondaryLabelColor; field.alignment = .right
+        return field
+    }
+    private static func value(_ text: String, bold: Bool = false) -> NSTextField {
+        let field = NSTextField(labelWithString: text)
+        field.font = bold ? .boldSystemFont(ofSize: NSFont.systemFontSize) : .systemFont(ofSize: NSFont.systemFontSize)
+        field.lineBreakMode = .byTruncatingMiddle; field.isSelectable = true
+        field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return field
+    }
+
     @objc private func showPINField() {
-        pin.isHidden = false; otherPIN.isEnabled = false
-        pinNote.stringValue = "PIN: inseriscilo qui sotto"
+        pin.isHidden = false; pinNote.isHidden = true; otherPIN.isHidden = true
         window?.makeFirstResponder(pin)
+        if approve.isEnabled { showReadyMessage() }
+    }
+
+    private func showReadyMessage() {
+        guard let offered else { return }
+        let message = Self.readyMessage(certificates: offered.certificates, existingSignatures: offered.existing,
+                                        pinFromHalley: pin.isHidden)
+        setStatus(message, .info)
+        // Solo l'avviso sui certificati multipli in evidenza, il resto in colore normale.
+        let styled = NSMutableAttributedString(string: message, attributes: [
+            .foregroundColor: NSColor.labelColor, .font: NSFont.systemFont(ofSize: NSFont.systemFontSize)])
+        let warning = (message as NSString).range(of: "Attenzione:[^\n]*", options: .regularExpression)
+        if warning.location != NSNotFound {
+            styled.addAttributes([.foregroundColor: NSColor.systemOrange,
+                                  .font: NSFont.systemFont(ofSize: NSFont.systemFontSize, weight: .semibold)], range: warning)
+        }
+        status.attributedStringValue = styled
     }
 
     @objc private func signAndUpload() {
@@ -140,11 +252,11 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
         let chosen = typed ? pin.stringValue : (pin.isHidden ? providedPIN ?? "" : "")
         guard !chosen.isEmpty, chosen.utf8.count <= 64,
               !chosen.utf8.contains(where: { [0,10,13].contains($0) }) else {
-            status.stringValue = "Inserisci un PIN valido nella casella protetta."; return
+            setStatus("Inserisci un PIN valido nella casella protetta.", .warning); return
         }
         guard popup.indexOfSelectedItem >= 0, state.approve() else { return }
         approve.isEnabled = false; popup.isEnabled = false; pin.isEnabled = false; otherPIN.isEnabled = false
-        status.stringValue = "Firma del documento e verifica dell’integrità CMS…"
+        setStatus("Firma del documento e verifica dell’integrità CMS…", .progress)
         usedProvidedPIN = !typed
         var selection = BridgeSessionSelection(index: popup.indexOfSelectedItem, pin: chosen)
         pin.stringValue = ""; providedPIN = nil
@@ -157,7 +269,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
         } catch {
             child?.terminate()
             // Wait for the supervised helper's final private-operation outcome.
-            status.stringValue = "Verifica dell’esito della firma in corso…"
+            setStatus("Verifica dell’esito della firma in corso…", .progress)
         }
     }
 
@@ -165,7 +277,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
         if state.phase == .stopped { closeWindow(); return }
         guard state.cancel() else { return }
         approve.isEnabled = false; cancel.isEnabled = false; pin.stringValue = ""
-        status.stringValue = "Annullamento e verifica dell’esito in corso…"
+        setStatus("Annullamento e verifica dell’esito in corso…", .progress)
         try? inputPipe?.fileHandleForWriting.close()
         if let child { child.terminate() }
         else { fail(Failure.cancelled) }
@@ -192,27 +304,27 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
         }
         parts.append(pinFromHalley ? "Verrà usato il PIN inserito in Halley: premi «Firma e carica» per confermare."
                                    : "Inserisci il PIN e premi «Firma e carica».")
-        return parts.joined(separator: " ")
+        return parts.joined(separator: "\n")
     }
 
     private func fail(_ error: Error) {
         state.stop(); pin.stringValue = ""; pin.isEnabled = false; popup.isEnabled = false
         providedPIN = nil; otherPIN.isEnabled = false
         approve.isEnabled = false; cancel.title = "Chiudi"; cancel.isEnabled = true
-        status.stringValue = error.localizedDescription
+        setStatus(error.localizedDescription, .error)
         let callback = signedCompletion; signedCompletion = nil; callback?(.failure(error))
     }
     func uploadFailed(uncertain: Bool) {
         fail(uncertain ? Failure.signingUncertain : Failure.invalidOutput)
-        status.stringValue = uncertain
+        setStatus(uncertain
             ? "Esito del caricamento incerto. Verifica il documento in Halley prima di ripetere. Copie locali conservate; nessun reinvio automatico."
-            : "Caricamento non avviato: integrità, destinazione o stato protetto non disponibili, oppure invio già tentato. Copie locali conservate."
+            : "Caricamento non avviato: integrità, destinazione o stato protetto non disponibili, oppure invio già tentato. Copie locali conservate.", .error)
     }
     // HTTP 200 con errore applicativo esplicito: nessuna notifica di successo,
     // nessun reinvio automatico (lo stato protetto resta già tentato).
     func uploadRejected() {
         fail(Failure.invalidOutput)
-        status.stringValue = "Halley ha risposto segnalando un errore: il documento firmato potrebbe non essere stato acquisito. Verifica nel portale prima di ripetere. Copie locali conservate; nessun reinvio automatico."
+        setStatus("Halley ha risposto segnalando un errore: il documento firmato potrebbe non essere stato acquisito. Verifica nel portale prima di ripetere. Copie locali conservate; nessun reinvio automatico.", .error)
     }
     func uploadSucceeded() {
         guard state.succeed() else { return }
@@ -274,11 +386,11 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
                 do {
                     let offer = try JSONDecoder().decode(BridgeSessionOffer.self, from: self.offerBytes)
                     guard offer.valid, self.state.ready() else { throw Failure.signingFailed }
-                    self.popup.addItems(withTitles: offer.certificates)
+                    self.popup.removeAllItems(); self.popup.addItems(withTitles: offer.certificates)
                     self.popup.isEnabled = true; self.pin.isEnabled = true; self.approve.isEnabled = true
                     self.otherPIN.isEnabled = self.pin.isHidden
-                    self.status.stringValue = Self.readyMessage(certificates: offer.certificates.count,
-                        existingSignatures: offer.existingSignatures, pinFromHalley: self.pin.isHidden)
+                    self.offered = (offer.certificates.count, offer.existingSignatures)
+                    self.showReadyMessage()
                     self.window?.makeFirstResponder(self.pin.isHidden ? self.approve : self.pin)
                 } catch { try? self.inputPipe?.fileHandleForWriting.close(); self.child?.terminate() }
             }
@@ -298,7 +410,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
                     self.fail(self.state.cancellationRequested ? Failure.cancelled : Failure.signingFailed)
                     if !self.state.cancellationRequested && self.usedProvidedPIN {
                         // Un solo tentativo: un PIN errato ripetuto blocca il token.
-                        self.status.stringValue = "Firma non riuscita. Se il token ha rifiutato il PIN inserito in Halley, riprova da Halley digitando il PIN corretto: dopo pochi tentativi errati il token si blocca. Nessun documento inviato."
+                        self.setStatus("Firma non riuscita. Se il token ha rifiutato il PIN inserito in Halley, riprova da Halley digitando il PIN corretto: dopo pochi tentativi errati il token si blocca. Nessun documento inviato.", .error)
                     }
                     return
                 case .success: break
@@ -310,7 +422,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
                           HalleySignumLocalValidation.plausibleP7M(try Data(contentsOf: output)) else {
                         throw Failure.invalidOutput
                     }
-                    self.status.stringValue = "Documento firmato e verificato. Caricamento su Halley…"
+                    self.setStatus("Documento firmato e verificato. Caricamento su Halley…", .progress)
                     self.cancel.isEnabled = false
                     let callback = self.signedCompletion; self.signedCompletion = nil
                     callback?(.success(output))
