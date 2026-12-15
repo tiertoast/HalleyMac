@@ -28,6 +28,9 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
     private var status = NSTextField(wrappingLabelWithString: "")
     private var spinner = NSProgressIndicator()
     private var offered: (certificates: Int, existing: Int?)?
+    // Token non collegato: stessi percorsi per «Riprova», nessun nuovo download.
+    private var lastLaunch: (helper: URL, input: URL, output: URL, kind: HalleySignatureSourceKind)?
+    private var retryPending = false
     private var approve = NSButton()
     private var cancel = NSButton()
     private var state = HalleySigningSessionState()
@@ -47,9 +50,13 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
     private let helperOverride: URL?
     private let storageRoot: URL?
     private let notifySuccess: () -> Void
-    init(helperURL: URL? = nil, storageRoot: URL? = nil,
+    private let defaults: UserDefaults
+    /// Etichetta pubblica (titolare — dispositivo) dell'ultimo certificato usato. Mai il PIN.
+    static let lastCertificateKey = "SignumLocalLastCertificate"
+    init(helperURL: URL? = nil, storageRoot: URL? = nil, defaults: UserDefaults = .standard,
          notifySuccess: @escaping () -> Void = { HalleyNotificationService.shared.notifyAcknowledgedUpload(cades: true) }) {
         self.helperOverride = helperURL; self.storageRoot = storageRoot; self.notifySuccess = notifySuccess
+        self.defaults = defaults
         super.init()
     }
     var isBusy: Bool { window != nil }
@@ -62,7 +69,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
         assert(Thread.isMainThread)
         guard window == nil else { window?.makeKeyAndOrderFront(nil); return }
         state = HalleySigningSessionState(); generation = UUID(); let current = generation
-        offered = nil
+        offered = nil; lastLaunch = nil; retryPending = false
         signedCompletion = completion
         sourceKind = kind
         providedPIN = halleyPIN; usedProvidedPIN = false
@@ -247,6 +254,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
     }
 
     @objc private func signAndUpload() {
+        if retryPending { retrySearch(); return }
         // PIN digitato qui se la casella e' visibile, altrimenti quello di Halley.
         let typed = !pin.isHidden && !pin.stringValue.isEmpty
         let chosen = typed ? pin.stringValue : (pin.isHidden ? providedPIN ?? "" : "")
@@ -258,6 +266,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
         approve.isEnabled = false; popup.isEnabled = false; pin.isEnabled = false; otherPIN.isEnabled = false
         setStatus("Firma del documento e verifica dell’integrità CMS…", .progress)
         usedProvidedPIN = !typed
+        if let title = popup.titleOfSelectedItem { defaults.set(title, forKey: Self.lastCertificateKey) }
         var selection = BridgeSessionSelection(index: popup.indexOfSelectedItem, pin: chosen)
         pin.stringValue = ""; providedPIN = nil
         defer { selection.pin = "" }
@@ -271,6 +280,22 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
             // Wait for the supervised helper's final private-operation outcome.
             setStatus("Verifica dell’esito della firma in corso…", .progress)
         }
+    }
+
+    /// Nessun token trovato: l'utente lo collega e preme «Riprova».
+    private func offerRetry() {
+        retryPending = true
+        approve.title = "Riprova"; approve.isEnabled = true
+        setStatus("Nessun token o smart card con un certificato di firma. Collega il dispositivo e premi «Riprova».", .warning)
+        window?.makeFirstResponder(approve)
+    }
+    private func retrySearch() {
+        guard let last = lastLaunch, state.phase == .loading, !state.cancellationRequested else { return }
+        retryPending = false
+        approve.title = "Firma e carica"; approve.isEnabled = false
+        setStatus("Ricerca dei certificati…", .progress)
+        do { try launch(helper: last.helper, input: last.input, output: last.output, kind: last.kind) }
+        catch { fail(Failure.missingHelper) }
     }
 
     @objc private func cancelPressed() {
@@ -291,6 +316,11 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
         providedPIN = nil
         signedCompletion = nil
     }
+    /// Preseleziona l'ultimo certificato usato se è ancora collegato, altrimenti il primo.
+    static func preferredCertificate(_ titles: [String], remembered: String?) -> Int {
+        remembered.flatMap { titles.firstIndex(of: $0) } ?? 0
+    }
+
     /// Riepilogo prima della conferma: certificato da controllare, token multipli, firme esistenti.
     static func readyMessage(certificates: Int, existingSignatures: Int?, pinFromHalley: Bool) -> String {
         var parts: [String] = []
@@ -308,6 +338,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
     }
 
     private func fail(_ error: Error) {
+        retryPending = false; approve.title = "Firma e carica"
         state.stop(); pin.stringValue = ""; pin.isEnabled = false; popup.isEnabled = false
         providedPIN = nil; otherPIN.isEnabled = false
         approve.isEnabled = false; cancel.title = "Chiudi"; cancel.isEnabled = true
@@ -338,11 +369,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
               let signedName = HalleyCAdESSignedFilename.fromSourceURL(sourceURL) else {
             throw Failure.invalidPDF
         }
-        guard let support = FileManager.default.urls(for: .applicationSupportDirectory,
-                                                     in: .userDomainMask).first else {
-            throw Failure.cannotSave
-        }
-        let root = storageRoot ?? support.appendingPathComponent("HalleyMac/Firme-CAdES-Test", isDirectory: true)
+        guard let root = storageRoot ?? HalleyCAdESStorage.root() else { throw Failure.cannotSave }
         let folder = root.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true,
                                                 attributes: [.posixPermissions: 0o700])
@@ -365,6 +392,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
     }
 
     private func launch(helper: URL, input: URL, output: URL, kind: HalleySignatureSourceKind) throws {
+        lastLaunch = (helper, input, output, kind)
         let process = Process(); process.executableURL = helper
         process.arguments = [kind == .pdf ? "--session-cades" : "--session-cades-cosign", input.path, output.path]
         let incoming = Pipe(), outgoing = Pipe()
@@ -387,6 +415,8 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
                     let offer = try JSONDecoder().decode(BridgeSessionOffer.self, from: self.offerBytes)
                     guard offer.valid, self.state.ready() else { throw Failure.signingFailed }
                     self.popup.removeAllItems(); self.popup.addItems(withTitles: offer.certificates)
+                    self.popup.selectItem(at: Self.preferredCertificate(offer.certificates,
+                        remembered: self.defaults.string(forKey: Self.lastCertificateKey)))
                     self.popup.isEnabled = true; self.pin.isEnabled = true; self.approve.isEnabled = true
                     self.otherPIN.isEnabled = self.pin.isHidden
                     self.offered = (offer.certificates.count, offer.existingSignatures)
@@ -406,6 +436,9 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
                 switch status {
                 case .uncertain: self.fail(Failure.signingUncertain); return
                 case .cancelled: self.fail(Failure.cancelled); return
+                case .noDevice:
+                    if self.state.cancellationRequested { self.fail(Failure.cancelled) } else { self.offerRetry() }
+                    return
                 case .failed:
                     self.fail(self.state.cancellationRequested ? Failure.cancelled : Failure.signingFailed)
                     if !self.state.cancellationRequested && self.usedProvidedPIN {

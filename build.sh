@@ -14,11 +14,20 @@ echo "Verifica e compilazione AppleScript per Word..."
 /usr/bin/osacompile -o "$APP/Contents/Resources/WordStatus.scpt" WordStatus.applescript
 # Mantiene licenza e avviso di copyright all'interno dell'app distribuita.
 cp LICENSE NOTICE "$APP/Contents/Resources/"
-echo "Generazione delle icone HalleyMac..."
+echo "Generazione del simbolo della barra dei menu..."
 ICON_TOOL_DIR="$(mktemp -d)"
 trap 'rm -rf "$ICON_TOOL_DIR"' EXIT
-xcrun swiftc -parse-as-library -O -framework AppKit IconFactory.swift -o "$ICON_TOOL_DIR/halley-icons"
-"$ICON_TOOL_DIR/halley-icons" "$APP/Contents/Resources" "Assets/AppIconApproved_1024.webp"
+xcrun swiftc -parse-as-library -O -framework AppKit IconFactory.swift HalleyCometGeometry.swift -o "$ICON_TOOL_DIR/halley-icons"
+"$ICON_TOOL_DIR/halley-icons" "$APP/Contents/Resources"
+# Icona dell'app: documento Icon Composer (Liquid Glass su macOS 26+, .icns per i
+# sistemi precedenti). actool genera AppIcon.icns e Assets.car.
+echo "Compilazione icona (Icon Composer)..."
+xcrun actool Assets/AppIcon.icon --compile "$APP/Contents/Resources" --platform macosx \
+  --target-device mac --minimum-deployment-target "12.0" --app-icon AppIcon \
+  --output-partial-info-plist "$ICON_TOOL_DIR/icon-partial.plist" >/dev/null
+for ICON_OUTPUT in AppIcon.icns Assets.car; do
+  test -s "$APP/Contents/Resources/$ICON_OUTPUT" || { echo "ERRORE: actool non ha prodotto $ICON_OUTPUT" >&2; exit 1; }
+done
 fi
 cp Info.plist "$APP/Contents/Info.plist"
 # Il tool IconFactory viene eseguito solo sul Mac di build: non è distribuito nel DMG.
@@ -45,14 +54,14 @@ for ARCH in "${ARCHS[@]}"; do
 echo "Compilazione $ARCH..."
 xcrun swiftc -target "${ARCH}-apple-macosx${MIN_MACOS}" -O ${SIGNUM_SWIFT_FLAGS[@]+"${SIGNUM_SWIFT_FLAGS[@]}"} \
   -framework AppKit -framework Carbon -framework UserNotifications -framework Security \
-  HalleyCore.swift HalleySignatureCore.swift HalleySigningTransport.swift HalleyCAdESHTTPDiagnostics.swift HalleyCAdESReturnContext.swift HalleyCAdESReturnCoordinator.swift HalleyCAdESUploadState.swift HalleyCAdESUploadKeychain.swift HalleyLocalSignatureInput.swift HalleySignumLocalValidation.swift HalleySignumBridgeStatus.swift HalleySigningSessionState.swift Tools/SignumBridge/Core/BridgeSessionProtocol.swift HalleySignumLocalCoordinator.swift HalleyUploadOutcome.swift HalleySessionRegistry.swift HalleySessionStatusSummary.swift HalleyLimitedDownload.swift \
+  HalleyCore.swift HalleySignatureCore.swift HalleySigningTransport.swift HalleyCAdESHTTPDiagnostics.swift HalleyCAdESReturnContext.swift HalleyCAdESReturnCoordinator.swift HalleyCAdESUploadState.swift HalleyCAdESUploadKeychain.swift HalleyCAdESStorage.swift HalleyLocalSignatureInput.swift HalleySignumLocalValidation.swift HalleySignumBridgeStatus.swift HalleySigningSessionState.swift Tools/SignumBridge/Core/BridgeSessionProtocol.swift HalleySignumLocalCoordinator.swift HalleyUploadOutcome.swift HalleySessionRegistry.swift HalleySessionStatusSummary.swift HalleyLimitedDownload.swift \
   HalleyMidnightReminderPolicy.swift \
   HalleyProtectedOperation.swift \
   HalleyOperationKeychain.swift HalleyDocumentStore.swift \
   HalleyEventLogger.swift HalleyNotificationService.swift \
-  HalleyAboutWindow.swift HalleyPreferencesWindow.swift \
+  HalleyAboutWindow.swift HalleyCometGeometry.swift HalleyPreferencesWindow.swift \
   HalleyAppDelegate.swift HalleyAppDelegate+Menu.swift HalleyAppDelegate+Recovery.swift \
-  HalleyAppDelegate+Instructions.swift HalleyAppDelegate+Word.swift HalleyAppDelegate+Upload.swift main.swift \
+  HalleyAppDelegate+Instructions.swift HalleyAppDelegate+Word.swift HalleyAppDelegate+Upload.swift HalleyAppDelegate+CAdES.swift main.swift \
   -o "$SLICE_DIR/HalleyMac-$ARCH"
 done
 /usr/bin/lipo -create "${ARCHS[@]/#/$SLICE_DIR/HalleyMac-}" -output "$APP/Contents/MacOS/HalleyMac"

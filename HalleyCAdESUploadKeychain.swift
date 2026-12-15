@@ -3,11 +3,11 @@ import CryptoKit
 import Security
 
 // Portachiavi CAdES separato dalla gestione Word.
-// La copia .p7m vive nella cartella privata Firme-CAdES-Test/<UUID>.
+// La copia .p7m vive nella cartella privata Firme-CAdES/<UUID> (HalleyCAdESStorage).
 // Solo identificativo Halley, host, hash e stato sono persistiti qui.
 final class HalleyCAdESUploadKeychain {
     static let shared = HalleyCAdESUploadKeychain()
-    private let service = "it.local.halleymac.prototipo.cades-upload.v1"
+    private let service = "it.local.halleymac.cades-upload.v1"
 
     private func query(_ id: UUID) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
@@ -35,13 +35,21 @@ final class HalleyCAdESUploadKeychain {
         return record
     }
 
+    /// Lettura per menu e pulizia: non mostra mai la richiesta del Portachiavi.
+    /// Gli elementi creati da una build con firma del codice diversa risultano
+    /// illeggibili (errore) invece di chiedere il permesso uno per uno.
+    /// API deprecata ma necessaria: con kSecUseAuthenticationUIFail la richiesta compare comunque.
+    func loadWithoutPrompt(_ id: UUID) throws -> HalleyCAdESUploadRecord? {
+        Self.promptLock.lock(); defer { Self.promptLock.unlock() }
+        SecKeychainSetUserInteractionAllowed(false)
+        defer { SecKeychainSetUserInteractionAllowed(true) }
+        return try load(id)
+    }
+    private static let promptLock = NSLock()
+
     // Dopo la verifica CMS eseguita da Signum. Non tocca Word e non invia nulla.
     func registerSignedFile(_ file: URL, host: String, recordID: String) throws {
-        let fm = FileManager.default
-        guard let support = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
-            throw problem(errSecParam)
-        }
-        let root = support.appendingPathComponent("HalleyMac/Firme-CAdES-Test", isDirectory: true)
+        guard let root = HalleyCAdESStorage.root() else { throw problem(errSecParam) }
         let folder = file.deletingLastPathComponent()
         // Il firmato deve avere il nome derivato dall'originale presente nella
         // medesima cartella privata (PDF accanto, .p7m cofirmato in Originale/).

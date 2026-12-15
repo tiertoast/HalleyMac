@@ -39,7 +39,9 @@ def audit(app):
         results[relative] = {'architectures': b.ARCHS, 'minimumOS': expected, 'dependencies': refs, 'sha256': b.sha(path)}
     subprocess.run(['/usr/bin/codesign', '--verify', '--deep', '--strict', app], check=True)
     info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
-    assert info['CFBundleShortVersionString'] == '0.8.0'
+    source = plistlib.loads((ROOT / 'Info.plist').read_bytes())
+    assert info['CFBundleShortVersionString'] == source['CFBundleShortVersionString']
+    assert info['CFBundleVersion'] == source['CFBundleVersion']
     assert info['CFBundleIdentifier'] == 'it.local.halleymac.signum08'
     assert info['CFBundleURLTypes'][0]['CFBundleURLSchemes'] == ['halley']
     return results

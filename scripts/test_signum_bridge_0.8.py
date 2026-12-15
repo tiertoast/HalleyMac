@@ -25,7 +25,7 @@ if __name__ == '__main__':
     if a.verifier: env['SIGNUM_TEST_VERIFIER'] = str(a.verifier.resolve())
     scratch.mkdir(parents=True, exist_ok=True)
     # Esiti del bridge lato app: suite XCTest dell'app (Package.swift alla radice).
-    subprocess.run(['xcrun', 'swift', 'test', '--package-path', ROOT, '--scratch-path', scratch / 'app-tests',
+    subprocess.run(['xcrun', 'swift', 'test', '--manifest-cache', 'none', '--package-path', ROOT, '--scratch-path', scratch / 'app-tests',
                     '--filter', 'SignumBridgeStatusTests'], env=env, check=True)
     common = ['--disable-sandbox', '--package-path', ROOT / 'Tools/SignumBridge',
               '--scratch-path', scratch / 'bridge-tests', '--arch', a.arch, '-c', 'release',

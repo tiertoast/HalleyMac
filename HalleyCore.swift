@@ -10,7 +10,7 @@ enum HalleyParseError: LocalizedError {
         case .malformedURI: return "URL Halley non valido."
         case .invalidScheme: return "L'indirizzo non usa il protocollo halley://."
         case .untrustedHost: return "Host non autorizzato."
-        case .unsupportedCommand: return "Comando Halley non supportato da questo prototipo."
+        case .unsupportedCommand: return "Comando Halley non supportato da HalleyMac."
         case .missingParameter(let key): return "Parametro mancante: \(key)."
         case .duplicateParameter(let key): return "Parametro ripetuto: \(key)."
         case .invalidInstruction(let reason): return "Istruzioni non valide: \(reason)."

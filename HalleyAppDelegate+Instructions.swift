@@ -123,7 +123,7 @@ extension HalleyAppDelegate {
                 // Sessione Word rilasciata. Signum firma localmente; fdele non viene eseguito.
                 try registry.cancelUnregistered(id)
                 refreshSessionMenu()
-                log("signature.local_test.accepted")
+                log("signature.local.accepted")
                 signumLocalCoordinator.begin(pdfURL: localSignature.sourceURL, kind: localSignature.kind,
                     halleyPIN: localSignature.halleyPIN,
                     destination: returnContext.host + " — " + returnContext.destination,
@@ -147,7 +147,7 @@ extension HalleyAppDelegate {
                                 try HalleyCAdESUploadKeychain.shared.registerSignedFile(
                                     signed, host: record.invocation.host,
                                     recordID: localSignature.recordID)
-                                self.log("signature.local_test.state_saved")
+                                self.log("signature.local.state_saved")
                                 #if HALLEYMAC_CADES_RETURN_EXPERIMENTAL
                                 self.offerCAdESReturn(signed, instructions: instructionText,
                                                       invocation: signatureInvocation)
@@ -155,11 +155,11 @@ extension HalleyAppDelegate {
                                 self.alert("Firma CAdES completata. Copia locale conservata e stato protetto nel Portachiavi. Nessun file è stato inviato a Halley.")
                                 #endif
                             } catch {
-                                self.log("signature.local_test.state_not_saved")
+                                self.log("signature.local.state_not_saved")
                                 self.signumLocalCoordinator.uploadFailed(uncertain: false)
                             }
                         case .failure(let error):
-                            self.log("signature.local_test.stopped")
+                            self.log("signature.local.stopped")
                             _ = error // Already presented in the signing window. Never log PIN or context.
                         }
                     })
@@ -173,7 +173,7 @@ extension HalleyAppDelegate {
                 // Solo un codice costante: mai URL, PIN o parametri.
                 cancelUnregisteredSession(id,
                     message: "Istruzioni firma non compatibili [\(diagnostic.code)]. Nessuna operazione eseguita.",
-                    event: "signature.local_test.invalid")
+                    event: "signature.local.invalid")
             } catch let signatureError as HalleySignatureError {
                 // I messaggi di errore sono fissi, senza URL, PIN o parametri.
                 cancelUnregisteredSession(id,

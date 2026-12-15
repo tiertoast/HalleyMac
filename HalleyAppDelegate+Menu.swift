@@ -180,6 +180,9 @@ extension HalleyAppDelegate {
             sessions: list, recoveredUploads: recoveredUploadsInProgress.count)
         updateStatus(summary.lines)
         refreshRecoveryMenu()
+        #if HALLEYMAC_SIGNUM_LOCAL_TEST
+        refreshCAdESMenu()
+        #endif
     }
 
 

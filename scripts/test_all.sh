@@ -29,7 +29,9 @@ print(f'OK: build.sh compila gli stessi {len(built)} sorgenti coperti dai test')
 EOF
 
 # 2. Suite XCTest (Package.swift → HalleyMacCore + Tests/).
-ARGS=(test)
+# --manifest-cache none: il manifest elenca i sorgenti leggendo la cartella e
+# SwiftPM ne terrebbe in cache il risultato, ignorando i nuovi file .swift.
+ARGS=(test --manifest-cache none)
 if [[ -n "${HALLEYMAC_TEST_FILTER:-}" ]]; then ARGS+=(--filter "$HALLEYMAC_TEST_FILTER"); fi
 if [[ $# -ge 1 ]]; then
   mkdir -p "$1"
@@ -42,7 +44,7 @@ xcrun swift "${ARGS[@]}"
 if [[ -z "${HALLEYMAC_TEST_FILTER:-}" && "${HALLEYMAC_TEST_ARM64_ONLY:-0}" != "1" && "$(uname -m)" == arm64 ]]; then
   if /usr/bin/arch -x86_64 /usr/bin/true 2>/dev/null; then
     echo "=== Suite x86_64 (Intel) sotto Rosetta ==="
-    xcrun swift build --build-tests --arch x86_64 --scratch-path .build/x86_64 -q
+    xcrun swift build --manifest-cache none --build-tests --arch x86_64 --scratch-path .build/x86_64 -q
     BUNDLE="$(find .build/x86_64 -maxdepth 4 -path '*/Debug/HalleyMacTests.xctest' | head -1)"
     unset HALLEYMAC_WINDOW_SNAPSHOT
     /usr/bin/arch -x86_64 "$(xcrun --find xctest)" "$BUNDLE"

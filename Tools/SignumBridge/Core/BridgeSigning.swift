@@ -5,7 +5,9 @@ import SignumCore
 // This adapter is pinned to Signum 09316e0. Only public Swift declarations are
 // used; SigningJob/IsolatedPKCS11Client are app-internal APIs, not a stable SDK.
 // No raw worker JSON, vendor calls, fallback provider, or automatic retry here.
-public enum BridgeExit: Int32 { case success = 0, failed = 1, cancelled = 2, uncertain = 3 }
+// 4: nessun certificato idoneo trovato prima dell'offerta (nessun PIN inviato,
+// nessuna firma): HalleyMac propone di collegare il token e riprovare.
+public enum BridgeExit: Int32 { case success = 0, failed = 1, cancelled = 2, uncertain = 3, noCertificates = 4 }
 
 public enum BridgeFailure: Error, LocalizedError {
     case invocation, input, output, noCertificates, invalidPIN, cancelled
@@ -268,6 +270,7 @@ public enum BridgeEngine {
         if operation.state == .outcomeUncertain { return .uncertain }
         if case BridgeFailure.cancelled = error { return .cancelled }
         if (error as? SupervisedProcess.Failure) == .cancelled { return .cancelled }
+        if case BridgeFailure.noCertificates = error { return .noCertificates }
         return .failed
     }
 }

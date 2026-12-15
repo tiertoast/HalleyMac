@@ -56,7 +56,7 @@ Il driver PKCS#11 previsto in questa prima prova è `/Library/bit4id/pkcs11/libb
 
 ## Come effettuare il test Halley web, SOLTANTO DOPO il test locale
 
-La build con `HALLEYMAC_SIGNUM_LOCAL_TEST=1` e helper compilato riconosce `funz=firma` e può scaricare il PDF da Halley test. Il `.p7m` rimane privato sul Mac, in `~/Library/Application Support/HalleyMac/Firme-CAdES-Test/<UUID>/`.
+La build con `HALLEYMAC_SIGNUM_LOCAL_TEST=1` e helper compilato riconosce `funz=firma` e può scaricare il PDF da Halley test. Il `.p7m` rimane privato sul Mac, in `~/Library/Application Support/HalleyMac/Firme-CAdES/<UUID>/` (fino alla 0.8 `Firme-CAdES-Test`, migrata all'avvio). Le copie inviate con risposta del server sono eliminate con la durata scelta nelle Preferenze; gli invii incerti restano.
 
 **NON viene inviato a Halley**. Il test integrato della firma nel portale potrebbe quindi scadere: questo comportamento è atteso. Non usare atti reali, non installare questa build sulla postazione di produzione. L'esito osservabile è firma locale e verifica, non "atto firmato" nel server.
 

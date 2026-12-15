@@ -37,7 +37,7 @@ struct HalleySigningPreparedBody {
 // Il coordinator deve fornire SOLO artefatti già verificati in una directory
 // privata e immutabile per tutta la preparazione e il successivo upload.
 enum HalleySigningMultipartWriter {
-    static let maximumAttachments = 10 // limite prudenziale del prototipo, NON del protocollo
+    static let maximumAttachments = 10 // limite prudenziale di HalleyMac, NON del protocollo
     static let maximumAttachmentSize: Int64 = 64 * 1024 * 1024
     static let maximumTotalAttachmentSize: Int64 = 128 * 1024 * 1024
 

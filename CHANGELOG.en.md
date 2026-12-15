@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.1 — Build 27] — December 2026 · Private Daily Driver (not released)
+
+- Co-signing of already signed `.p7m` documents; the PIN entered in Halley is reused.
+- Reorganised signing window; clear message and «Riprova» (retry) when no token is connected, without downloading the document again; last used certificate preselected.
+- «Firme CAdES recenti» menu (document, date, outcome, Show in Finder, Open in Signum); copies in `Firme-CAdES`, cleaned up according to the retention setting.
+- Universal app for Apple Silicon and Intel; XCTest suites for both architectures.
+- New Liquid Glass icon (Icon Composer) and updated About window; Keychain items renamed without «prototipo».
+
 ## [0.8.0 — Build 26] — 2026-10-30 · Private Daily Driver (not released)
 
 - Pinned Signum 0.7 Beta 14 (`09316e0`) and OpenSC: attached RSA/SHA-256 CAdES, `signingTime`, CMS verification, Halley Cloud return.

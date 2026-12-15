@@ -23,6 +23,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     var nextSessionNumber = 1
     #if HALLEYMAC_SIGNUM_LOCAL_TEST
     let signumLocalCoordinator = HalleySignumLocalCoordinator()
+    var cadesMenuItem: NSMenuItem?
     #endif
 
     // Ogni WordMonitor mantiene il proprio stato OPEN -> CLOSED e la copia
@@ -117,6 +118,13 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         archived.isHidden = true
         archivedMenuItem = archived
         menu.addItem(archived)
+        #if HALLEYMAC_SIGNUM_LOCAL_TEST
+        let cades = NSMenuItem(title: "Firme CAdES recenti", action: nil, keyEquivalent: "")
+        cades.submenu = NSMenu(title: "Firme CAdES recenti")
+        cades.isHidden = true
+        cadesMenuItem = cades
+        menu.addItem(cades)
+        #endif
         let documents = NSMenuItem(title: "Apri cartella documenti temporanei", action: #selector(showAllDocuments), keyEquivalent: "")
         documents.target = self
         menu.addItem(documents)
@@ -143,6 +151,9 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         statusItem = item
         refreshSessionMenu()
         log("app.started")
+        #if HALLEYMAC_SIGNUM_LOCAL_TEST
+        HalleyCAdESStorage.migrateLegacyFolder()
+        #endif
         runDocumentMaintenance()
         cleanupTimer = Timer.scheduledTimer(withTimeInterval: 12 * 60 * 60, repeats: true) {
             [weak self] _ in self?.runDocumentMaintenance()
@@ -204,6 +215,15 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     func runDocumentMaintenance() {
         let days = HalleySettings.retentionDays
         guard days > 0 else { return } // "Mai": nessuna eliminazione automatica.
+        #if HALLEYMAC_SIGNUM_LOCAL_TEST
+        // Copie CAdES: stessa durata, mai durante una firma, mai invii incerti.
+        if !signumLocalCoordinator.isBusy, let root = HalleyCAdESStorage.root() {
+            let cades = HalleyCAdESStorage.cleanup(root: root, olderThanDays: days,
+                                                   record: { try HalleyCAdESUploadKeychain.shared.loadWithoutPrompt($0) })
+            if cades.removed > 0 { log("cades.cleanup.completed") }
+            if cades.failed > 0 { log("cades.cleanup.failed") }
+        }
+        #endif
         // Nessuna pulizia mentre Word è in esecuzione: potrebbero esserci
         // documenti locali riaperti senza ancora avere salvato le modifiche.
         guard NSRunningApplication.runningApplications(withBundleIdentifier: "com.microsoft.Word").isEmpty else { return }

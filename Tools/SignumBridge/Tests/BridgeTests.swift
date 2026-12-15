@@ -262,6 +262,7 @@ final class BridgeTests: XCTestCase {
         let op = SigningOperation()
         XCTAssertEqual(BridgeEngine.exitStatus(for: BridgeFailure.cancelled, operation: op), .cancelled)
         XCTAssertEqual(BridgeEngine.exitStatus(for: BridgeFailure.input, operation: op), .failed)
+        XCTAssertEqual(BridgeEngine.exitStatus(for: BridgeFailure.noCertificates, operation: op), .noCertificates)
         XCTAssertEqual(BridgeEngine.exitStatus(for: SignumError.outputUncertain("synthetic"), operation: op), .uncertain)
     }
 }

@@ -1,6 +1,6 @@
 # HalleyMac
 
-**Current source on `main`: HalleyMac 0.8.0 · Build 26 · arm64 (private Daily Driver).**
+**Current source on `main`: HalleyMac 0.8.1 · Build 27 · universal Apple Silicon and Intel (private Daily Driver).**
 CAdES signing uses pinned Signum 0.7 Beta and OpenSC with one HalleyMac window for certificate selection, secure PIN entry and consent to sign/upload. The developer reports successful Build26 signing and return to Halley Cloud. No new public release is published.
 
 The app targets macOS 12; Signum signing requires macOS 13+. The bundle ID remains separate from 0.7. See [Build26 source build, dependencies, tests and rollback](docs/BUILD_26.md) (Italian). Historical release links below refer to 0.6.1, not Build26.

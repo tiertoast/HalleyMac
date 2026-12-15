@@ -103,8 +103,9 @@ def bundle_native(app, prefix, extra_prefixes=()):
 
 def main():
     info = plistlib.loads((ROOT / 'Info.plist').read_bytes())
-    if info['CFBundleVersion'] != '26':
-        raise ValueError('This source packager targets Build26')
+    if not info['CFBundleShortVersionString'].startswith('0.8.') or not info['CFBundleVersion'].isdigit() \
+            or int(info['CFBundleVersion']) < 26:
+        raise ValueError('This source packager targets 0.8.x from Build26 onwards')
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--signum-source', required=True, type=Path)
     p.add_argument('--native-prefix', required=True, type=Path)
