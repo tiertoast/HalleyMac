@@ -19,6 +19,15 @@ ICON_TOOL_DIR="$(mktemp -d)"
 trap 'rm -rf "$ICON_TOOL_DIR"' EXIT
 xcrun swiftc -parse-as-library -O -framework AppKit IconFactory.swift -o "$ICON_TOOL_DIR/halley-icons"
 "$ICON_TOOL_DIR/halley-icons" "$APP/Contents/Resources" "Assets/AppIconApproved_1024.webp"
+# Icona dell'app: documento Icon Composer (Liquid Glass su macOS 26+, .icns per i
+# sistemi precedenti). actool genera AppIcon.icns e Assets.car.
+echo "Compilazione icona (Icon Composer)..."
+xcrun actool Assets/AppIcon.icon --compile "$APP/Contents/Resources" --platform macosx \
+  --target-device mac --minimum-deployment-target "12.0" --app-icon AppIcon \
+  --output-partial-info-plist "$ICON_TOOL_DIR/icon-partial.plist" >/dev/null
+for ICON_OUTPUT in AppIcon.icns Assets.car; do
+  test -s "$APP/Contents/Resources/$ICON_OUTPUT" || { echo "ERRORE: actool non ha prodotto $ICON_OUTPUT" >&2; exit 1; }
+done
 fi
 cp Info.plist "$APP/Contents/Info.plist"
 # Il tool IconFactory viene eseguito solo sul Mac di build: non è distribuito nel DMG.

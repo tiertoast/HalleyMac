@@ -3,7 +3,7 @@ import CoreGraphics
 import CryptoKit
 import Foundation
 
-// Icona dell'app da risorsa raster; simbolo della barra menu da tracciato vettoriale.
+// Immagine del pannello Informazioni da risorsa raster; simbolo della barra menu da tracciato vettoriale.
 @main
 enum HalleyIconFactory {
     private static let expectedSourceSHA256 =
@@ -17,18 +17,8 @@ enum HalleyIconFactory {
         let approved = try readApprovedImage(at: URL(fileURLWithPath: CommandLine.arguments[2]))
         let fm = FileManager.default
         try fm.createDirectory(at: resources, withIntermediateDirectories: true)
-        let iconset = resources.appendingPathComponent("AppIcon.iconset", isDirectory: true)
-        try fm.createDirectory(at: iconset, withIntermediateDirectories: true)
-
-        for side in [16, 32, 128, 256, 512] {
-            for scale in [1, 2] {
-                let name = "icon_\(side)x\(side)" + (scale == 2 ? "@2x" : "") + ".png"
-                try render(size: side * scale, approved: approved, template: false)
-                    .write(to: iconset.appendingPathComponent(name), options: .atomic)
-            }
-        }
-        try render(size: 1024, approved: approved, template: false)
-            .write(to: resources.appendingPathComponent("AppIconPreview.png"), options: .atomic)
+        // L'icona dell'app viene da Assets/AppIcon.icon (Icon Composer, compilata con
+        // actool in build.sh). Qui restano il pannello Informazioni e la barra dei menu.
         // Variante RGBA della cometa per il pannello Informazioni.
         try makeTransparentComet(approved)
             .write(to: resources.appendingPathComponent("CometAbout.png"), options: .atomic)
@@ -41,15 +31,7 @@ enum HalleyIconFactory {
                 .write(to: resources.appendingPathComponent(name), options: .atomic)
         }
 
-        let iconutil = Process()
-        iconutil.executableURL = URL(fileURLWithPath: "/usr/bin/iconutil")
-        iconutil.arguments = ["-c", "icns", "-o",
-                              resources.appendingPathComponent("AppIcon.icns").path, iconset.path]
-        try iconutil.run()
-        iconutil.waitUntilExit()
-        guard iconutil.terminationStatus == 0 else { throw error("iconutil non riuscito") }
-        try fm.removeItem(at: iconset)
-        print("Icona approvata + simbolo menu ad alta risoluzione generati correttamente.")
+        print("Immagine Informazioni e simbolo menu ad alta risoluzione generati correttamente.")
     }
 
     private static func error(_ description: String) -> NSError {
