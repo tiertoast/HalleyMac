@@ -1,22 +1,24 @@
 import Foundation
+import XCTest
+@testable import HalleyMacCore
 
-@main struct SigningSessionTests {
-    static func main() throws {
+final class SigningSessionTests: XCTestCase {
+    func testSigningSession() throws {
         var s = HalleySigningSessionState()
-        precondition(!s.approve() && !s.signed() && !s.succeed())
-        precondition(s.ready() && !s.ready() && s.approve() && !s.approve())
-        precondition(s.consent && s.signed() && !s.signed() && !s.cancel())
-        precondition(s.succeed() && !s.succeed() && !s.approve())
+        XCTAssert(!s.approve() && !s.signed() && !s.succeed())
+        XCTAssert(s.ready() && !s.ready() && s.approve() && !s.approve())
+        XCTAssert(s.consent && s.signed() && !s.signed() && !s.cancel())
+        XCTAssert(s.succeed() && !s.succeed() && !s.approve())
         for afterApproval in [false, true] {
             var cancelled = HalleySigningSessionState()
-            precondition(cancelled.ready())
-            if afterApproval { precondition(cancelled.approve()) }
-            precondition(cancelled.cancel() && !cancelled.signed())
-            cancelled.stop(); precondition(!cancelled.approve() && !cancelled.succeed())
+            XCTAssert(cancelled.ready())
+            if afterApproval { XCTAssert(cancelled.approve()) }
+            XCTAssert(cancelled.cancel() && !cancelled.signed())
+            cancelled.stop(); XCTAssert(!cancelled.approve() && !cancelled.succeed())
         }
-        precondition(!BridgeSessionOffer(certificates: []).valid)
-        precondition(BridgeSessionOffer(certificates: ["Certificato sintetico"]).valid)
-        precondition(!BridgeSessionOffer(certificates: Array(repeating: "A", count: 129)).valid)
+        XCTAssert(!BridgeSessionOffer(certificates: []).valid)
+        XCTAssert(BridgeSessionOffer(certificates: ["Certificato sintetico"]).valid)
+        XCTAssert(!BridgeSessionOffer(certificates: Array(repeating: "A", count: 129)).valid)
         func read(_ bytes: Data) throws -> BridgeSessionSelection {
             let pipe = Pipe(); try pipe.fileHandleForWriting.write(contentsOf: bytes)
             try pipe.fileHandleForWriting.close()
@@ -24,7 +26,7 @@ import Foundation
         }
         let selection = BridgeSessionSelection(index: 1, pin: "offline-only")
         var data = try JSONEncoder().encode(selection); data.append(10)
-        let decoded = try read(data); precondition(decoded.index == 1)
+        let decoded = try read(data); XCTAssert(decoded.index == 1)
         for bad in [Data(), Data("{}\n".utf8), Data("{\"version\":2,\"index\":0,\"pin\":\"x\"}\n".utf8),
                     Data("{\"version\":1,\"index\":-1,\"pin\":\"x\"}\n".utf8),
                     Data("{\"version\":1,\"index\":0,\"pin\":\"\"}\n".utf8),

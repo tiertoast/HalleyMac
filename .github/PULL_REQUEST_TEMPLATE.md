@@ -4,7 +4,7 @@ Describe what changed and why. / Descrivi cosa cambia e perché.
 
 ## Local validation / Verifiche locali
 
-- [ ] Offline Build26 regression: `bash scripts/test_daily_build26.sh /tmp/halley-build26-tests`
+- [ ] Offline tests (XCTest): `bash scripts/test_all.sh` (or `swift test`)
 - [ ] `bash -n build.sh install.sh scripts/build_dmg.sh`
 - [ ] Complete Build26 source packaging per [`docs/BUILD_26.md`](../docs/BUILD_26.md) if signing or packaging changed (`build.sh` alone is insufficient)
 - [ ] Word/Halley test using an **authorized dummy document** if upload/monitoring changed.

@@ -1,7 +1,9 @@
 import Foundation
+import XCTest
+@testable import HalleyMacCore
 
-@main struct CAdESHTTPDiagnosticsTests {
-    static func main() throws {
+final class CAdESHTTPDiagnosticsTests: XCTestCase {
+    func testCAdESHTTPDiagnostics() throws {
         let response = HTTPURLResponse(url: URL(string: "https://secret-host.invalid/private?token=secret-token")!,
             statusCode: 200, httpVersion: "HTTP/1.1", headerFields: [
                 "Content-Type": "text/html; charset=utf-8; private=secret-person",
@@ -18,41 +20,41 @@ import Foundation
         let diagnostic = make(body)
         let json = String(decoding: try JSONEncoder().encode(diagnostic), as: UTF8.self)
         for secret in ["secret", "987654", "Bearer", "Set-Cookie", "Authorization", "X-Person", "<html>"] {
-            precondition(!json.localizedCaseInsensitiveContains(secret), "Dati non consentiti nella diagnostica")
+            XCTAssert(!json.localizedCaseInsensitiveContains(secret), "Dati non consentiti nella diagnostica")
         }
-        precondition(diagnostic.durationMilliseconds == 1250 && diagnostic.status == 200)
-        precondition(diagnostic.headers["content-type"] == "text/html")
-        precondition(diagnostic.headers["charset"] == "utf-8")
-        precondition(diagnostic.headers["content-length"] == "120")
-        precondition(diagnostic.headers["location-present"] == "true")
-        precondition(diagnostic.bodySummary.contains("errore"))
-        precondition(diagnostic.outcome == "httpAcceptedUnverified")
-        precondition(make(Data()).bodySummary == "[empty]")
+        XCTAssert(diagnostic.durationMilliseconds == 1250 && diagnostic.status == 200)
+        XCTAssert(diagnostic.headers["content-type"] == "text/html")
+        XCTAssert(diagnostic.headers["charset"] == "utf-8")
+        XCTAssert(diagnostic.headers["content-length"] == "120")
+        XCTAssert(diagnostic.headers["location-present"] == "true")
+        XCTAssert(diagnostic.bodySummary.contains("errore"))
+        XCTAssert(diagnostic.outcome == "httpAcceptedUnverified")
+        XCTAssert(make(Data()).bodySummary == "[empty]")
         let large = make(Data(repeating: 0xff, count: 65536))
-        precondition(large.bodyInspectedBytes == 4096 && large.bodyInspectionTruncated)
-        precondition(large.bodySummary == "[redacted]")
+        XCTAssert(large.bodyInspectedBytes == 4096 && large.bodyInspectionTruncated)
+        XCTAssert(large.bodySummary == "[redacted]")
         let hostileHeaders = HTTPURLResponse(url: response.url!, statusCode: 200, httpVersion: nil,
             headerFields: ["Content-Type": "secret-type; charset=secret-charset",
                 "Content-Encoding": "secret-encoding", "Content-Length": "secret-length"])!
         let hostile = make(Data(), response: hostileHeaders)
-        precondition(hostile.headers["content-type"] == "other" && hostile.headers["charset"] == "other")
-        precondition(hostile.headers["content-length"] == nil)
+        XCTAssert(hostile.headers["content-type"] == "other" && hostile.headers["charset"] == "other")
+        XCTAssert(hostile.headers["content-length"] == nil)
         let temp = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: temp) }
         let folder = temp.appendingPathComponent("diagnostics")
-        precondition(diagnostic.persist(in: folder))
+        XCTAssert(diagnostic.persist(in: folder))
         let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
-        precondition(files.count == 1)
+        XCTAssert(files.count == 1)
         let attributes = try FileManager.default.attributesOfItem(atPath: files[0].path)
-        precondition((attributes[.posixPermissions] as? NSNumber)?.intValue == 0o600)
+        XCTAssert((attributes[.posixPermissions] as? NSNumber)?.intValue == 0o600)
         let folderAttributes = try FileManager.default.attributesOfItem(atPath: folder.path)
-        precondition((folderAttributes[.posixPermissions] as? NSNumber)?.intValue == 0o700)
+        XCTAssert((folderAttributes[.posixPermissions] as? NSNumber)?.intValue == 0o700)
         let saved = try Data(contentsOf: files[0])
         let decoded = try JSONSerialization.jsonObject(with: saved)
-        precondition(decoded is [String: Any])
+        XCTAssert(decoded is [String: Any])
         let link = temp.appendingPathComponent("link")
         try FileManager.default.createSymbolicLink(at: link, withDestinationURL: folder)
-        precondition(!diagnostic.persist(in: link))
+        XCTAssert(!diagnostic.persist(in: link))
         print("OK: diagnostica HTTP limitata, oscuramento dati sensibili, header consentiti e file privati; nessuna rete.")
     }
 }

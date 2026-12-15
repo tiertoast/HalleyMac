@@ -51,8 +51,15 @@ non è un middleware autonomamente portabile su Mac pulito. Nessun fallback Bit4
 
 ## Test
 
+I test offline dell'app sono una suite XCTest (`Package.swift` alla radice, cartella `Tests/`).
+`Package.swift` serve solo ai test: l'app si compila sempre con `build.sh`.
+Un nuovo file `.swift` alla radice entra automaticamente nei test; `test_all.sh`
+controlla che sia anche nella lista di `build.sh`.
+
 ```sh
-bash scripts/test_daily_build26.sh /percorso/report-offline
+bash scripts/test_all.sh                      # tutte le suite offline
+bash scripts/test_all.sh /percorso/report     # + screenshot della finestra di firma
+swift test --filter SigningWindowTests        # una sola suite
 python3 scripts/test_signum_bridge_0.8.py \
   --signum-source /percorso/Signum-0.7-beta \
   --native-prefix /percorso/native-build/prefix \

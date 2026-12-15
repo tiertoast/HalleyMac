@@ -1,5 +1,7 @@
 import Foundation
 import CryptoKit
+import XCTest
+@testable import HalleyMacCore
 
 private final class MemoryStore: HalleyCAdESReturnStore {
     var record: HalleyCAdESUploadRecord
@@ -149,10 +151,10 @@ private final class OfflineProtocol: URLProtocol {
     override func startLoading() {
         Self.count += 1
         Self.check?()
-        assert(request.httpMethod == "POST")
-        assert(request.url?.absoluteString == "https://test.halleyas.com/HH0:HHSHBROW.HBL")
-        assert(request.value(forHTTPHeaderField: "Cookie") == "SERVER_USED=node1")
-        assert(request.value(forHTTPHeaderField: "Content-Type")?.hasPrefix("multipart/form-data; boundary=") == true)
+        XCTAssert(request.httpMethod == "POST")
+        XCTAssert(request.url?.absoluteString == "https://test.halleyas.com/HH0:HHSHBROW.HBL")
+        XCTAssert(request.value(forHTTPHeaderField: "Cookie") == "SERVER_USED=node1")
+        XCTAssert(request.value(forHTTPHeaderField: "Content-Type")?.hasPrefix("multipart/form-data; boundary=") == true)
         Self.assertUploadedMultipart(request)
         if Self.fail {
             client?.urlProtocol(self, didFailWithError: URLError(.timedOut)); return
@@ -169,8 +171,8 @@ private final class OfflineProtocol: URLProtocol {
     override func stopLoading() {}
 }
 
-@main struct CAdESReturnCoordinatorTests {
-    static func main() throws {
+final class CAdESReturnCoordinatorTests: XCTestCase {
+    func testCAdESReturnCoordinator() throws {
         let id = UUID()
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(id.uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
@@ -203,7 +205,7 @@ private final class OfflineProtocol: URLProtocol {
         func run(_ store: MemoryStore) throws -> HalleySigningUploadOutcome {
             var result: HalleySigningUploadOutcome?
             lastDiagnostic = nil
-            OfflineProtocol.check = { assert(store.record.phase == .attempted) }
+            OfflineProtocol.check = { XCTAssert(store.record.phase == .attempted) }
             try HalleyCAdESReturnCoordinator.send(file: file, context: context, explicitConsent: true,
                 store: store, configuration: config(), diagnostics: { lastDiagnostic = $0 }) { result = $0 }
             let deadline = Date().addingTimeInterval(5)
@@ -211,33 +213,33 @@ private final class OfflineProtocol: URLProtocol {
                 _ = RunLoop.current.run(mode: .default, before: Date().addingTimeInterval(0.01))
             }
             guard let result else { fatalError("Callback offline non ricevuta") }
-            assert(lastDiagnostic != nil)
+            XCTAssert(lastDiagnostic != nil)
             return result
         }
         let success = MemoryStore(record)
         let successResult = try run(success)
-        assert(successResult == .transportSucceeded)
-        assert(success.record.phase == .httpAcceptedUnverified)
-        assert(lastDiagnostic?.status == 200 && lastDiagnostic?.outcomeSaved == true)
+        XCTAssert(successResult == .transportSucceeded)
+        XCTAssert(success.record.phase == .httpAcceptedUnverified)
+        XCTAssert(lastDiagnostic?.status == 200 && lastDiagnostic?.outcomeSaved == true)
         let previous = OfflineProtocol.count
         do { _ = try run(success); fatalError("Reinvio consentito") } catch { }
-        assert(OfflineProtocol.count == previous)
+        XCTAssert(OfflineProtocol.count == previous)
         OfflineProtocol.responseBody = Data("{\"success\":false,\"message\":\"errore secret-person secret-token\"}".utf8)
         let applicationError = MemoryStore(record)
         let errorResult = try run(applicationError)
-        assert(errorResult == .rejectedByServer)
-        assert(applicationError.record.phase == .httpAcceptedUnverified)
-        assert(lastDiagnostic?.bodySummary.contains("errore") == true)
-        assert(lastDiagnostic?.bodySummary.contains("secret") == false)
+        XCTAssert(errorResult == .rejectedByServer)
+        XCTAssert(applicationError.record.phase == .httpAcceptedUnverified)
+        XCTAssert(lastDiagnostic?.bodySummary.contains("errore") == true)
+        XCTAssert(lastDiagnostic?.bodySummary.contains("secret") == false)
         OfflineProtocol.responseBody = Data()
         let empty = try run(MemoryStore(record))
-        assert(empty == .transportSucceeded && lastDiagnostic?.bodySummary == "[empty]")
+        XCTAssert(empty == .transportSucceeded && lastDiagnostic?.bodySummary == "[empty]")
         OfflineProtocol.responseBody = nil
         OfflineProtocol.status = 302
         let beforeRedirect = OfflineProtocol.count
         let redirected = try run(MemoryStore(record))
-        assert(redirected == .uncertain(.unexpectedStatus))
-        assert(OfflineProtocol.count == beforeRedirect + 1)
+        XCTAssert(redirected == .uncertain(.unexpectedStatus))
+        XCTAssert(OfflineProtocol.count == beforeRedirect + 1)
         // URLProtocol non completa in modo affidabile una redirezione rifiutata.
         // Esercitiamo quindi anche il vero delegate con task MAI avviato.
         let delegate = HalleyCAdESReturnCoordinator(id: id, host: record.host, store: MemoryStore(record))
@@ -248,33 +250,33 @@ private final class OfflineProtocol: URLProtocol {
         var redirectCallback = false
         delegate.urlSession(redirectSession, task: suspended, willPerformHTTPRedirection: redirectResponse,
             newRequest: URLRequest(url: URL(string: "https://other.invalid/")!)) {
-                assert($0 == nil); redirectCallback = true
+                XCTAssert($0 == nil); redirectCallback = true
             }
-        assert(redirectCallback && OfflineProtocol.count == beforeRedirect + 1)
+        XCTAssert(redirectCallback && OfflineProtocol.count == beforeRedirect + 1)
         redirectSession.invalidateAndCancel()
         for status in [201, 204, 302, 500] {
             OfflineProtocol.status = status
             let store = MemoryStore(record)
             let result = try run(store)
-            assert(result == .uncertain(.unexpectedStatus))
-            assert(store.record.phase == .uncertain)
+            XCTAssert(result == .uncertain(.unexpectedStatus))
+            XCTAssert(store.record.phase == .uncertain)
         }
         OfflineProtocol.status = 200
         OfflineProtocol.fail = true
         let timeout = try run(MemoryStore(record))
-        assert(timeout == .uncertain(.transport))
-        assert(lastDiagnostic?.urlErrorCode == URLError.timedOut.rawValue)
+        XCTAssert(timeout == .uncertain(.transport))
+        XCTAssert(lastDiagnostic?.urlErrorCode == URLError.timedOut.rawValue)
         OfflineProtocol.fail = false
         OfflineProtocol.responseSize = 65537
         let oversized = try run(MemoryStore(record))
-        assert(oversized != .transportSucceeded)
-        assert(lastDiagnostic?.responseLimitExceeded == true)
+        XCTAssert(oversized != .transportSucceeded)
+        XCTAssert(lastDiagnostic?.responseLimitExceeded == true)
         OfflineProtocol.responseSize = 2
         let saveFailure = MemoryStore(record); saveFailure.failSave = true
         let failedSave = try run(saveFailure)
-        assert(failedSave == .uncertain(.transport))
-        assert(saveFailure.record.phase == .attempted)
-        assert(lastDiagnostic?.outcomeSaved == false)
+        XCTAssert(failedSave == .uncertain(.transport))
+        XCTAssert(saveFailure.record.phase == .attempted)
+        XCTAssert(lastDiagnostic?.outcomeSaved == false)
         for failure in 0...2 {
             let store = MemoryStore(record)
             store.failClaim = failure == 0
@@ -282,7 +284,7 @@ private final class OfflineProtocol: URLProtocol {
             if failure == 2 { try Data(repeating: 42, count: bytes.count).write(to: file) }
             let before = OfflineProtocol.count
             do { _ = try run(store); fatalError("POST autorizzata senza verifica") } catch { }
-            assert(OfflineProtocol.count == before)
+            XCTAssert(OfflineProtocol.count == before)
         }
         try bytes.write(to: file)
         let before = OfflineProtocol.count
@@ -291,8 +293,8 @@ private final class OfflineProtocol: URLProtocol {
                 store: MemoryStore(record), configuration: config()) { _ in fatalError("Consenso ignorato") }
             fatalError("Consenso assente accettato")
         } catch { }
-        assert(OfflineProtocol.count == before)
-        assert(FileManager.default.fileExists(atPath: file.path))
+        XCTAssert(OfflineProtocol.count == before)
+        XCTAssert(FileManager.default.fileExists(atPath: file.path))
         print("OK: POST intercettate offline, attempted prima della rete, consenso, integrità, timeout, status, cap risposta, persistenza e nessun retry.")
     }
 }

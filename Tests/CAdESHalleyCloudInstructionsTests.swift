@@ -1,10 +1,12 @@
 import Foundation
+import XCTest
+@testable import HalleyMacCore
 
 // Istruzioni reali Halley Cloud (2026-12-15) per un PDF e per un .p7m gia'
 // firmato, anonimizzate: host, ente, nrec e nomi file sono sintetici; arg2
 // (riga di comando Windows con valori sensibili) e' sostituito. Nessuna rete.
-@main struct CAdESHalleyCloudInstructionsTests {
-    static func main() throws {
+final class CAdESHalleyCloudInstructionsTests: XCTestCase {
+    func testCAdESCloudInstructions() throws {
         let host = "comuneprova.halleyas.com"
         let invocation = "halley://\(host)/HPlugin_2?verzip=5.5.12.0&vhp2=1.0.1.2&nomezip=client.zip&prot=https&tipofunz=all_exec&fileistr=https://\(host)/halley//ht1/amb/HP2C000003.tmp&ap=AP22"
         func instructions(_ file: String, _ stem: String) -> String {
@@ -19,23 +21,23 @@ import Foundation
         // Parser: stesso comando funz=firma, tipo dedotto da arg1.
         let pdf = try HalleyLocalSignatureInput.parse(pdfText, host: host)
         let p7m = try HalleyLocalSignatureInput.parse(p7mText, host: host)
-        precondition(pdf.kind == .pdf && p7m.kind == .signedEnvelope)
-        precondition(pdf.recordID == "3442" && p7m.recordID == "3442")
-        precondition(pdf.halleyPIN == "12345678" && p7m.halleyPIN == "12345678", "PIN digitato in Halley (fittizio)")
+        XCTAssert(pdf.kind == .pdf && p7m.kind == .signedEnvelope)
+        XCTAssert(pdf.recordID == "3442" && p7m.recordID == "3442")
+        XCTAssert(pdf.halleyPIN == "12345678" && p7m.halleyPIN == "12345678", "PIN digitato in Halley (fittizio)")
 
         // Nome firmato: PDF -> .pdf.p7m; cofirma -> nome invariato.
         let pdfName = HalleyCAdESSignedFilename.fromSourceURL(pdf.sourceURL)!
         let p7mName = HalleyCAdESSignedFilename.fromSourceURL(p7m.sourceURL)!
-        precondition(pdfName == "FTPC000002.pdf.p7m" && p7mName == "FTPC000001.p7m")
+        XCTAssert(pdfName == "FTPC000002.pdf.p7m" && p7mName == "FTPC000001.p7m")
 
         // arg5 termina con "." (nome base): destinazione = nome base + estensione.
         let pdfReturn = try HalleyCAdESReturnContext.resolve(instructions: pdfText, invocation: invocation, signedFilename: pdfName)
-        precondition(pdfReturn.destination == "/ht1/amb/FTPC000002.pdf.p7m")
+        XCTAssert(pdfReturn.destination == "/ht1/amb/FTPC000002.pdf.p7m")
         let p7mReturn = try HalleyCAdESReturnContext.resolve(instructions: p7mText, invocation: invocation, signedFilename: p7mName)
-        precondition(p7mReturn.destination == "/ht1/amb/FTPC000001.p7m")
-        precondition(p7mReturn.destination != "/ht1/amb/FTPC000001.", "Mai caricare sul nome base senza estensione")
-        precondition(p7mReturn.filename == "FTPC000001.p7m" && p7mReturn.serverUsed == "AP22")
-        precondition(p7mReturn.recordID == "3442" && p7mReturn.host == host)
+        XCTAssert(p7mReturn.destination == "/ht1/amb/FTPC000001.p7m")
+        XCTAssert(p7mReturn.destination != "/ht1/amb/FTPC000001.", "Mai caricare sul nome base senza estensione")
+        XCTAssert(p7mReturn.filename == "FTPC000001.p7m" && p7mReturn.serverUsed == "AP22")
+        XCTAssert(p7mReturn.recordID == "3442" && p7mReturn.host == host)
 
         // Il file firmato deve corrispondere al nome base indicato da Halley.
         func rejects(_ text: String, _ name: String) {

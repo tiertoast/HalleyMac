@@ -1,7 +1,9 @@
 import Foundation
+import XCTest
+@testable import HalleyMacCore
 
-@main struct SignatureCoreTests {
-    static func main() throws {
+final class SignatureCoreTests: XCTestCase {
+    func testSignatureCore() throws {
         let host = "comuneprova.halleyas.com"
         let source = "https://\(host)/halley//ht1/amb1/input.pdf"
         let zip = "https://\(host)/halley//ht1/amb1/driver.zip"
@@ -9,14 +11,14 @@ import Foundation
         let opaque = "VALORE-RISERVATO-DA-NON-MOSTRARE"
         let instruction = "nrec=1234&funz=firma&arg1=\(source)&arg2=\(opaque)&arg3=7&arg4=1&arg5=codice&arg6=&arg7=0&arg8=1&arg9=\(zip)&argx=\(aux)&funz=fdele&arg1=C:%5Ctemp%5Coutfirma.txt&arg2=0&arg3=0&arg4=0&arg5=99"
         let batch = try HalleySignatureInstructionBatch.parse(instruction, host: host)
-        assert(batch.recordID == "1234")
-        assert(batch.pdfURL.pathExtension == "pdf")
+        XCTAssert(batch.recordID == "1234")
+        XCTAssert(batch.pdfURL.pathExtension == "pdf")
         // Solo la firma locale ignora gli URL ausiliari. Il PDF resta validato.
         let extraHost = "https://untrusted.example/unused.zip"
         let localInstruction = instruction.replacingOccurrences(of: zip, with: extraHost)
         let localBatch = try HalleySignatureInstructionBatch.parse(
             localInstruction, host: host, validateUnusedAuxiliaryURLs: false)
-        assert(localBatch.pdfURL == batch.pdfURL)
+        XCTAssert(localBatch.pdfURL == batch.pdfURL)
         do {
             _ = try HalleySignatureInstructionBatch.parse(localInstruction, host: host)
             fatalError("Controllo completo ausiliari non applicato")
@@ -27,12 +29,12 @@ import Foundation
                 hostileSource, host: host, validateUnusedAuxiliaryURLs: false)
             fatalError("PDF esterno accettato nel test locale")
         } catch HalleySignatureError.unsafeRemoteURL { }
-        assert(batch.commands.map(\.function) == ["firma", "fdele"])
-        assert(batch.signatureCommand.argument("arg2") == opaque)
-        assert(batch.cleanupCommand?.argument("arg1")?.hasSuffix("outfirma.txt") == true)
-        assert(batch.signatureCommand.argumentNames == ["arg1", "arg2", "arg3", "arg4", "arg5", "arg6", "arg7", "arg8", "arg9", "argx"])
-        assert(!batch.debugDescription.contains(opaque))
-        assert(!String(describing: batch.signatureCommand).contains(opaque))
+        XCTAssert(batch.commands.map(\.function) == ["firma", "fdele"])
+        XCTAssert(batch.signatureCommand.argument("arg2") == opaque)
+        XCTAssert(batch.cleanupCommand?.argument("arg1")?.hasSuffix("outfirma.txt") == true)
+        XCTAssert(batch.signatureCommand.argumentNames == ["arg1", "arg2", "arg3", "arg4", "arg5", "arg6", "arg7", "arg8", "arg9", "argx"])
+        XCTAssert(!batch.debugDescription.contains(opaque))
+        XCTAssert(!String(describing: batch.signatureCommand).contains(opaque))
         for tampered in [
             instruction.replacingOccurrences(of: host, with: "evil.example"),
             instruction.replacingOccurrences(of: "nrec=1234", with: "nrec=123%0A4"),
@@ -53,10 +55,10 @@ import Foundation
                                           filename: "FIRMA-1.p7m", signedDocument: cms)
         let bytes = try draft.multipartBody(boundary: "BoundaryTEST123")
         let text = String(decoding: bytes, as: UTF8.self)
-        assert(text.contains("name=\"nrec\""))
-        assert(text.contains("name=\"file-1\""))
-        assert(text.contains("name=\"destinazione-1\""))
-        assert(bytes.range(of: cms) != nil)
+        XCTAssert(text.contains("name=\"nrec\""))
+        XCTAssert(text.contains("name=\"file-1\""))
+        XCTAssert(text.contains("name=\"destinazione-1\""))
+        XCTAssert(bytes.range(of: cms) != nil)
         // Ogni caso è etichettato: su macOS un fallimento deve identificare
         // immediatamente il dato rifiutato, senza mostrare informazioni private.
         let unsafeDrafts: [(label: String, draft: HalleyCAdESUploadDraft)] = [
@@ -91,16 +93,16 @@ import Foundation
         try tracker.signed()
         try tracker.attemptUpload()
         try tracker.observeHTTP(status: 200)
-        assert(tracker.state == .httpAcceptedUnverified)
+        XCTAssert(tracker.state == .httpAcceptedUnverified)
         try tracker.observePortalVerification(success: true)
-        assert(tracker.state == .confirmedByPortal)
+        XCTAssert(tracker.state == .confirmedByPortal)
         do { try tracker.attemptUpload(); fatalError("Invio duplicato accettato") } catch { }
         var uncertain = HalleySignatureDeliveryTracker()
         try uncertain.startSigning()
         try uncertain.signed()
         try uncertain.attemptUpload()
         try uncertain.transportFailure()
-        assert(uncertain.state == .uncertain)
+        XCTAssert(uncertain.state == .uncertain)
         do { try uncertain.attemptUpload(); fatalError("Retry automatico accettato") } catch { }
         print("OK: firma/fdele, tenant, segreti, multipart CAdES, stati e nessun retry: test offline superati.")
     }

@@ -39,8 +39,7 @@ La versione minima reale dell'eseguibile è verificata contro `Info.plist`, evit
 Test offline:
 
 ```bash
-xcrun swiftc HalleyCore.swift HalleyDocumentStore.swift Tests/CoreTests.swift -o /tmp/halley-core-tests
-/tmp/halley-core-tests
+bash scripts/test_all.sh   # oppure: swift test
 ```
 
 ## GitHub Actions: solo su richiesta

@@ -1,15 +1,17 @@
 import Foundation
+import XCTest
+@testable import HalleyMacCore
 
-@main struct CoreTests {
-    static func main() throws {
+final class CoreTests: XCTestCase {
+    func testCore() throws {
         let valid = "halley://comunealpha.halleyas.com/HPlugin_2?tipofunz=esegui&fileistr=https://comunealpha.halleyas.com/halley//ht1/ambiente1/HP2B123456.tmp"
         let inv = try HalleyInvocation.parse(valid)
-        assert(inv.host == "comunealpha.halleyas.com")
+        XCTAssert(inv.host == "comunealpha.halleyas.com")
         // La firma integrata usa tipofunz=all_exec; il bridge Word usa esegui.
         let signatureInvocation = valid.replacingOccurrences(of: "tipofunz=esegui", with: "tipofunz=all_exec")
         let signed = try HalleyInvocation.parse(signatureInvocation)
-        assert(signed.host == inv.host)
-        assert(signed.instructionsURL == inv.instructionsURL)
+        XCTAssert(signed.host == inv.host)
+        XCTAssert(signed.instructionsURL == inv.instructionsURL)
         for unsupported in ["all_exec_extra", "lanciaexe", "ALL_EXEC", ""] {
             let bad = valid.replacingOccurrences(of: "tipofunz=esegui", with: "tipofunz=\(unsupported)")
             do {
@@ -19,9 +21,9 @@ import Foundation
         }
         let raw = "nrec=697&funz=blobu&arg1=https://comunealpha.halleyas.com/halley//ht1/ambiente1/HP2B654321.RTF&arg2=/ht1/ambiente1/DOCB123456.RTF&arg3=0&arg4=0&arg5="
         let cmd = try HalleyInstruction.parse(raw, host: inv.host)
-        assert(cmd.recordID == "697")
-        assert(cmd.documentURL.pathExtension.lowercased() == "rtf")
-        assert(cmd.destinationPath == "/ht1/ambiente1/DOCB123456.RTF")
+        XCTAssert(cmd.recordID == "697")
+        XCTAssert(cmd.documentURL.pathExtension.lowercased() == "rtf")
+        XCTAssert(cmd.destinationPath == "/ht1/ambiente1/DOCB123456.RTF")
 
         // Variante multi-ente: nessuna lista fissa di Comuni.
         let anotherHost = "comuneprova.halleyas.com"
@@ -30,16 +32,16 @@ import Foundation
             .replacingOccurrences(of: "comunealpha.halleyas.com", with: anotherHost)
             .replacingOccurrences(of: "/ambiente1/", with: "/prova23/")
         let otherInv = try HalleyInvocation.parse(otherLink.replacingOccurrences(of: "/ambiente1/", with: "/prova23/"))
-        assert(otherInv.host == anotherHost)
+        XCTAssert(otherInv.host == anotherHost)
         let otherDoc = try HalleyInstruction.parse(otherInstruction, host: otherInv.host)
-        assert(otherDoc.host == anotherHost)
-        assert(otherDoc.destinationPath == "/ht1/prova23/DOCB123456.RTF")
+        XCTAssert(otherDoc.host == anotherHost)
+        XCTAssert(otherDoc.destinationPath == "/ht1/prova23/DOCB123456.RTF")
         for hostileHost in ["halleyas.com", "halleyas.com.evil.example",
                             "comune.halleyas.com.evil.example",
                             "x.comune.halleyas.com", "-bad.halleyas.com"] {
-            assert(!HalleyHostPolicy.accepts(hostileHost))
+            XCTAssert(!HalleyHostPolicy.accepts(hostileHost))
         }
-        assert(HalleyHostPolicy.accepts(anotherHost))
+        XCTAssert(HalleyHostPolicy.accepts(anotherHost))
         for tampered in [
             otherInstruction.replacingOccurrences(of: "arg2=/ht1/prova23/", with: "arg2=/ht1/diverso/"),
             otherInstruction.replacingOccurrences(of: "arg1=https://comuneprova.halleyas.com",
@@ -48,7 +50,7 @@ import Foundation
             var rejected = false
             do { _ = try HalleyInstruction.parse(tampered, host: otherInv.host) }
             catch { rejected = true }
-            assert(rejected)
+            XCTAssert(rejected)
         }
 
         for bad in [
@@ -77,14 +79,14 @@ import Foundation
         }
         let body = HalleyStartMessage(recordID: cmd.recordID).body(boundary: "TestBoundary42")
         let bodyText = String(data: body, encoding: .utf8)!
-        assert(bodyText == "--TestBoundary42\r\n" +
+        XCTAssert(bodyText == "--TestBoundary42\r\n" +
                "Content-Disposition: form-data; name=\"nrec\"\r\n\r\n697\r\n" +
                "--TestBoundary42\r\n" +
                "Content-Disposition: form-data; name=\"ver_plugin\"\r\n\r\nversione corretta\r\n" +
                "--TestBoundary42--\r\n")
-        assert(HalleyStartMessage.acknowledges(Data("OK\r\n".utf8)))
-        assert(!HalleyStartMessage.acknowledges(Data("KO\r\n".utf8)))
-        assert(!HalleyStartMessage.acknowledges(Data("<html>OK</html>".utf8)))
+        XCTAssert(HalleyStartMessage.acknowledges(Data("OK\r\n".utf8)))
+        XCTAssert(!HalleyStartMessage.acknowledges(Data("KO\r\n".utf8)))
+        XCTAssert(!HalleyStartMessage.acknowledges(Data("<html>OK</html>".utf8)))
 
         let editedRTF = Data("{\\rtf1\\ansi Documento di test!}\r\n".utf8)
         let upload = try HalleyUploadMessage(recordID: cmd.recordID).body(
@@ -94,10 +96,10 @@ import Foundation
                      "--TestUploadBoundary\r\n" +
                      "Content-Disposition: form-data; name=\"file\"; filename=\"hbfA001155.RTF\"\r\n" +
                      "Content-Type: application/rtf\r\n\r\n"
-        assert(upload.starts(with: Data(prefix.utf8)))
-        assert(upload.suffix(Data("\r\n--TestUploadBoundary--\r\n".utf8).count) ==
+        XCTAssert(upload.starts(with: Data(prefix.utf8)))
+        XCTAssert(upload.suffix(Data("\r\n--TestUploadBoundary--\r\n".utf8).count) ==
                Data("\r\n--TestUploadBoundary--\r\n".utf8))
-        assert(upload.range(of: editedRTF) != nil)
+        XCTAssert(upload.range(of: editedRTF) != nil)
         for (filename, rtf) in [("../file.RTF", editedRTF), ("evil\".RTF", editedRTF),
                                 ("file.docx", editedRTF), ("file.RTF", Data("<html></html>".utf8))] {
             do {
@@ -110,27 +112,27 @@ import Foundation
         var tracker = DocumentCloseTracker()
         let first = Data("{\\rtf1 first}".utf8)
         let saved = Data("{\\rtf1 saved}".utf8)
-        assert(!tracker.observeClosedFile(contents: first))
+        XCTAssert(!tracker.observeClosedFile(contents: first))
         tracker.observeOpen()
-        assert(!tracker.observeClosedFile(contents: first))
+        XCTAssert(!tracker.observeClosedFile(contents: first))
         tracker.observeOpen() // Documento riaperto: deve annullare la chiusura provvisoria.
-        assert(!tracker.observeClosedFile(contents: first))
-        assert(!tracker.observeClosedFile(contents: saved)) // File ancora in modifica.
-        assert(tracker.observeClosedFile(contents: saved)) // Seconda osservazione stabile.
+        XCTAssert(!tracker.observeClosedFile(contents: first))
+        XCTAssert(!tracker.observeClosedFile(contents: saved)) // File ancora in modifica.
+        XCTAssert(tracker.observeClosedFile(contents: saved)) // Seconda osservazione stabile.
         tracker.observeOpen() // Dopo riapertura la stabilità va riconfermata.
-        assert(!tracker.observeClosedFile(contents: saved))
-        assert(tracker.observeClosedFile(contents: saved))
+        XCTAssert(!tracker.observeClosedFile(contents: saved))
+        XCTAssert(tracker.observeClosedFile(contents: saved))
         // Regressione: Word aperto e richiuso senza alcuna modifica. Il monitor
         // deve segnalare la chiusura stabile anche quando l'RTF è identico.
         var noChanges = DocumentCloseTracker()
-        assert(!noChanges.observeClosedFile(contents: first)) // non visto aperto
+        XCTAssert(!noChanges.observeClosedFile(contents: first)) // non visto aperto
         noChanges.observeOpen()
-        assert(!noChanges.observeClosedFile(contents: first)) // prima lettura
-        assert(noChanges.observeClosedFile(contents: first))  // seconda lettura identica
+        XCTAssert(!noChanges.observeClosedFile(contents: first)) // prima lettura
+        XCTAssert(noChanges.observeClosedFile(contents: first))  // seconda lettura identica
         // Dopo la riapertura deve nuovamente attendere due letture.
         noChanges.observeOpen()
-        assert(!noChanges.observeClosedFile(contents: first))
-        assert(noChanges.observeClosedFile(contents: first))
+        XCTAssert(!noChanges.observeClosedFile(contents: first))
+        XCTAssert(noChanges.observeClosedFile(contents: first))
         // Test isolati su una cartella temporanea: mai toccare dati reali.
         let fm = FileManager.default
         let testRoot = fm.temporaryDirectory.appendingPathComponent("HalleyCacheTest-\(UUID().uuidString)",
@@ -164,19 +166,19 @@ import Foundation
             to: withExtraFile.deletingLastPathComponent().appendingPathComponent("Conserva.txt"))
 
         let reloaded = HalleyDocumentStore(root: testRoot)
-        assert(reloaded.statistics().total == 7) // Lo stato è persistente dopo il riavvio.
-        assert(reloaded.statistics().acknowledged == 4)
-        assert(reloaded.cleanup(olderThanDays: 7).removed == 0)
+        XCTAssert(reloaded.statistics().total == 7) // Lo stato è persistente dopo il riavvio.
+        XCTAssert(reloaded.statistics().acknowledged == 4)
+        XCTAssert(reloaded.cleanup(olderThanDays: 7).removed == 0)
         let clean = reloaded.cleanup(olderThanDays: 0) // Simula conferma manuale.
-        assert(clean.removed == 1)
-        assert(!fm.fileExists(atPath: acknowledged.path))
-        assert(fm.fileExists(atPath: pending.path))
-        assert(fm.fileExists(atPath: uncertain.path))
-        assert(fm.fileExists(atPath: legacy.path))
-        assert(fm.fileExists(atPath: modifiedAfterUpload.path))
-        assert(fm.fileExists(atPath: withChangedContent.path))
-        assert(fm.fileExists(atPath: withExtraFile.path))
-        assert(reloaded.statistics().total == 6)
+        XCTAssert(clean.removed == 1)
+        XCTAssert(!fm.fileExists(atPath: acknowledged.path))
+        XCTAssert(fm.fileExists(atPath: pending.path))
+        XCTAssert(fm.fileExists(atPath: uncertain.path))
+        XCTAssert(fm.fileExists(atPath: legacy.path))
+        XCTAssert(fm.fileExists(atPath: modifiedAfterUpload.path))
+        XCTAssert(fm.fileExists(atPath: withChangedContent.path))
+        XCTAssert(fm.fileExists(atPath: withExtraFile.path))
+        XCTAssert(reloaded.statistics().total == 6)
 
         // Dopo riavvio la cache recupera i soli documenti senza ricevuta.
         // Il FileManager può rappresentare la stessa cartella temporanea
@@ -187,20 +189,20 @@ import Foundation
         }
         let recovered = reloaded.recoverableDocuments()
         let expected = Set([pending, uncertain, legacy].map { $0.standardizedFileURL })
-        assert(Set(recovered.map { $0.documentURL.standardizedFileURL }) == expected)
-        assert(recovered.count == 3)
-        assert(recovered.contains {
+        XCTAssert(Set(recovered.map { $0.documentURL.standardizedFileURL }) == expected)
+        XCTAssert(recovered.count == 3)
+        XCTAssert(recovered.contains {
             sameDocument($0.documentURL, pending) && $0.state == .pending
         })
-        assert(recovered.contains {
+        XCTAssert(recovered.contains {
             sameDocument($0.documentURL, uncertain) && $0.state == .uncertain
         })
-        assert(recovered.contains {
+        XCTAssert(recovered.contains {
             sameDocument($0.documentURL, legacy) && $0.state == .unclassified
         })
         let excludedID = UUID(uuidString: String(
             pending.deletingLastPathComponent().lastPathComponent.dropFirst("Sessione-".count)))!
-        assert(!reloaded.recoverableDocuments(excluding: [excludedID]).contains {
+        XCTAssert(!reloaded.recoverableDocuments(excluding: [excludedID]).contains {
             sameDocument($0.documentURL, pending)
         })
         // Un file RTF simbolico non deve essere proposto come copia recuperabile.
@@ -210,7 +212,7 @@ import Foundation
         try reloaded.registerSession(folder: linkFolder)
         let linkFile = linkFolder.appendingPathComponent(HalleyDocumentStore.documentFilename)
         try fm.createSymbolicLink(at: linkFile, withDestinationURL: pending)
-        assert(!reloaded.recoverableDocuments().contains { sameDocument($0.documentURL, linkFile) })
+        XCTAssert(!reloaded.recoverableDocuments().contains { sameDocument($0.documentURL, linkFile) })
 
         // Recupero originale consentito solo se l'RTF e' pendente, l'UUID
         // corrisponde e nel Portachiavi non risulta nessuna POST precedente.
@@ -219,83 +221,83 @@ import Foundation
         let legacyCopy = recovered.first { sameDocument($0.documentURL, legacy) }!
         let readyOperation = HalleyProtectedOperation(
             id: readyCopy.id, host: "comunealpha.halleyas.com", recordID: "697")!
-        assert(readyCopy.allowsExplicitResume(with: readyOperation))
-        assert(!readyCopy.allowsExplicitResume(with: readyOperation.asAttempted()))
-        assert(!readyCopy.allowsExplicitResume(with: nil))
-        assert(!uncertainCopy.allowsExplicitResume(with: HalleyProtectedOperation(
+        XCTAssert(readyCopy.allowsExplicitResume(with: readyOperation))
+        XCTAssert(!readyCopy.allowsExplicitResume(with: readyOperation.asAttempted()))
+        XCTAssert(!readyCopy.allowsExplicitResume(with: nil))
+        XCTAssert(!uncertainCopy.allowsExplicitResume(with: HalleyProtectedOperation(
             id: uncertainCopy.id, host: "comunealpha.halleyas.com", recordID: "697")))
-        assert(!legacyCopy.allowsExplicitResume(with: HalleyProtectedOperation(
+        XCTAssert(!legacyCopy.allowsExplicitResume(with: HalleyProtectedOperation(
             id: legacyCopy.id, host: "comunealpha.halleyas.com", recordID: "697")))
-        assert(!readyCopy.allowsExplicitResume(with: HalleyProtectedOperation(
+        XCTAssert(!readyCopy.allowsExplicitResume(with: HalleyProtectedOperation(
             id: UUID(), host: "comunealpha.halleyas.com", recordID: "697")))
-        assert(HalleyProtectedOperation(
+        XCTAssert(HalleyProtectedOperation(
             id: readyCopy.id, host: "example.com", recordID: "697") == nil)
-        assert(HalleyProtectedOperation(
+        XCTAssert(HalleyProtectedOperation(
             id: readyCopy.id, host: "comunealpha.halleyas.com", recordID: "697X") == nil)
 
         // Un invio incerto, se esaminato dall'utente, puo' sparire dagli
         // avvisi senza perdere la copia e SENZA diventare acknowledged.
         let beforeReview = reloaded.statistics()
         try reloaded.markReviewed(documentURL: uncertain)
-        assert(fm.fileExists(atPath: uncertain.path))
-        assert(!reloaded.recoverableDocuments().contains {
+        XCTAssert(fm.fileExists(atPath: uncertain.path))
+        XCTAssert(!reloaded.recoverableDocuments().contains {
             sameDocument($0.documentURL, uncertain)
         })
-        assert(reloaded.reviewedDocuments().contains {
+        XCTAssert(reloaded.reviewedDocuments().contains {
             sameDocument($0.documentURL, uncertain) && $0.state == .uncertain
         })
         let afterRestart = HalleyDocumentStore(root: testRoot)
-        assert(afterRestart.reviewedDocuments().contains {
+        XCTAssert(afterRestart.reviewedDocuments().contains {
             sameDocument($0.documentURL, uncertain)
         })
-        assert(afterRestart.statistics().acknowledged == beforeReview.acknowledged)
-        assert(afterRestart.statistics().protected == beforeReview.protected)
-        assert(afterRestart.cleanup(olderThanDays: 0).removed == 0)
-        assert(fm.fileExists(atPath: uncertain.path))
+        XCTAssert(afterRestart.statistics().acknowledged == beforeReview.acknowledged)
+        XCTAssert(afterRestart.statistics().protected == beforeReview.protected)
+        XCTAssert(afterRestart.cleanup(olderThanDays: 0).removed == 0)
+        XCTAssert(fm.fileExists(atPath: uncertain.path))
         // Ripristina l'avviso senza inviare file o cambiare il manifest.
         try afterRestart.restoreReview(documentURL: uncertain)
-        assert(afterRestart.recoverableDocuments().contains {
+        XCTAssert(afterRestart.recoverableDocuments().contains {
             sameDocument($0.documentURL, uncertain) && $0.state == .uncertain
         })
-        assert(!afterRestart.reviewedDocuments().contains {
+        XCTAssert(!afterRestart.reviewedDocuments().contains {
             sameDocument($0.documentURL, uncertain)
         })
 
         // Il marker locale non cambia il Portachiavi e non toglie la
         // possibilità di completare in futuro una copia PENDING preparata.
         try afterRestart.markReviewed(documentURL: pending)
-        assert(afterRestart.reviewedDocuments().contains {
+        XCTAssert(afterRestart.reviewedDocuments().contains {
             sameDocument($0.documentURL, pending)
         })
         try afterRestart.restoreReview(documentURL: pending)
         let restoredPending = afterRestart.recoverableDocuments().first {
             sameDocument($0.documentURL, pending)
         }!
-        assert(restoredPending.allowsExplicitResume(with: readyOperation))
+        XCTAssert(restoredPending.allowsExplicitResume(with: readyOperation))
 
         // Marker non valido o alterato: fallimento prudente, l'avviso ritorna.
         let uncertainMarker = uncertain.deletingLastPathComponent()
             .appendingPathComponent(HalleyDocumentStore.reviewedFilename)
         try Data("marker non valido".utf8).write(to: uncertainMarker)
-        assert(afterRestart.recoverableDocuments().contains {
+        XCTAssert(afterRestart.recoverableDocuments().contains {
             sameDocument($0.documentURL, uncertain)
         })
-        assert(!afterRestart.reviewedDocuments().contains {
+        XCTAssert(!afterRestart.reviewedDocuments().contains {
             sameDocument($0.documentURL, uncertain)
         })
 
         // Anche una copia legacy, senza manifest, puo' essere archiviata.
         try afterRestart.markReviewed(documentURL: legacy)
-        assert(afterRestart.reviewedDocuments().contains {
+        XCTAssert(afterRestart.reviewedDocuments().contains {
             sameDocument($0.documentURL, legacy) && $0.state == .unclassified
         })
         // Se l'RTF viene modificato DOPO l'archiviazione, l'avviso ritorna:
         // un marker creato per una copia vecchia non puo' nascondere la nuova.
         try Data("{\\rtf1\\ansi COPIA RIELABORATA}".utf8).write(to: legacy)
-        assert(afterRestart.recoverableDocuments().contains {
+        XCTAssert(afterRestart.recoverableDocuments().contains {
             sameDocument($0.documentURL, legacy)
         })
-        assert(!afterRestart.reviewedDocuments().contains {
+        XCTAssert(!afterRestart.reviewedDocuments().contains {
             sameDocument($0.documentURL, legacy)
         })
         // Un RTF simbolico non si puo' archiviare per errore.
@@ -311,9 +313,9 @@ import Foundation
         try fm.removeItem(at: testRoot)
         try fm.createDirectory(at: testRoot, withIntermediateDirectories: true)
         let afterTrash = HalleyDocumentStore(root: testRoot)
-        assert(afterTrash.statistics().total == 0)
-        assert(afterTrash.recoverableDocuments().isEmpty)
-        assert(afterTrash.reviewedDocuments().isEmpty)
+        XCTAssert(afterTrash.statistics().total == 0)
+        XCTAssert(afterTrash.recoverableDocuments().isEmpty)
+        XCTAssert(afterTrash.reviewedDocuments().isEmpty)
         print("OK: parsing, multipart, risposta server, monitor, chiusura; archivio reversibile e pulizia completa della cache verificati.")
     }
 }

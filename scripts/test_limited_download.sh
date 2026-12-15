@@ -1,7 +1,5 @@
 #!/bin/bash
+# Download con limite: ora parte della suite XCTest (Package.swift). Mantenuto per compatibilità.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
-xcrun swiftc HalleyLimitedDownload.swift Tests/LimitedDownloadTests.swift -o "$TMP/limited-download-tests"
-"$TMP/limited-download-tests"
+HALLEYMAC_TEST_FILTER='LimitedDownloadTests' exec bash scripts/test_all.sh

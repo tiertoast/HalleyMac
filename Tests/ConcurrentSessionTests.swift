@@ -1,7 +1,9 @@
 import Foundation
+import XCTest
+@testable import HalleyMacCore
 
-@main struct ConcurrentSessionTests {
-    static func main() throws {
+final class ConcurrentSessionTests: XCTestCase {
+    func testConcurrentSession() throws {
         func invocation(_ host: String, _ seed: String) -> HalleyInvocation {
             HalleyInvocation(host: host, instructionsURL:
                 URL(string: "https://\(host)/halley//ht1/prova/\(seed).tmp")!)
@@ -16,7 +18,7 @@ import Foundation
         }
         func reject(_ expected: HalleySessionRegistryError, _ body: () throws -> Void) {
             do { try body(); fatalError("Operazione insicura accettata: \(expected)") }
-            catch let error as HalleySessionRegistryError { assert(error == expected) }
+            catch let error as HalleySessionRegistryError { XCTAssert(error == expected) }
             catch { fatalError("Errore inatteso: \(error)") }
         }
 
@@ -25,14 +27,14 @@ import Foundation
         let canceled = try registry.admit(invocation(hostA, "cancel-before-post"))
         try registry.cancelUnregistered(canceled)
         reject(.unknownSession) { try registry.cancelUnregistered(canceled) }
-        assert(registry.isEmpty)
+        XCTAssert(registry.isEmpty)
         let first = try registry.admit(invocation(hostA, "one"))
         reject(.duplicateInvocation) { _ = try registry.admit(invocation(hostA, "one")) }
         let second = try registry.admit(invocation(hostB, "two"))
         let third = try registry.admit(invocation(hostA, "three"))
-        assert(registry.activeCount == 3)
+        XCTAssert(registry.activeCount == 3)
         reject(.capacityReached) { _ = try registry.admit(invocation(hostB, "four")) }
-        assert(registry.sessionsInAdmissionOrder.map(\.id) == [first, second, third])
+        XCTAssert(registry.sessionsInAdmissionOrder.map(\.id) == [first, second, third])
         reject(.unknownSession) { try registry.bind(instruction(hostA, "41"), to: UUID()) }
         reject(.mismatchedHost) { try registry.bind(instruction(hostB, "41"), to: first) }
         reject(.invalidTransition) { try registry.beginEditing(first, localDocumentURL: local("first")) }
@@ -47,7 +49,7 @@ import Foundation
         try registry.beginEditing(second, localDocumentURL: local("second"))
         reject(.duplicateLocalDocument) { try registry.beginEditing(third, localDocumentURL: local("first")) }
         try registry.beginEditing(third, localDocumentURL: local("third"))
-        assert(registry.sessionsInAdmissionOrder.allSatisfy { $0.phase == .editing })
+        XCTAssert(registry.sessionsInAdmissionOrder.allSatisfy { $0.phase == .editing })
         reject(.invalidTransition) { try registry.acknowledge(first) } // nessun POST
 
         try registry.beginUpload(second) // chiusura non in ordine di apertura
@@ -58,17 +60,17 @@ import Foundation
         reject(.capacityReached) { _ = try registry.admit(invocation(hostB, "four")) }
         try registry.beginUpload(third)
         try registry.acknowledge(third) // terzo completato prima del primo
-        assert(registry.activeCount == 2)
-        assert(registry.session(id: third) == nil)
+        XCTAssert(registry.activeCount == 2)
+        XCTAssert(registry.session(id: third) == nil)
         let fourth = try registry.admit(invocation(hostB, "four"))
-        assert(registry.sessionsInAdmissionOrder.map(\.id) == [first, second, fourth])
+        XCTAssert(registry.sessionsInAdmissionOrder.map(\.id) == [first, second, fourth])
         try registry.markNeedsAttention(fourth)
         reject(.invalidTransition) { try registry.beginUpload(fourth) }
         try registry.releaseAfterManualReview(fourth)
         try registry.releaseAfterManualReview(second)
         try registry.beginUpload(first)
         try registry.acknowledge(first)
-        assert(registry.isEmpty)
+        XCTAssert(registry.isEmpty)
 
         // Recupero manuale: consentito dopo monitoraggio fallito e chiusura
         // confermata dall'utente, mai dopo un invio senza ACK.
@@ -82,19 +84,19 @@ import Foundation
         try recovery.markUncertain(reviewed)
         reject(.invalidTransition) { try recovery.beginManualUpload(reviewed) }
         try recovery.releaseAfterManualReview(reviewed)
-        assert(recovery.isEmpty)
+        XCTAssert(recovery.isEmpty)
 
 
         // Regressione: -1700 e -1712 sono temporanei SOLO per un numero limitato
         // di tentativi. Un errore di monitoraggio non autorizza mai la POST.
-        assert(WordMonitorRetryPolicy.shouldRetry(code: -1700, consecutiveFailures: 1))
-        assert(WordMonitorRetryPolicy.shouldRetry(code: -1700, consecutiveFailures: 4))
-        assert(!WordMonitorRetryPolicy.shouldRetry(code: -1700, consecutiveFailures: 5))
-        assert(WordMonitorRetryPolicy.shouldRetry(code: -1712, consecutiveFailures: 1))
-        assert(!WordMonitorRetryPolicy.shouldRetry(code: -1712, consecutiveFailures: 5))
-        assert(!WordMonitorRetryPolicy.shouldRetry(code: -1743, consecutiveFailures: 1))
-        assert(!WordMonitorRetryPolicy.shouldRetry(code: -1728, consecutiveFailures: 1))
-        assert(!WordMonitorRetryPolicy.shouldRetry(code: -1700, consecutiveFailures: 0))
+        XCTAssert(WordMonitorRetryPolicy.shouldRetry(code: -1700, consecutiveFailures: 1))
+        XCTAssert(WordMonitorRetryPolicy.shouldRetry(code: -1700, consecutiveFailures: 4))
+        XCTAssert(!WordMonitorRetryPolicy.shouldRetry(code: -1700, consecutiveFailures: 5))
+        XCTAssert(WordMonitorRetryPolicy.shouldRetry(code: -1712, consecutiveFailures: 1))
+        XCTAssert(!WordMonitorRetryPolicy.shouldRetry(code: -1712, consecutiveFailures: 5))
+        XCTAssert(!WordMonitorRetryPolicy.shouldRetry(code: -1743, consecutiveFailures: 1))
+        XCTAssert(!WordMonitorRetryPolicy.shouldRetry(code: -1728, consecutiveFailures: 1))
+        XCTAssert(!WordMonitorRetryPolicy.shouldRetry(code: -1700, consecutiveFailures: 0))
 
         print("OK: 0.6.0 session registry (capacity, multi-host isolation, duplicates, transitions, manual recovery, uncertainty, out-of-order uploads)")
     }

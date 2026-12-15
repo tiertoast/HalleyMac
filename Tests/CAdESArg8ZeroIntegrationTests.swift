@@ -1,8 +1,10 @@
 import Foundation
+import XCTest
+@testable import HalleyMacCore
 
 // Test solo offline: nessun token, Keychain o POST.
-@main struct CAdESArg8ZeroIntegrationTests {
-    static func main() throws {
+final class CAdESArg8ZeroIntegrationTests: XCTestCase {
+    func testCAdESArg8ZeroIntegration() throws {
         let host = "comuneprova.halleyas.com"
         let invocation = "halley://\(host)/HPlugin_2?tipofunz=esegui&fileistr=https://\(host)/halley//ht1/amb/HP2B123.tmp&prot=https"
         func resolve(_ mode: String, _ dest: String,
@@ -14,18 +16,18 @@ import Foundation
         }
         // Ramo 0: nome di output diverso da quello originale -> directory arg5 + output.
         let modeZero = try resolve("10", "/ht1/amb/ORIGINALE.pdf.p7m")
-        precondition(modeZero.destination == "/ht1/amb/DocumentoHalley.pdf.p7m")
-        precondition(modeZero.filename == "DocumentoHalley.pdf.p7m")
+        XCTAssert(modeZero.destination == "/ht1/amb/DocumentoHalley.pdf.p7m")
+        XCTAssert(modeZero.filename == "DocumentoHalley.pdf.p7m")
         // Ramo normale senza 0: stesso risultato documentato, invariato.
         let ordinary = try resolve("1", "/ht1/amb/ORIGINALE.pdf.p7m")
-        precondition(ordinary.destination == modeZero.destination)
+        XCTAssert(ordinary.destination == modeZero.destination)
         // "generic" non e' un valore speciale: e' solo un nome come gli altri.
         let generic = try resolve("0", "/ht1/amb/ORIGINALE.pdf.p7m", source: "generic.pdf")
-        precondition(generic.destination == "/ht1/amb/DocumentoHalley.pdf.p7m")
+        XCTAssert(generic.destination == "/ht1/amb/DocumentoHalley.pdf.p7m")
         // Cofirma di un .p7m: nome firmato identico ad arg1 -> arg5 invariato
         // (ramo Windows "nomi coincidenti", ora raggiungibile).
         let coSigned = try resolve("0", "/ht1/amb/ATTO.p7m", filename: "ATTO.p7m", source: "ATTO.p7m")
-        precondition(coSigned.destination == "/ht1/amb/ATTO.p7m" && coSigned.filename == "ATTO.p7m")
+        XCTAssert(coSigned.destination == "/ht1/amb/ATTO.p7m" && coSigned.filename == "ATTO.p7m")
         do {
             _ = try resolve("0", "/ht1/amb/ATTO.p7m", filename: "ATTO.p7m", source: "ATTO.p7s")
             fatalError("Sorgente non supportata accettata")
