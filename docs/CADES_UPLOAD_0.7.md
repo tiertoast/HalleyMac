@@ -12,18 +12,15 @@
 
 - `HalleyCAdESUploadState.swift`: stato di invio immutabile sui passaggi critici, formato Codable validato. `signedLocally → attempted → httpAcceptedUnverified/uncertain`; un timeout non abilita il retry e HTTP 200 non equivale a ricevuta del gestionale.
 - `HalleyCAdESUploadKeychain.swift`: archivia host, nrec, UUID, dimensione e SHA-256 del `.p7m` verificato in un servizio Portachiavi **separato da Word**. Nessun percorso locale/documento/credenziale memorizzato lì. Salvataggio con `SecItemAdd`, solo nuovo UUID; aggiornamenti futuri `attempted` richiedono `SecItemUpdate` e readback. Fail closed.
-- `HalleyCAdESUploadSimulator.swift`: verifica anche lo SHA-256 del documento contro il valore registrato, poi genera un multipart soltanto in memoria con valori **sintetici, forniti esplicitamente** e simula successo HTTP, errore e timeout. Non crea `URLSession` né esegue POST, e non altera la registrazione Keychain.
+- `HalleyCAdESUploadSimulator.swift` (rimosso nella 0.8.x, mai usato dall'app): verifica anche lo SHA-256 del documento contro il valore registrato, poi genera un multipart soltanto in memoria con valori **sintetici, forniti esplicitamente** e simula successo HTTP, errore e timeout. Non crea `URLSession` né esegue POST, e non altera la registrazione Keychain.
 - In build di firma locale, dopo il successo Signum, HalleyMac prova a registrare la correlazione protetta. Se fallisce, la copia firmata rimane presente e un avviso blocca la futura operazione.
-- `scripts/test_cades_upload_offline_0.7.sh` esegue i test indipendenti dalla rete.
-- `HalleyCAdESReceiptPolicy.swift`: controlla host/path, HTTPS, stato HTTP, errori e dimensione risposta; perfino `200 + OK` rimane **non verificato** per CAdES. Nessuna rete.
+- `HalleyCAdESReceiptPolicy.swift` (rimosso nella 0.8.x, sostituito da `HalleyUploadOutcome`/`HalleySigningTransport`): controlla host/path, HTTPS, stato HTTP, errori e dimensione risposta; perfino `200 + OK` rimane **non verificato** per CAdES. Nessuna rete.
 - Collaudo utente del 14/10/2026: firma integrata Halley conclusa, stato protetto nel Portachiavi salvato; il portale attende e va in timeout perché l'upload è intenzionalmente disabilitato.
 
 ## Compilazione e test sul Mac
 
 ```bash
 git pull --ff-only origin experimental/cades-signum-0.7
-bash scripts/test_cades_upload_offline_0.7.sh
-bash scripts/test_cades_receipt_offline_0.7.sh
 bash scripts/test_local_signature_input_0.7.sh
 bash scripts/test_signature_0.7.sh
 bash scripts/test_signum_local_0.7.sh
