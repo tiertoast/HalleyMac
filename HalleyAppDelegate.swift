@@ -23,6 +23,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     var nextSessionNumber = 1
     #if HALLEYMAC_SIGNUM_LOCAL_TEST
     let signumLocalCoordinator = HalleySignumLocalCoordinator()
+    var cadesMenuItem: NSMenuItem?
     #endif
 
     // Ogni WordMonitor mantiene il proprio stato OPEN -> CLOSED e la copia
@@ -117,6 +118,13 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         archived.isHidden = true
         archivedMenuItem = archived
         menu.addItem(archived)
+        #if HALLEYMAC_SIGNUM_LOCAL_TEST
+        let cades = NSMenuItem(title: "Firme CAdES recenti", action: nil, keyEquivalent: "")
+        cades.submenu = NSMenu(title: "Firme CAdES recenti")
+        cades.isHidden = true
+        cadesMenuItem = cades
+        menu.addItem(cades)
+        #endif
         let documents = NSMenuItem(title: "Apri cartella documenti temporanei", action: #selector(showAllDocuments), keyEquivalent: "")
         documents.target = self
         menu.addItem(documents)
@@ -211,7 +219,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         // Copie CAdES: stessa durata, mai durante una firma, mai invii incerti.
         if !signumLocalCoordinator.isBusy, let root = HalleyCAdESStorage.root() {
             let cades = HalleyCAdESStorage.cleanup(root: root, olderThanDays: days,
-                                                   record: { try HalleyCAdESUploadKeychain.shared.load($0) })
+                                                   record: { try HalleyCAdESUploadKeychain.shared.loadWithoutPrompt($0) })
             if cades.removed > 0 { log("cades.cleanup.completed") }
             if cades.failed > 0 { log("cades.cleanup.failed") }
         }

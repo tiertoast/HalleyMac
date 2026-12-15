@@ -50,9 +50,13 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
     private let helperOverride: URL?
     private let storageRoot: URL?
     private let notifySuccess: () -> Void
-    init(helperURL: URL? = nil, storageRoot: URL? = nil,
+    private let defaults: UserDefaults
+    /// Etichetta pubblica (titolare — dispositivo) dell'ultimo certificato usato. Mai il PIN.
+    static let lastCertificateKey = "SignumLocalLastCertificate"
+    init(helperURL: URL? = nil, storageRoot: URL? = nil, defaults: UserDefaults = .standard,
          notifySuccess: @escaping () -> Void = { HalleyNotificationService.shared.notifyAcknowledgedUpload(cades: true) }) {
         self.helperOverride = helperURL; self.storageRoot = storageRoot; self.notifySuccess = notifySuccess
+        self.defaults = defaults
         super.init()
     }
     var isBusy: Bool { window != nil }
@@ -262,6 +266,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
         approve.isEnabled = false; popup.isEnabled = false; pin.isEnabled = false; otherPIN.isEnabled = false
         setStatus("Firma del documento e verifica dell’integrità CMS…", .progress)
         usedProvidedPIN = !typed
+        if let title = popup.titleOfSelectedItem { defaults.set(title, forKey: Self.lastCertificateKey) }
         var selection = BridgeSessionSelection(index: popup.indexOfSelectedItem, pin: chosen)
         pin.stringValue = ""; providedPIN = nil
         defer { selection.pin = "" }
@@ -311,6 +316,11 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
         providedPIN = nil
         signedCompletion = nil
     }
+    /// Preseleziona l'ultimo certificato usato se è ancora collegato, altrimenti il primo.
+    static func preferredCertificate(_ titles: [String], remembered: String?) -> Int {
+        remembered.flatMap { titles.firstIndex(of: $0) } ?? 0
+    }
+
     /// Riepilogo prima della conferma: certificato da controllare, token multipli, firme esistenti.
     static func readyMessage(certificates: Int, existingSignatures: Int?, pinFromHalley: Bool) -> String {
         var parts: [String] = []
@@ -405,6 +415,8 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
                     let offer = try JSONDecoder().decode(BridgeSessionOffer.self, from: self.offerBytes)
                     guard offer.valid, self.state.ready() else { throw Failure.signingFailed }
                     self.popup.removeAllItems(); self.popup.addItems(withTitles: offer.certificates)
+                    self.popup.selectItem(at: Self.preferredCertificate(offer.certificates,
+                        remembered: self.defaults.string(forKey: Self.lastCertificateKey)))
                     self.popup.isEnabled = true; self.pin.isEnabled = true; self.approve.isEnabled = true
                     self.otherPIN.isEnabled = self.pin.isHidden
                     self.offered = (offer.certificates.count, offer.existingSignatures)

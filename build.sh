@@ -61,7 +61,7 @@ xcrun swiftc -target "${ARCH}-apple-macosx${MIN_MACOS}" -O ${SIGNUM_SWIFT_FLAGS[
   HalleyEventLogger.swift HalleyNotificationService.swift \
   HalleyAboutWindow.swift HalleyPreferencesWindow.swift \
   HalleyAppDelegate.swift HalleyAppDelegate+Menu.swift HalleyAppDelegate+Recovery.swift \
-  HalleyAppDelegate+Instructions.swift HalleyAppDelegate+Word.swift HalleyAppDelegate+Upload.swift main.swift \
+  HalleyAppDelegate+Instructions.swift HalleyAppDelegate+Word.swift HalleyAppDelegate+Upload.swift HalleyAppDelegate+CAdES.swift main.swift \
   -o "$SLICE_DIR/HalleyMac-$ARCH"
 done
 /usr/bin/lipo -create "${ARCHS[@]/#/$SLICE_DIR/HalleyMac-}" -output "$APP/Contents/MacOS/HalleyMac"

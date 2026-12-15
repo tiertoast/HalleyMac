@@ -76,6 +76,17 @@ enum HalleyCAdESStorage {
                      signed: signed.flatMap { isPlainFile($0) ? $0 : nil }, isCoSign: false, createdAt: created)
     }
 
+    /// Esito mostrato nel menu. HTTP 200 non conferma l'accettazione del portale.
+    static func outcomeLabel(_ entry: Entry, record: HalleyCAdESUploadRecord?, readable: Bool = true) -> String {
+        guard entry.signed != nil else { return "Firma non completata" }
+        guard readable else { return "Esito dell'invio non disponibile" }
+        switch record?.phase {
+        case nil, .signedLocally?: return "Firmato, non inviato a Halley"
+        case .httpAcceptedUnverified?: return "Inviato a Halley (risposta ricevuta)"
+        case .attempted?, .uncertain?: return "Invio incerto: verifica in Halley"
+        }
+    }
+
     /// Pulizia con la stessa durata degli RTF (Preferenze). Elimina soltanto:
     /// - firme inviate con risposta del server (fase httpAcceptedUnverified) più
     ///   vecchie della soglia, con il .p7m identico a quello registrato e

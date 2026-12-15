@@ -35,6 +35,18 @@ final class HalleyCAdESUploadKeychain {
         return record
     }
 
+    /// Lettura per menu e pulizia: non mostra mai la richiesta del Portachiavi.
+    /// Gli elementi creati da una build con firma del codice diversa risultano
+    /// illeggibili (errore) invece di chiedere il permesso uno per uno.
+    /// API deprecata ma necessaria: con kSecUseAuthenticationUIFail la richiesta compare comunque.
+    func loadWithoutPrompt(_ id: UUID) throws -> HalleyCAdESUploadRecord? {
+        Self.promptLock.lock(); defer { Self.promptLock.unlock() }
+        SecKeychainSetUserInteractionAllowed(false)
+        defer { SecKeychainSetUserInteractionAllowed(true) }
+        return try load(id)
+    }
+    private static let promptLock = NSLock()
+
     // Dopo la verifica CMS eseguita da Signum. Non tocca Word e non invia nulla.
     func registerSignedFile(_ file: URL, host: String, recordID: String) throws {
         guard let root = HalleyCAdESStorage.root() else { throw problem(errSecParam) }

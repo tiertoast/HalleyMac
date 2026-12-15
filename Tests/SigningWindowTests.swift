@@ -25,7 +25,7 @@ final class SigningWindowTests: XCTestCase {
             if scenario == "oversized" { script = "#!/bin/bash\n/usr/bin/awk 'BEGIN {for(i=0;i<70000;i++) printf \"x\"}'\nIFS= read -r selection || exit 2\n" }
             try script.write(to: helper, atomically: true, encoding: .utf8)
             try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: helper.path)
-            let coordinator = HalleySignumLocalCoordinator(helperURL: helper, storageRoot: root,
+            let coordinator = HalleySignumLocalCoordinator(helperURL: helper, storageRoot: root, defaults: UserDefaults(suiteName: "HalleyMacTests." + UUID().uuidString)!,
                 notifySuccess: { successNotifications += 1 })
             var callbacks = 0
             coordinator.begin(pdfURL: URL(string: "https://example.invalid/halley/Documento.pdf")!,
@@ -93,7 +93,7 @@ final class SigningWindowTests: XCTestCase {
             let script = "#!/bin/bash\nprintf '%s\\n' '\(offer)'\nIFS= read -r selection || exit 2\nprintf '%s' \"$selection\" > '\(received.path)'\nprintf '\\060abcdefghijklmnop' > \"$3\"\nexit \(code)\n"
             try script.write(to: helper, atomically: true, encoding: .utf8)
             try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: helper.path)
-            let coordinator = HalleySignumLocalCoordinator(helperURL: helper, storageRoot: root, notifySuccess: {})
+            let coordinator = HalleySignumLocalCoordinator(helperURL: helper, storageRoot: root, defaults: UserDefaults(suiteName: "HalleyMacTests." + UUID().uuidString)!, notifySuccess: {})
             var callbacks = 0
             coordinator.begin(pdfURL: URL(string: "https://example.invalid/halley/Documento.pdf")!, halleyPIN: "16012002",
                 destination: "example.invalid — /ambiente/Documento.pdf.p7m",
@@ -139,7 +139,8 @@ final class SigningWindowTests: XCTestCase {
             let script = "#!/bin/bash\necho x >> '\(runs.path)'\n[ $(wc -l < '\(runs.path)') -eq 1 ] && exit 4\nprintf '%s\\n' '\(offer)'\nIFS= read -r selection || exit 2\nprintf '\\060abcdefghijklmnop' > \"$3\"\nexit 0\n"
             try script.write(to: helper, atomically: true, encoding: .utf8)
             try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: helper.path)
-            let coordinator = HalleySignumLocalCoordinator(helperURL: helper, storageRoot: root, notifySuccess: {})
+            let defaults = UserDefaults(suiteName: "HalleyMacTests." + UUID().uuidString)!
+            let coordinator = HalleySignumLocalCoordinator(helperURL: helper, storageRoot: root, defaults: defaults, notifySuccess: {})
             var callbacks = 0, downloads = 0
             coordinator.begin(pdfURL: URL(string: "https://example.invalid/halley/Documento.pdf")!, halleyPIN: "16012002",
                 destination: "example.invalid — /ambiente/Documento.pdf.p7m",
@@ -160,6 +161,11 @@ final class SigningWindowTests: XCTestCase {
             button.performClick(nil)
             spin { callbacks == 1 }
             XCTAssert(downloads == 1, "Riprova non riscarica il documento")
+            XCTAssertEqual(defaults.string(forKey: HalleySignumLocalCoordinator.lastCertificateKey), "Mario Rossi — token sintetico")
+            let titles = ["Mario Rossi — token A", "Mario Rossi — token B"]
+            XCTAssertEqual(HalleySignumLocalCoordinator.preferredCertificate(titles, remembered: "Mario Rossi — token B"), 1)
+            XCTAssertEqual(HalleySignumLocalCoordinator.preferredCertificate(titles, remembered: "Token scollegato"), 0)
+            XCTAssertEqual(HalleySignumLocalCoordinator.preferredCertificate(titles, remembered: nil), 0)
             XCTAssert(!coordinator.isBusy)
         }
         print("PASS: 10 native-window scenarios; one window/consent/notification, protected PIN, exits 0/1/2/3, pre-PIN cancel, malformed IPC, download failure, upload uncertainty; no network/token")

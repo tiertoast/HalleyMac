@@ -109,3 +109,22 @@ final class CAdESStorageTests: XCTestCase {
         XCTAssertEqual(HalleyCAdESStorage.migrateLegacyFolder(support: support), 0)
     }
 }
+
+final class CAdESOutcomeLabelTests: XCTestCase {
+    func testOutcomeLabels() throws {
+        let folder = URL(fileURLWithPath: "/tmp/x")
+        let pending = HalleyCAdESStorage.Entry(id: UUID(), folder: folder, original: folder.appendingPathComponent("a.pdf"),
+                                               signed: nil, isCoSign: false, createdAt: Date())
+        let signed = HalleyCAdESStorage.Entry(id: pending.id, folder: folder, original: pending.original,
+                                              signed: folder.appendingPathComponent("a.pdf.p7m"), isCoSign: false, createdAt: Date())
+        var r = HalleyCAdESUploadRecord(sessionID: pending.id, host: "test.halleyas.com", recordID: "7",
+                                        signedSHA256: String(repeating: "a", count: 64), signedBytes: 40)!
+        XCTAssertEqual(HalleyCAdESStorage.outcomeLabel(pending, record: nil), "Firma non completata")
+        XCTAssertEqual(HalleyCAdESStorage.outcomeLabel(signed, record: nil), "Firmato, non inviato a Halley")
+        XCTAssertEqual(HalleyCAdESStorage.outcomeLabel(signed, record: nil, readable: false), "Esito dell'invio non disponibile")
+        try r.markAttempted()
+        XCTAssertEqual(HalleyCAdESStorage.outcomeLabel(signed, record: r), "Invio incerto: verifica in Halley")
+        try r.observeHTTP(status: 200, trustedEndpoint: true)
+        XCTAssertEqual(HalleyCAdESStorage.outcomeLabel(signed, record: r), "Inviato a Halley (risposta ricevuta)")
+    }
+}
