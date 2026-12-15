@@ -7,7 +7,7 @@ import Security
 // Solo identificativo Halley, host, hash e stato sono persistiti qui.
 final class HalleyCAdESUploadKeychain {
     static let shared = HalleyCAdESUploadKeychain()
-    private let service = "it.local.halleymac.prototipo.cades-upload.v1"
+    private let service = "it.local.halleymac.cades-upload.v1"
 
     private func query(_ id: UUID) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
