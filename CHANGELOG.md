@@ -1,5 +1,13 @@
 # Cronologia delle versioni
 
+## [0.8.1 — Build 27] — dicembre 2026 · Daily Driver privato (non pubblicato)
+
+- Cofirma di documenti `.p7m` già firmati e riuso del PIN inserito in Halley.
+- Finestra di firma riordinata; se il token non è collegato, messaggio chiaro e «Riprova» senza riscaricare il documento; preselezione dell'ultimo certificato usato.
+- Menu «Firme CAdES recenti» (documento, data, esito, Mostra nel Finder, Apri in Signum); copie in `Firme-CAdES` con pulizia secondo la durata delle Impostazioni.
+- App universale Apple Silicon e Intel; test su XCTest per entrambe le architetture.
+- Nuova icona Liquid Glass (Icon Composer) e finestra Informazioni aggiornata; voci del Portachiavi rinominate senza «prototipo».
+
 ## [0.8.0 — Build 26] — 30 ottobre 2026 · Daily Driver privato (non pubblicato)
 
 - CAdES Signum 0.7 Beta 14 (`09316e0`) e OpenSC, firma attached RSA/SHA-256 con `signingTime`, verifica CMS e restituzione a Halley Cloud.

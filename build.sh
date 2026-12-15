@@ -14,11 +14,11 @@ echo "Verifica e compilazione AppleScript per Word..."
 /usr/bin/osacompile -o "$APP/Contents/Resources/WordStatus.scpt" WordStatus.applescript
 # Mantiene licenza e avviso di copyright all'interno dell'app distribuita.
 cp LICENSE NOTICE "$APP/Contents/Resources/"
-echo "Generazione delle icone HalleyMac..."
+echo "Generazione del simbolo della barra dei menu..."
 ICON_TOOL_DIR="$(mktemp -d)"
 trap 'rm -rf "$ICON_TOOL_DIR"' EXIT
-xcrun swiftc -parse-as-library -O -framework AppKit IconFactory.swift -o "$ICON_TOOL_DIR/halley-icons"
-"$ICON_TOOL_DIR/halley-icons" "$APP/Contents/Resources" "Assets/AppIconApproved_1024.webp"
+xcrun swiftc -parse-as-library -O -framework AppKit IconFactory.swift HalleyCometGeometry.swift -o "$ICON_TOOL_DIR/halley-icons"
+"$ICON_TOOL_DIR/halley-icons" "$APP/Contents/Resources"
 # Icona dell'app: documento Icon Composer (Liquid Glass su macOS 26+, .icns per i
 # sistemi precedenti). actool genera AppIcon.icns e Assets.car.
 echo "Compilazione icona (Icon Composer)..."
@@ -59,7 +59,7 @@ xcrun swiftc -target "${ARCH}-apple-macosx${MIN_MACOS}" -O ${SIGNUM_SWIFT_FLAGS[
   HalleyProtectedOperation.swift \
   HalleyOperationKeychain.swift HalleyDocumentStore.swift \
   HalleyEventLogger.swift HalleyNotificationService.swift \
-  HalleyAboutWindow.swift HalleyPreferencesWindow.swift \
+  HalleyAboutWindow.swift HalleyCometGeometry.swift HalleyPreferencesWindow.swift \
   HalleyAppDelegate.swift HalleyAppDelegate+Menu.swift HalleyAppDelegate+Recovery.swift \
   HalleyAppDelegate+Instructions.swift HalleyAppDelegate+Word.swift HalleyAppDelegate+Upload.swift HalleyAppDelegate+CAdES.swift main.swift \
   -o "$SLICE_DIR/HalleyMac-$ARCH"
