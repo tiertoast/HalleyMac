@@ -130,6 +130,38 @@ final class SigningWindowTests: XCTestCase {
             }
             XCTAssert(!coordinator.isBusy && callbacks == 1)
         }
+        // Token non collegato: exit 4 alla prima ricerca, «Riprova» rilancia sullo
+        // stesso documento (nessun nuovo download) e la seconda volta firma.
+        do {
+            let helper = root.appendingPathComponent("no-device")
+            let runs = root.appendingPathComponent("no-device.runs")
+            let offer = "{\"version\":1,\"certificates\":[\"Mario Rossi — token sintetico\"]}"
+            let script = "#!/bin/bash\necho x >> '\(runs.path)'\n[ $(wc -l < '\(runs.path)') -eq 1 ] && exit 4\nprintf '%s\\n' '\(offer)'\nIFS= read -r selection || exit 2\nprintf '\\060abcdefghijklmnop' > \"$3\"\nexit 0\n"
+            try script.write(to: helper, atomically: true, encoding: .utf8)
+            try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: helper.path)
+            let coordinator = HalleySignumLocalCoordinator(helperURL: helper, storageRoot: root, notifySuccess: {})
+            var callbacks = 0, downloads = 0
+            coordinator.begin(pdfURL: URL(string: "https://example.invalid/halley/Documento.pdf")!, halleyPIN: "16012002",
+                destination: "example.invalid — /ambiente/Documento.pdf.p7m",
+                download: { _, callback in downloads += 1; callback(.success(Data("%PDF-offline".utf8))) },
+                completion: { result in
+                    callbacks += 1
+                    if case .success = result { coordinator.uploadSucceeded() }
+                })
+            let window = NSApp.windows.filter { $0.isVisible && $0.title == "HalleyMac — Firma documento" }.first!
+            let all = views(window.contentView!)
+            let button = all.compactMap { $0 as? NSButton }.first { $0.title == "Firma e carica" }!
+            let labels = { all.compactMap { $0 as? NSTextField }.map(\.stringValue) }
+            spin { button.title == "Riprova" && button.isEnabled }
+            XCTAssert(labels().contains { $0.contains("Collega il dispositivo") })
+            XCTAssert(callbacks == 0 && coordinator.isBusy, "Nessun token: la finestra resta aperta, nessun esito")
+            button.performClick(nil)
+            spin { button.title == "Firma e carica" && button.isEnabled }
+            button.performClick(nil)
+            spin { callbacks == 1 }
+            XCTAssert(downloads == 1, "Riprova non riscarica il documento")
+            XCTAssert(!coordinator.isBusy)
+        }
         print("PASS: 10 native-window scenarios; one window/consent/notification, protected PIN, exits 0/1/2/3, pre-PIN cancel, malformed IPC, download failure, upload uncertainty; no network/token")
         print("PASS: PIN di Halley: casella nascosta e mai mostrata, avviso con due certificati, conferma unica, PIN rifiutato senza nuovo tentativo, «Usa un altro PIN»")
     }
