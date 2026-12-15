@@ -12,6 +12,9 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 SIGNUM_COMMIT = '09316e046a4dd101ce74410a6eeccee6911d4783'
 HALLEY_BASE = '57fe17a8d7fbaa7aa5a0bdb2d65a978706687770'
+# App universale: Apple Silicon e Intel. Il prefisso nativo e l'helper di verifica
+# devono contenere entrambe (merge_universal_prefix_0.8.py, build_pades_native_0.8.sh).
+ARCHS = ['arm64', 'x86_64']
 
 def run(args, **kwargs):
     return subprocess.run([str(x) for x in args], check=True, **kwargs)
@@ -32,11 +35,21 @@ def build_environment(prefix, signum):
 
 def swift_args(package, scratch, prefix):
     return ['xcrun', 'swift', 'build', '--disable-sandbox', '--package-path', package, '--scratch-path', scratch,
-            '--arch', 'arm64', '-c', 'release', '-Xlinker', '-headerpad_max_install_names',
+            *[x for arch in ARCHS for x in ('--arch', arch)], '-c', 'release', '-Xlinker', '-headerpad_max_install_names',
             '-Xlinker', '-rpath', '-Xlinker', prefix / 'lib']
 
+def archs(path):
+    return sorted(read(['/usr/bin/lipo', '-archs', path]).split())
+
 def dependencies(path):
-    return [line.strip().split(' (compatibility')[0] for line in read(['/usr/bin/otool', '-L', path]).splitlines()[1:]]
+    # Binari universali: otool elenca le dipendenze di ogni architettura, con una
+    # riga d'intestazione per ciascuna. Unione ordinata, senza intestazioni.
+    refs = []
+    for line in read(['/usr/bin/otool', '-L', path]).splitlines():
+        if not line.startswith(('\t', ' ')): continue
+        ref = line.strip().split(' (compatibility')[0]
+        if ref not in refs: refs.append(ref)
+    return refs
 
 def system(ref):
     return ref.startswith(('/usr/lib/', '/System/Library/', '@rpath/libswift'))
@@ -78,7 +91,7 @@ def bundle_native(app, prefix, extra_prefixes=()):
             relative = '@loader_path/' + ('' if dest.parent == frameworks else '../Frameworks/') + Path(ref).name
             args += ['-change', ref, relative]
         lines = read(['/usr/bin/otool', '-l', dest]).splitlines()
-        rpaths = [lines[i + 2].strip().split()[1] for i, line in enumerate(lines) if line.strip() == 'cmd LC_RPATH']
+        rpaths = list(dict.fromkeys(lines[i + 2].strip().split()[1] for i, line in enumerate(lines) if line.strip() == 'cmd LC_RPATH'))
         for path in rpaths:
             if path != '/usr/lib/swift': args += ['-delete_rpath', path]
         if len(args) > 1: run(args + [dest])
@@ -131,14 +144,16 @@ def main():
         path = bins / name
         shutil.copy2(path, helpers / name)
     verifier, verifier_prefix = a.verification_helper.resolve(), a.verification_prefix.resolve()
-    if not verifier.is_file() or read(['/usr/bin/lipo', '-archs', verifier]) != 'arm64':
-        raise ValueError('Verification helper missing or not arm64')
+    if not verifier.is_file() or archs(verifier) != sorted(ARCHS):
+        raise ValueError('Verification helper missing or not universal (' + ' '.join(ARCHS) + ')')
     shutil.copy2(verifier, helpers / 'signum-pades-local')
     closure = bundle_native(app, prefix, [verifier_prefix])
     resources = app / 'Contents/Resources'
     shutil.copy2(signum / 'LICENSE', resources / 'Signum-LICENSE-Apache-2.0.txt')
     shutil.copytree(prefix / 'share/halley-signum-notices', resources / 'SignumNativeNotices')
-    provenance = {'halley_base_commit': HALLEY_BASE, 'signum_commit': SIGNUM_COMMIT, 'architecture': 'arm64',
+    for binary in [app / 'Contents/MacOS/HalleyMac'] + sorted(helpers.iterdir()) + sorted((app / 'Contents/Frameworks').iterdir()):
+        if archs(binary) != sorted(ARCHS): raise ValueError('Not universal: ' + str(binary.relative_to(app)))
+    provenance = {'halley_base_commit': HALLEY_BASE, 'signum_commit': SIGNUM_COMMIT, 'architecture': 'universal', 'architectures': ARCHS,
         'includeSigningTime': True, 'provider': '/Library/OpenSC/lib/opensc-pkcs11.so', 'cloud_requests_enabled': True, 'hardware_local_only': False, 'build': 26,
         'halley_commit': read(['git', '-C', ROOT, 'rev-parse', 'HEAD']),
         'compile_definitions': ['HALLEYMAC_SIGNUM_LOCAL_TEST', 'HALLEYMAC_CADES_RETURN_EXPERIMENTAL'],

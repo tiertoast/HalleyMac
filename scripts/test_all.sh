@@ -16,7 +16,7 @@ python3 -I - <<'EOF'
 import pathlib, re, sys
 build = pathlib.Path('build.sh').read_text()
 call = build[build.index('xcrun swiftc -target'):]
-call = call[:call.index('-o "$APP/Contents/MacOS/HalleyMac"')]
+call = call[:call.index('-o "$SLICE_DIR/HalleyMac-')]
 built = set(re.findall(r'[\w/+]+\.swift', call))
 expected = {p.name for p in pathlib.Path('.').glob('*.swift')} - {'IconFactory.swift', 'Package.swift'}
 expected |= {'Tools/SignumBridge/Core/BridgeSessionProtocol.swift'}
@@ -36,6 +36,20 @@ if [[ $# -ge 1 ]]; then
   export HALLEYMAC_WINDOW_SNAPSHOT="$(cd "$1" && pwd)/signing-window-offline.png"
 fi
 xcrun swift "${ARGS[@]}"
+
+# 2b. Le stesse suite compilate per Intel (x86_64), eseguite sotto Rosetta.
+#     Saltate con un filtro, con HALLEYMAC_TEST_ARM64_ONLY=1 o se Rosetta manca.
+if [[ -z "${HALLEYMAC_TEST_FILTER:-}" && "${HALLEYMAC_TEST_ARM64_ONLY:-0}" != "1" && "$(uname -m)" == arm64 ]]; then
+  if /usr/bin/arch -x86_64 /usr/bin/true 2>/dev/null; then
+    echo "=== Suite x86_64 (Intel) sotto Rosetta ==="
+    xcrun swift build --build-tests --arch x86_64 --scratch-path .build/x86_64 -q
+    BUNDLE="$(find .build/x86_64 -maxdepth 4 -path '*/Debug/HalleyMacTests.xctest' | head -1)"
+    unset HALLEYMAC_WINDOW_SNAPSHOT
+    /usr/bin/arch -x86_64 "$(xcrun --find xctest)" "$BUNDLE"
+  else
+    echo "AVVISO: Rosetta non installata, suite x86_64 saltata."
+  fi
+fi
 
 # 3. Analisi SAZ (Python, senza rete).
 if [[ -z "${HALLEYMAC_TEST_FILTER:-}" ]]; then

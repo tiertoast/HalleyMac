@@ -37,7 +37,13 @@ fi
 if [[ "${HALLEYMAC_CADES_RETURN_EXPERIMENTAL:-0}" == "1" ]]; then
   SIGNUM_SWIFT_FLAGS=(-D HALLEYMAC_SIGNUM_LOCAL_TEST -D HALLEYMAC_CADES_RETURN_EXPERIMENTAL)
 fi
-xcrun swiftc -target "arm64-apple-macosx${MIN_MACOS}" -O ${SIGNUM_SWIFT_FLAGS[@]+"${SIGNUM_SWIFT_FLAGS[@]}"} \
+# App universale: un binario per Apple Silicon e uno per Intel, uniti con lipo.
+ARCHS=(arm64 x86_64)
+SLICE_DIR="$(mktemp -d)"
+trap 'rm -rf "$SLICE_DIR" ${ICON_TOOL_DIR:+"$ICON_TOOL_DIR"}' EXIT
+for ARCH in "${ARCHS[@]}"; do
+echo "Compilazione $ARCH..."
+xcrun swiftc -target "${ARCH}-apple-macosx${MIN_MACOS}" -O ${SIGNUM_SWIFT_FLAGS[@]+"${SIGNUM_SWIFT_FLAGS[@]}"} \
   -framework AppKit -framework Carbon -framework UserNotifications -framework Security \
   HalleyCore.swift HalleySignatureCore.swift HalleySigningTransport.swift HalleyCAdESHTTPDiagnostics.swift HalleyCAdESReturnContext.swift HalleyCAdESReturnCoordinator.swift HalleyCAdESUploadState.swift HalleyCAdESUploadKeychain.swift HalleyLocalSignatureInput.swift HalleySignumLocalValidation.swift HalleySignumBridgeStatus.swift HalleySigningSessionState.swift Tools/SignumBridge/Core/BridgeSessionProtocol.swift HalleySignumLocalCoordinator.swift HalleyUploadOutcome.swift HalleySessionRegistry.swift HalleySessionStatusSummary.swift HalleyLimitedDownload.swift \
   HalleyMidnightReminderPolicy.swift \
@@ -47,14 +53,23 @@ xcrun swiftc -target "arm64-apple-macosx${MIN_MACOS}" -O ${SIGNUM_SWIFT_FLAGS[@]
   HalleyAboutWindow.swift HalleyPreferencesWindow.swift \
   HalleyAppDelegate.swift HalleyAppDelegate+Menu.swift HalleyAppDelegate+Recovery.swift \
   HalleyAppDelegate+Instructions.swift HalleyAppDelegate+Word.swift HalleyAppDelegate+Upload.swift main.swift \
-  -o "$APP/Contents/MacOS/HalleyMac"
+  -o "$SLICE_DIR/HalleyMac-$ARCH"
+done
+/usr/bin/lipo -create "${ARCHS[@]/#/$SLICE_DIR/HalleyMac-}" -output "$APP/Contents/MacOS/HalleyMac"
 # Verifica il requisito del Mach-O reale, non soltanto quello dichiarato nel plist.
-BUILT_MIN_MACOS="$(/usr/bin/otool -l "$APP/Contents/MacOS/HalleyMac" | /usr/bin/awk '/cmd LC_BUILD_VERSION/ { found=1; next } found && $1=="minos" { print $2; exit }')"
-if [ "$BUILT_MIN_MACOS" != "$MIN_MACOS" ]; then
-  echo "ERRORE: il binario richiede macOS ${BUILT_MIN_MACOS:-sconosciuto} invece di $MIN_MACOS."
+BUILT_ARCHS="$(/usr/bin/lipo -archs "$APP/Contents/MacOS/HalleyMac" | tr ' ' '\n' | sort | xargs)"
+if [ "$BUILT_ARCHS" != "$(printf '%s\n' "${ARCHS[@]}" | sort | xargs)" ]; then
+  echo "ERRORE: architetture del binario «$BUILT_ARCHS» invece di «${ARCHS[*]}»."
   exit 1
 fi
-echo "Compatibilità Mach-O verificata: arm64, macOS >= $BUILT_MIN_MACOS."
+for ARCH in "${ARCHS[@]}"; do
+BUILT_MIN_MACOS="$(/usr/bin/otool -arch "$ARCH" -l "$APP/Contents/MacOS/HalleyMac" | /usr/bin/awk '/cmd LC_BUILD_VERSION/ { found=1; next } found && $1=="minos" { print $2; exit }')"
+if [ "$BUILT_MIN_MACOS" != "$MIN_MACOS" ]; then
+  echo "ERRORE: la parte $ARCH richiede macOS ${BUILT_MIN_MACOS:-sconosciuto} invece di $MIN_MACOS."
+  exit 1
+fi
+done
+echo "Compatibilità Mach-O verificata: ${ARCHS[*]} (universale), macOS >= $MIN_MACOS."
 # Firma ad-hoc locale; per la notarizzazione occorre una firma Developer ID.
 if [[ "${HALLEYMAC_REUSE_RESOURCES:-0}" == "1" ]]; then
   codesign --force --sign - "$APP"

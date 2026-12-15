@@ -40,7 +40,10 @@ def download(folder):
         if digest(target) != expected: raise ValueError('Source digest mismatch: ' + name)
     print('PASS: three native source archives match the Signum Beta digests', flush=True)
 
-def build(archives, output):
+OPENSSL_TARGETS = {'arm64': 'darwin64-arm64-cc', 'x86_64': 'darwin64-x86_64-cc'}
+AUTOTOOLS_HOSTS = {'arm64': 'aarch64-apple-darwin', 'x86_64': 'x86_64-apple-darwin'}
+
+def build(archives, output, arch='arm64'):
     for archive, _, expected, _ in INPUTS.values():
         if digest(archives / archive) != expected: raise ValueError('Unexpected native source')
     output.mkdir(parents=True, exist_ok=False)
@@ -61,7 +64,7 @@ def build(archives, output):
     def run(args, cwd, custom=None):
         subprocess.run([str(x) for x in args], cwd=cwd, env=custom or env, check=True)
     ssl = output / 'openssl-build'; ssl.mkdir()
-    run(['/usr/bin/perl', '../sources/openssl-3.5.6/Configure', 'darwin64-arm64-cc',
+    run(['/usr/bin/perl', '../sources/openssl-3.5.6/Configure', OPENSSL_TARGETS[arch],
          '--prefix=/signum-native', '--openssldir=/etc/ssl', 'shared', 'no-tests', 'no-module',
          'no-engine', '-mmacosx-version-min=13.0'], ssl)
     run(['/usr/bin/make', '-j6'], ssl)
@@ -77,20 +80,27 @@ def build(archives, output):
         run(args + [prefix / 'lib' / lib], output)
     env.update(PKG_CONFIG_PATH=str(prefix / 'lib/pkgconfig'), PKG_CONFIG_LIBDIR=str(prefix / 'lib/pkgconfig'),
                PKG_CONFIG='/opt/homebrew/bin/pkg-config')
-    xmlenv = dict(env, CFLAGS='-O2 -mmacosx-version-min=13.0 -ffile-prefix-map=' + str(output) + '=.')
+    # Su un Mac Apple Silicon la parte Intel si compila in cross (gira poi sotto Rosetta per i test).
+    xmlenv = dict(env, CFLAGS='-O2 -arch ' + arch + ' -mmacosx-version-min=13.0 -ffile-prefix-map=' + str(output) + '=.',
+                  LDFLAGS='-arch ' + arch)
+    host = ['--host=' + AUTOTOOLS_HOSTS[arch], '--build=' + AUTOTOOLS_HOSTS[os.uname().machine]]
     for name, options in [
         ('libxml2', ['--without-python', '--without-lzma', '--without-zlib', '--sysconfdir=/etc']),
         ('xmlsec', ['--with-openssl=' + str(prefix), '--with-libxml=' + str(prefix),
                     '--without-libxslt', '--without-gnutls', '--without-nss', '--disable-crypto-dl'])]:
         folder = sources / INPUTS[name][1]
-        run(['./configure', '--prefix=' + str(prefix)] + options, folder, xmlenv)
+        run(['./configure', '--prefix=' + str(prefix)] + host + options, folder, xmlenv)
         run(['/usr/bin/make', '-j6'], folder, xmlenv)
         run(['/usr/bin/make', 'install'], folder, xmlenv)
     notices = prefix / 'share/halley-signum-notices'; notices.mkdir(parents=True)
     for name, path in [('OpenSSL.txt', 'openssl-3.5.6/LICENSE.txt'),
                        ('libxml2.txt', 'libxml2-2.15.4/Copyright'), ('xmlsec.txt', 'xmlsec1-1.3.12/Copyright')]:
         (notices / name).write_bytes((sources / path).read_bytes())
-    manifest = {'architecture': 'arm64', 'deploymentTarget': '13.0',
+    for lib in (prefix / 'lib').glob('*.dylib'):
+        if not lib.is_symlink():
+            built = subprocess.check_output(['/usr/bin/lipo', '-archs', str(lib)], text=True).strip()
+            if built != arch: raise ValueError(f'{lib.name}: built {built}, expected {arch}')
+    manifest = {'architecture': arch, 'deploymentTarget': '13.0',
                 'sources': {name: {'archive': v[0], 'version': v[1], 'sha256': v[2], 'url': v[3]} for name, v in INPUTS.items()},
                 'files': {str(p.relative_to(prefix)): digest(p) for p in sorted(prefix.rglob('*')) if p.is_file()}}
     (prefix / 'halley-native-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
@@ -101,8 +111,9 @@ if __name__ == '__main__':
     parser.add_argument('action', choices=['download', 'build'])
     parser.add_argument('--archives', required=True, type=Path)
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--arch', choices=sorted(OPENSSL_TARGETS), default='arm64')
     args = parser.parse_args()
     if args.action == 'download': download(args.archives.resolve())
     else:
         if args.output is None: parser.error('--output required for build')
-        build(args.archives.resolve(), args.output.resolve())
+        build(args.archives.resolve(), args.output.resolve(), args.arch)
