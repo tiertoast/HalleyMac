@@ -182,6 +182,81 @@ final class BridgeTests: XCTestCase {
         XCTAssertFalse(CertificateEligibility.evaluate(certificateDER: Data()).permitsSigning)
         XCTAssertFalse(CertificateEligibility.evaluate(certificateDER: f.certificate, at: Date.distantFuture).permitsSigning)
     }
+    // MARK: cofirma (.p7m gia' firmato)
+
+    private var verificationHelper: URL? {
+        ProcessInfo.processInfo.environment["SIGNUM_TEST_VERIFIER"].map { URL(fileURLWithPath: $0) }
+    }
+    /// Busta firmata dal token sintetico A, messa nel layout di cofirma del token B.
+    private func coSignFixture() throws -> (first: Fixture, second: Fixture, source: URL, output: URL) {
+        let first = try Fixture(), module = try first.module(), c = client
+        try BridgeEngine.perform(job: try first.job(client: c, provider: module), client: c, pin: "SYNTHETIC-A",
+                                 operation: SigningOperation(), destination: try BridgeDestination(first.request()))
+        let second = try Fixture()
+        let originals = second.root.appendingPathComponent("Originale", isDirectory: true)
+        try FileManager.default.createDirectory(at: originals, withIntermediateDirectories: false)
+        let source = originals.appendingPathComponent("FTPC000001.p7m")
+        try FileManager.default.copyItem(at: first.output, to: source)
+        return (first, second, source, second.root.appendingPathComponent("FTPC000001.p7m"))
+    }
+    func testCoSignInvocationLayout() throws {
+        let f = try coSignFixture()
+        let request = try BridgeRequest(arguments: ["--sign-cades-cosign", f.source.path, f.output.path])
+        XCTAssertEqual(request.mode, .coSign)
+        let snapshot = try request.capture(); defer { snapshot.close() }
+        XCTAssertEqual(try BridgeRequest.existingSignatures(in: snapshot.approvedBytes), 1)
+        let pdfAsEnvelope = f.second.root.appendingPathComponent("Originale/finto.p7m")
+        try Data("%PDF-1.4 non firmato".utf8).write(to: pdfAsEnvelope)
+        for args in [
+            ["--sign-cades-cosign", f.source.path, f.second.root.appendingPathComponent("Originale/FTPC000001.p7m").path],
+            ["--sign-cades-cosign", f.source.path, f.second.root.appendingPathComponent("ALTRO.p7m").path],
+            ["--sign-cades-cosign", f.source.path, f.second.root.appendingPathComponent("FTPC000001.p7m.p7m").path],
+            ["--sign-cades-cosign", f.second.source.path, f.second.root.appendingPathComponent("Documento originale à.pdf").path],
+            ["--sign-cades", f.source.path, f.output.path],
+        ] { XCTAssertThrowsError(try BridgeRequest(arguments: args), args.joined(separator: " ")) }
+        let fake = try BridgeRequest(arguments: ["--sign-cades-cosign", pdfAsEnvelope.path,
+                                                 f.second.root.appendingPathComponent("finto.p7m").path])
+        XCTAssertThrowsError(try fake.capture(), "Un PDF rinominato .p7m non e' una busta firmata")
+    }
+    func testCoSignAddsOneParallelSignatureAndKeepsExisting() throws {
+        guard let helper = verificationHelper else { throw XCTSkip("SIGNUM_TEST_VERIFIER non impostato") }
+        let f = try coSignFixture(), module = try f.second.module("mockB"), c = client
+        let original = try Data(contentsOf: f.source)
+        let request = try BridgeRequest(arguments: ["--sign-cades-cosign", f.source.path, f.output.path])
+        let providers = MiddlewareDiscovery(client: c).discover(registry: [], manualPaths: [module.path])
+        let route = try XCTUnwrap(DeviceCertificate.collect(providers).first?.routes.first)
+        let job = try BridgeEngine.prepare(request: request, snapshot: request.capture(), route: route, client: c)
+        XCTAssertEqual(job.format, .cadesCoSign)
+        let operation = SigningOperation()
+        try BridgeEngine.performCoSign(job: job, client: c, pin: "SYNTHETIC-B", operation: operation,
+                                       destination: try BridgeDestination(request), verificationHelper: helper)
+        XCTAssertEqual(operation.state, .completed)
+        let signed = try Data(contentsOf: f.output)
+        XCTAssertEqual(try Data(contentsOf: f.source), original, "L'originale non viene toccato")
+        XCTAssertEqual(try BridgeRequest.existingSignatures(in: signed), 2)
+        XCTAssertEqual(try CAdESVerifier.verify(data: signed).originalDocument, try Data(contentsOf: f.first.source))
+        XCTAssertEqual(try CAdESVerifier.verify(data: signed).verifiedLayerCount, 1, "Firma parallela, non busta annidata")
+        XCTAssertNoThrow(try BridgeEngine.verifyCoSignedOutput(f.output, original: original,
+                                                              signerDER: f.second.certificate, helper: helper))
+        // Il firmatario atteso deve comparire: un altro certificato e' rifiutato.
+        XCTAssertThrowsError(try BridgeEngine.verifyCoSignedOutput(f.output, original: original,
+                                                                  signerDER: Data([0x30, 0x00]), helper: helper))
+        // Il confronto con una busta diversa (nessuna firma in piu') e' rifiutato.
+        XCTAssertThrowsError(try BridgeEngine.verifyCoSignedOutput(f.output, original: signed,
+                                                                  signerDER: f.second.certificate, helper: helper))
+        XCTAssertEqual(f.second.operations.filter { $0 == "8" }.count, 1, "Un solo login USER, nessun retry")
+    }
+    func testCoSignWithoutVerificationEngineFailsBeforeLogin() throws {
+        let f = try coSignFixture(), module = try f.second.module("mockB"), c = client
+        let request = try BridgeRequest(arguments: ["--sign-cades-cosign", f.source.path, f.output.path])
+        let providers = MiddlewareDiscovery(client: c).discover(registry: [], manualPaths: [module.path])
+        let route = try XCTUnwrap(DeviceCertificate.collect(providers).first?.routes.first)
+        let job = try BridgeEngine.prepare(request: request, snapshot: request.capture(), route: route, client: c)
+        XCTAssertThrowsError(try BridgeEngine.performCoSign(job: job, client: c, pin: "SYNTHETIC", operation: SigningOperation(),
+            destination: try BridgeDestination(request), verificationHelper: f.second.root.appendingPathComponent("assente")))
+        XCTAssertFalse(f.second.operations.contains("8"))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: f.output.path))
+    }
     func testExitClassification() {
         let op = SigningOperation()
         XCTAssertEqual(BridgeEngine.exitStatus(for: BridgeFailure.cancelled, operation: op), .cancelled)

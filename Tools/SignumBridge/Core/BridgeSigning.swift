@@ -12,7 +12,7 @@ public enum BridgeFailure: Error, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .invocation: return "Argomenti del processo non validi."
-        case .input: return "Serve un PDF locale regolare, non vuoto, fino a 16 MiB."
+        case .input: return "Serve un PDF locale regolare fino a 16 MiB, oppure una busta .p7m attached valida fino a 20 MiB."
         case .output: return "Destinazione o risultato CAdES non validi. Nessun reinvio automatico."
         case .noCertificates: return "Nessun certificato idoneo disponibile tramite il provider OpenSC."
         case .invalidPIN: return "Il PIN deve contenere 1–64 byte UTF-8 senza NUL, CR o LF. Nessuna autenticazione inviata."
@@ -21,23 +21,52 @@ public enum BridgeFailure: Error, LocalizedError {
     }
 }
 
+// cades: PDF -> nuova busta attached (x.pdf -> x.pdf.p7m, stessa cartella).
+// coSign: .p7m gia' firmato -> stessa busta con una firma parallela in piu'.
+//   L'ingresso sta in <cartella>/Originale/x.p7m, l'uscita in <cartella>/x.p7m.
+public enum BridgeMode: Sendable, Equatable {
+    case cades, coSign
+    public static let originalFolder = "Originale"
+    public var signingFormat: SigningFormat { self == .cades ? .cades : .cadesCoSign }
+}
+
 public struct BridgeRequest: Sendable {
     public static let maximumPDFBytes = 16 * 1024 * 1024
     public static let maximumP7MBytes = 20 * 1024 * 1024
+    // Margine prudenziale per SignerInfo, attributi firmati e certificato aggiunti.
+    public static let coSignatureOverheadBytes = 96 * 1024
     public let source: URL, output: URL
+    public let mode: BridgeMode
 
     public init(arguments: [String]) throws {
-        guard arguments.count == 3, arguments[0] == "--sign-cades" else { throw BridgeFailure.invocation }
+        guard arguments.count == 3 else { throw BridgeFailure.invocation }
+        switch arguments[0] {
+        case "--sign-cades": mode = .cades
+        case "--sign-cades-cosign": mode = .coSign
+        default: throw BridgeFailure.invocation
+        }
         guard arguments[1].hasPrefix("/"), arguments[2].hasPrefix("/"),
               !arguments[1].utf8.contains(0), !arguments[2].utf8.contains(0) else { throw BridgeFailure.input }
         source = URL(fileURLWithPath: arguments[1]).standardizedFileURL
         output = URL(fileURLWithPath: arguments[2]).standardizedFileURL
-        guard source != output, source.pathExtension.lowercased() == "pdf",
-              source.deletingLastPathComponent() == output.deletingLastPathComponent(),
-              output.lastPathComponent == source.lastPathComponent + ".p7m" else { throw BridgeFailure.output }
+        let limit: Int
+        switch mode {
+        case .cades:
+            guard source != output, source.pathExtension.lowercased() == "pdf",
+                  source.deletingLastPathComponent() == output.deletingLastPathComponent(),
+                  output.lastPathComponent == source.lastPathComponent + ".p7m" else { throw BridgeFailure.output }
+            limit = Self.maximumPDFBytes
+        case .coSign:
+            guard source != output, source.pathExtension.lowercased() == "p7m",
+                  output.lastPathComponent == source.lastPathComponent,
+                  source.deletingLastPathComponent() == output.deletingLastPathComponent()
+                    .appendingPathComponent(BridgeMode.originalFolder, isDirectory: true).standardizedFileURL
+                    else { throw BridgeFailure.output }
+            limit = Self.maximumP7MBytes - Self.coSignatureOverheadBytes
+        }
         var info = stat()
         guard lstat(source.path, &info) == 0, info.st_mode & S_IFMT == S_IFREG,
-              info.st_size > 0, info.st_size <= Self.maximumPDFBytes else { throw BridgeFailure.input }
+              info.st_size > 0, info.st_size <= limit else { throw BridgeFailure.input }
         try requireNewOutput()
     }
     public func requireNewOutput() throws {
@@ -45,12 +74,26 @@ public struct BridgeRequest: Sendable {
         guard lstat(output.path, &info) != 0, errno == ENOENT else { throw BridgeFailure.output }
     }
     public func capture(isCancelled: @escaping () -> Bool = { false }) throws -> DocumentSnapshot {
-        let snapshot = try DocumentSnapshot.capture(source: source, format: .cades, isCancelled: isCancelled)
-        guard snapshot.identity.byteCount <= Self.maximumPDFBytes,
-              snapshot.approvedBytes.starts(with: Data("%PDF-".utf8)) else {
-            snapshot.close(); throw BridgeFailure.input
+        let snapshot = try DocumentSnapshot.capture(source: source, format: mode.signingFormat, isCancelled: isCancelled)
+        let accepted: Bool
+        switch mode {
+        case .cades:
+            accepted = snapshot.identity.byteCount <= Self.maximumPDFBytes &&
+                snapshot.approvedBytes.starts(with: Data("%PDF-".utf8))
+        case .coSign:
+            // Struttura DER limitata di Signum: SignedData attached, contenuto
+            // presente, 1-32 firme. La verifica crittografica completa delle
+            // firme esistenti avviene in Signum prima della richiesta del PIN.
+            accepted = snapshot.identity.byteCount <= Self.maximumP7MBytes - Self.coSignatureOverheadBytes &&
+                ((try? Self.existingSignatures(in: snapshot.approvedBytes)) ?? 0) > 0
         }
+        guard accepted else { snapshot.close(); throw BridgeFailure.input }
         return snapshot
+    }
+
+    /// Numero di firme e controfirme gia' presenti nella busta (solo struttura).
+    public static func existingSignatures(in envelope: Data) throws -> Int {
+        try CAdESAdvanced.targets(in: envelope).count
     }
 }
 
@@ -112,9 +155,16 @@ public enum BridgeEngine {
                                isCancelled: () -> Bool = { false }) throws -> SigningJob {
         try request.requireNewOutput()
         try route.requireCurrentCredential(client: client, isCancelled: isCancelled)
-        return try SigningJob(snapshot: snapshot, providerPath: route.providerPath, slot: route.token.slot,
+        return try SigningJob(snapshot: snapshot, format: request.mode.signingFormat,
+            providerPath: route.providerPath, slot: route.token.slot,
             certificate: route.certificate, certificateDER: route.der, destination: request.output,
             providerContext: route.signingContext(discoveryID: UUID()), includeSigningTime: true)
+    }
+
+    /// Motore nativo di verifica Signum, accanto al bridge in Contents/Helpers.
+    /// Necessario per la cofirma: verifica le firme esistenti e il risultato.
+    public static func verificationHelper(nextTo executable: URL) -> URL {
+        executable.standardizedFileURL.deletingLastPathComponent().appendingPathComponent("signum-pades-local")
     }
     public static func perform(job: SigningJob, client: IsolatedPKCS11Client, pin: String,
                                operation: SigningOperation, destination: BridgeDestination,
@@ -142,6 +192,53 @@ public enum BridgeEngine {
         }
     }
     public static func verifyOutput(_ url: URL, expectedDocument: Data) throws {
+        let data = try readPublished(url)
+        try CAdESVerifier.verifyAttached(data: data, expectedDocument: expectedDocument)
+    }
+
+    /// Cofirma: le stesse garanzie della firma PDF, applicate a una busta esistente.
+    /// Signum verifica tutte le firme precedenti PRIMA del PIN e la busta prodotta
+    /// dopo la firma; qui si ricontrolla il file pubblicato in modo indipendente.
+    public static func performCoSign(job: SigningJob, client: IsolatedPKCS11Client, pin: String,
+                                     operation: SigningOperation, destination: BridgeDestination,
+                                     verificationHelper: URL, timeout: TimeInterval = signingTimeout) throws {
+        defer { job.snapshot.close() }
+        try requirePIN(pin)
+        guard job.format == .cadesCoSign, job.includeSigningTime,
+              FileManager.default.isExecutableFile(atPath: verificationHelper.path) else { throw BridgeFailure.input }
+        let approved = try job.verifiedBytes()
+        guard approved.count + job.certificateDER.count + 16 * 1024 <= BridgeRequest.maximumP7MBytes,
+              try BridgeRequest.existingSignatures(in: approved) > 0 else { throw BridgeFailure.input }
+        try destination.requireCurrent()
+        try job.signAdvancedCAdES(using: client, pin: pin, operation: operation, timeout: timeout,
+                                  helper: verificationHelper)
+        do {
+            try destination.requireCurrent()
+            try verifyCoSignedOutput(job.destination, original: approved,
+                                     signerDER: job.certificateDER, helper: verificationHelper)
+        } catch {
+            throw SignumError.outputUncertain("Output pubblicato ma controllo finale non concluso. Conservare il file e non ripetere automaticamente.")
+        }
+    }
+
+    public static func verifyCoSignedOutput(_ url: URL, original: Data, signerDER: Data, helper: URL) throws {
+        let data = try readPublished(url)
+        let before = try CAdESAdvanced.targets(in: original).map(\.signatureKey)
+        let after = try CAdESAdvanced.targets(in: data).map(\.signatureKey)
+        // Nessuna firma rimossa o alterata, esattamente una in piu'.
+        guard after.count == before.count + 1, Set(before).isSubset(of: Set(after)) else {
+            throw BridgeFailure.output
+        }
+        // Contenuto firmato identico all'originale (stessa busta, nessun annidamento).
+        guard try CAdESVerifier.verify(data: data).originalDocument ==
+                CAdESVerifier.verify(data: original).originalDocument else { throw BridgeFailure.output }
+        let report = try SignumVerificationService.verify(data: data, name: "cofirma.p7m", helper: helper)
+        guard report.integrity == .verified,
+              report.signatures.allSatisfy({ $0.integrity == .verified }),
+              report.signatures.contains(where: { $0.signerDER == signerDER }) else { throw BridgeFailure.output }
+    }
+
+    static func readPublished(_ url: URL) throws -> Data {
         let fd = Darwin.open(url.path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
         guard fd >= 0 else { throw BridgeFailure.output }
         defer { Darwin.close(fd) }
@@ -164,7 +261,7 @@ public enum BridgeEngine {
               before.st_mtimespec.tv_nsec == after.st_mtimespec.tv_nsec,
               before.st_ctimespec.tv_sec == after.st_ctimespec.tv_sec,
               before.st_ctimespec.tv_nsec == after.st_ctimespec.tv_nsec else { throw BridgeFailure.output }
-        try CAdESVerifier.verifyAttached(data: data, expectedDocument: expectedDocument)
+        return data
     }
     public static func exitStatus(for error: Error, operation: SigningOperation) -> BridgeExit {
         if case SignumError.outputUncertain = error { return .uncertain }

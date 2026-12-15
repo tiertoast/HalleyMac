@@ -43,10 +43,11 @@ final class HalleyCAdESUploadKeychain {
         }
         let root = support.appendingPathComponent("HalleyMac/Firme-CAdES-Test", isDirectory: true)
         let folder = file.deletingLastPathComponent()
-        // Il firmato deve avere il nome derivato dal PDF originale presente
-        // nella medesima cartella privata. Non fissare "DocumentoHalley.pdf.p7m".
-        let original = file.deletingPathExtension()
-        guard let signedName = HalleyCAdESSignedFilename.fromPDFURL(original),
+        // Il firmato deve avere il nome derivato dall'originale presente nella
+        // medesima cartella privata (PDF accanto, .p7m cofirmato in Originale/).
+        // Non fissare "DocumentoHalley.pdf.p7m".
+        guard let original = HalleyCAdESSignedFilename.originalURL(forSigned: file),
+              let signedName = HalleyCAdESSignedFilename.fromSourceURL(original),
               file.lastPathComponent == signedName,
               let id = UUID(uuidString: folder.lastPathComponent),
               file.standardizedFileURL == root.appendingPathComponent(id.uuidString, isDirectory: true)
@@ -120,7 +121,7 @@ final class HalleyCAdESUploadKeychain {
     func saveOutcome(_ id: UUID, outcome: HalleySigningUploadOutcome) throws {
         guard var record = try load(id) else { throw problem(errSecItemNotFound) }
         switch outcome {
-        case .transportSucceeded: try record.observeHTTP(status: 200, trustedEndpoint: true)
+        case .transportSucceeded, .rejectedByServer: try record.observeHTTP(status: 200, trustedEndpoint: true)
         case .uncertain: try record.transportFailedOrTimedOut()
         }
         let data = try JSONEncoder().encode(record)

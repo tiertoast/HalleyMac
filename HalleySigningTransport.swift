@@ -163,6 +163,10 @@ enum HalleySigningUploadFailure: Equatable {
 enum HalleySigningUploadOutcome: Equatable {
     // Il POST ha ottenuto HTTP 200, NON è una ricevuta di acquisizione Halley.
     case transportSucceeded
+    // HTTP 200 dall'endpoint previsto, ma il body dichiara esplicitamente un
+    // errore applicativo (es. {"success":false}). Non è un successo e non
+    // autorizza un nuovo invio automatico: il server ha comunque risposto.
+    case rejectedByServer
     case uncertain(HalleySigningUploadFailure)
 }
 
@@ -184,6 +188,36 @@ enum HalleySigningUploadOutcomePolicy {
         guard let body, body.count <= maximumResponseBytes else {
             return .uncertain(.invalidResponse)
         }
-        return .transportSucceeded
+        return reportsApplicationError(body) ? .rejectedByServer : .transportSucceeded
+    }
+
+    // Riconosce SOLO errori dichiarati in modo esplicito; il formato della
+    // ricevuta positiva Halley non è noto, quindi l'assenza di errori resta
+    // "HTTP accettato, acquisizione non verificata".
+    static func reportsApplicationError(_ body: Data) -> Bool {
+        if let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any] {
+            func isFalse(_ value: Any?) -> Bool {
+                if let flag = value as? Bool { return !flag }
+                if let text = value as? String { return ["false", "ko", "0"].contains(text.lowercased()) }
+                return false
+            }
+            func isPresent(_ value: Any?) -> Bool {
+                guard let value, !(value is NSNull) else { return false }
+                if let flag = value as? Bool { return flag }
+                if let text = value as? String { return !text.trimmingCharacters(in: .whitespaces).isEmpty }
+                return true
+            }
+            let keys = Dictionary(object.map { ($0.key.lowercased(), $0.value) },
+                                  uniquingKeysWith: { first, _ in first })
+            return isFalse(keys["success"]) || isFalse(keys["esito"]) ||
+                isPresent(keys["error"]) || isPresent(keys["errore"])
+        }
+        let text = String(decoding: body.prefix(256), as: UTF8.self)
+            .trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return ["error", "errore", "ko"].contains { prefix in
+            guard text.hasPrefix(prefix) else { return false }
+            let rest = text.dropFirst(prefix.count)
+            return rest.isEmpty || !(rest.first!.isLetter)
+        }
     }
 }

@@ -64,6 +64,12 @@ if __name__ == '__main__':
         assert result.returncode == code, (helper, result.returncode)
         assert not result.stdout and not result.stderr, 'Unexpected helper output'
         smoke[helper] = {'exit_code': code, 'empty_stdout_stderr': True, 'provider_loaded': False}
+    # Motore di verifica per la cofirma: deve caricarsi dal bundle rilocato.
+    # Senza argomenti rifiuta l'invocazione (exit 2) senza caricare provider.
+    verifier = subprocess.run([relocated / 'Contents/Helpers/signum-pades-local'], input=b'',
+                              env=env, capture_output=True, timeout=10)
+    assert verifier.returncode == 2, ('signum-pades-local', verifier.returncode)
+    smoke['signum-pades-local'] = {'exit_code': 2, 'loaded_from_bundle': True, 'provider_loaded': False}
     # Existing tool defaults to a read-only LaunchServices query. Never pass --set-default.
     protocol = subprocess.run(['xcrun', 'swift', ROOT / 'Tools/ConfigureHalleyProtocol.swift'], capture_output=True, text=True)
     if protocol.returncode != 0: raise RuntimeError('Existing halley:// association check failed: ' + protocol.stderr)

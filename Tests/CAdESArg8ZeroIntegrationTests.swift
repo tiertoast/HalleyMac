@@ -22,11 +22,13 @@ import Foundation
         // "generic" non e' un valore speciale: e' solo un nome come gli altri.
         let generic = try resolve("0", "/ht1/amb/ORIGINALE.pdf.p7m", source: "generic.pdf")
         precondition(generic.destination == "/ht1/amb/DocumentoHalley.pdf.p7m")
-        // La fixture esportata usava arg1=.p7m per nomi coincidenti, ma il
-        // parser richiede un PDF: quel caso NON è raggiungibile da questo flusso.
+        // Cofirma di un .p7m: nome firmato identico ad arg1 -> arg5 invariato
+        // (ramo Windows "nomi coincidenti", ora raggiungibile).
+        let coSigned = try resolve("0", "/ht1/amb/ATTO.p7m", filename: "ATTO.p7m", source: "ATTO.p7m")
+        precondition(coSigned.destination == "/ht1/amb/ATTO.p7m" && coSigned.filename == "ATTO.p7m")
         do {
-            _ = try resolve("0", "/ht1/amb/ATTO.p7m", filename: "ATTO.p7m", source: "ATTO.p7m")
-            fatalError("Sorgente non PDF accettata")
+            _ = try resolve("0", "/ht1/amb/ATTO.p7m", filename: "ATTO.p7m", source: "ATTO.p7s")
+            fatalError("Sorgente non supportata accettata")
         } catch is HalleyCAdESReturnContext.Failure {}
         // Un host/tenant differente deve bloccare il mapping.
         func rejects(_ text: String, _ mode: String, source: String = "ATTO.pdf") {

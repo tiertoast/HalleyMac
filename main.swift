@@ -213,7 +213,9 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     }
 
     @objc private func quitApp() {
+        #if HALLEYMAC_SIGNUM_LOCAL_TEST
         if signumLocalCoordinator.isBusy { signumLocalCoordinator.showExistingWindow(); return }
+        #endif
         if !recoveredUploadsInProgress.isEmpty {
             alert("Un recupero sta inviando dati a Halley. Attendi l'esito prima di chiudere HalleyMac.")
             return
@@ -835,6 +837,9 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                     switch outcome {
                     case .transportSucceeded:
                         self?.signumLocalCoordinator.uploadSucceeded()
+                    case .rejectedByServer:
+                        self?.log("signature.return.rejected_by_server")
+                        self?.signumLocalCoordinator.uploadRejected()
                     case .uncertain:
                         self?.signumLocalCoordinator.uploadFailed(uncertain: true)
                     }
@@ -868,13 +873,18 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                     instructionText, host: record.invocation.host)
                 #endif
                 #if HALLEYMAC_SIGNUM_LOCAL_TEST
+                // PDF -> x.pdf.p7m; .p7m gia' firmato -> stesso nome (cofirma).
+                guard let signedName = HalleyCAdESSignedFilename.fromSourceURL(localSignature.sourceURL) else {
+                    throw HalleyLocalSignatureError.unsafePDF
+                }
                 let returnContext = try HalleyCAdESReturnContext.resolve(instructions: instructionText,
-                    invocation: signatureInvocation, signedFilename: localSignature.pdfURL.lastPathComponent + ".p7m")
+                    invocation: signatureInvocation, signedFilename: signedName)
                 // Sessione Word rilasciata. Signum firma localmente; fdele non viene eseguito.
                 try registry.cancelUnregistered(id)
                 refreshSessionMenu()
                 log("signature.local_test.accepted")
-                signumLocalCoordinator.begin(pdfURL: localSignature.pdfURL,
+                signumLocalCoordinator.begin(pdfURL: localSignature.sourceURL, kind: localSignature.kind,
+                    halleyPIN: localSignature.halleyPIN,
                     destination: returnContext.host + " — " + returnContext.destination,
                     download: { [weak self] url, finished in
                         guard let self = self else {
@@ -882,7 +892,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
                             return
                         }
                         self.download(url,
-                                      limit: HalleySignumLocalValidation.maximumPDFBytes,
+                                      limit: HalleySignumLocalValidation.maximumSourceBytes(localSignature.kind),
                                       completion: finished)
                     },
                     completion: { [weak self] outcome in

@@ -103,7 +103,7 @@ struct HalleyCAdESReturnContext {
               component.user == nil, component.password == nil,
               component.query == nil, component.fragment == nil,
               component.path.hasPrefix("/halley/"),
-              component.path.lowercased().hasSuffix(".pdf"),
+              HalleySignatureSourceKind.of(component.path) != nil,
               !component.path.contains(".."), !component.path.contains("\\"),
               !["%2e", "%2f", "%5c", "%25"].contains(where: {
                   component.percentEncodedPath.lowercased().contains($0)
@@ -225,7 +225,16 @@ struct HalleyCAdESReturnContext {
         }
 
         let destination: String
-        if arg8.contains("0") {
+        if arg5.hasSuffix(".") {
+            // Forma osservata su Halley Cloud per PDF e .p7m (2026-12-15):
+            // arg5 = "/ht1/<ente>/FTPCnnnnnn." e il client aggiunge l'estensione
+            // del file firmato. Il nome firmato deve iniziare proprio con quel
+            // nome base, altrimenti la destinazione non e' verificabile.
+            let stem = String(arg5[arg5.index(after: slash)...])
+            guard stem.count > 1, signedFilename.hasPrefix(stem),
+                  signedFilename.count > stem.count else { throw Failure.unsafeDestination }
+            destination = String(arg5[...slash]) + signedFilename
+        } else if arg8.contains("0") {
             // Windows: local_f88 è il basename+estensione di arg1 (URL d'ingresso),
             // local_650 è il basename+estensione del percorso prodotto dal firmatore
             // (prima colonna di OUTFIRMA.TXT). Qui l'artefatto è il file Signum.
