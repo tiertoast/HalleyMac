@@ -167,6 +167,9 @@ enum HalleySigningUploadOutcome: Equatable {
     // errore applicativo (es. {"success":false}). Non è un successo e non
     // autorizza un nuovo invio automatico: il server ha comunque risposto.
     case rejectedByServer
+    // HTTP 200 dall'endpoint previsto con il body esatto «ok» (la risposta che
+    // Halley Cloud dà quando acquisisce i file): ricevuta positiva.
+    case confirmedByHalley
     case uncertain(HalleySigningUploadFailure)
 }
 
@@ -188,7 +191,15 @@ enum HalleySigningUploadOutcomePolicy {
         guard let body, body.count <= maximumResponseBytes else {
             return .uncertain(.invalidResponse)
         }
-        return reportsApplicationError(body) ? .rejectedByServer : .transportSucceeded
+        if reportsApplicationError(body) { return .rejectedByServer }
+        return confirmsReceipt(body) ? .confirmedByHalley : .transportSucceeded
+    }
+
+    // Solo la risposta breve e completa «ok» (spazi e a capo esclusi, maiuscole
+    // indifferenti). Qualunque altro testo, anche se contiene «ok», resta non verificato.
+    static func confirmsReceipt(_ body: Data) -> Bool {
+        guard body.count <= 16, let text = String(data: body, encoding: .utf8) else { return false }
+        return text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "ok"
     }
 
     // Riconosce SOLO errori dichiarati in modo esplicito; il formato della

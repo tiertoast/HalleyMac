@@ -163,6 +163,7 @@ final class HalleyCAdESUploadKeychain {
         guard var record = try load(id) else { throw problem(errSecItemNotFound) }
         switch outcome {
         case .transportSucceeded, .rejectedByServer: try record.observeHTTP(status: 200, trustedEndpoint: true)
+        case .confirmedByHalley: try record.observeHTTP(status: 200, trustedEndpoint: true, confirmed: true)
         case .uncertain: try record.transportFailedOrTimedOut()
         }
         let data = try JSONEncoder().encode(record)

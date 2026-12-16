@@ -75,7 +75,7 @@ extension HalleyAppDelegate {
                     }
                 }) { [weak self] outcome in
                     switch outcome {
-                    case .transportSucceeded:
+                    case .transportSucceeded, .confirmedByHalley:
                         self?.signumLocalCoordinator.uploadSucceeded()
                     case .rejectedByServer:
                         self?.log("signature.return.rejected_by_server")

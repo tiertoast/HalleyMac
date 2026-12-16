@@ -13,7 +13,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
             case .missingHelper: return "Il componente di firma non è disponibile."
             case .unsupportedOS: return "La firma tramite Signum richiede macOS 13 o successivo."
             case .downloadFailed: return "Impossibile scaricare il documento da Halley. Nessuna firma o invio eseguiti."
-            case .invalidPDF: return "Il documento non è un PDF valido (fino a 16 MiB) né una busta .p7m firmata valida (fino a 20 MiB)."
+            case .invalidPDF: return "Il documento non è un PDF valido (fino a 16 MiB) né una busta .p7m firmata valida (fino a 20 MiB). La sua forma, senza contenuto, è nella cartella «Istruzioni-firma» dei log."
             case .cannotSave: return "Impossibile conservare la copia privata del documento."
             case .cancelled: return "Operazione annullata. Nessun documento inviato."
             case .signingFailed: return "Firma non riuscita. Controlla dispositivo, certificato e PIN. Nessun documento inviato; nessun nuovo tentativo automatico."
@@ -95,7 +95,10 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
                       !self.state.cancellationRequested else { return }
                 do {
                     let source = try result.mapError { _ in Failure.downloadFailed }.get()
-                    guard HalleySignumLocalValidation.accepts(source, kind: kind) else { throw Failure.invalidPDF }
+                    guard HalleySignumLocalValidation.accepts(source, kind: kind) else {
+                        HalleyInstructionShape.save(HalleySignumLocalValidation.describeRejected(source, kind: kind))
+                        throw Failure.invalidPDF
+                    }
                     let paths = try Self.savePrivateSource(source, sourceURL: pdfURL, kind: kind,
                                                            storageRoot: self.storageRoot)
                     try self.launch(helper: helper, input: paths.input, output: paths.output, kind: kind)
@@ -149,7 +152,10 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
                           !self.state.cancellationRequested else { return }
                     do {
                         let source = try result.mapError { _ in Failure.downloadFailed }.get()
-                        guard HalleySignumLocalValidation.accepts(source, kind: kind) else { throw Failure.invalidPDF }
+                        guard HalleySignumLocalValidation.accepts(source, kind: kind) else {
+                        HalleyInstructionShape.save(HalleySignumLocalValidation.describeRejected(source, kind: kind))
+                        throw Failure.invalidPDF
+                    }
                         let paths = try Self.savePrivateSource(source, sourceURL: url, kind: kind,
                                                                storageRoot: self.storageRoot)
                         self.batch?.paths.append((paths.input, paths.output, kind))

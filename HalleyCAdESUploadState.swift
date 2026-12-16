@@ -3,7 +3,7 @@ import Foundation
 // Stato CAdES senza rete. Host/nrec e digest devono vivere esclusivamente
 // nel Portachiavi: mai in UserDefaults, manifest RTF o log.
 enum HalleyCAdESUploadPhase: String, Codable {
-    case signedLocally, attempted, httpAcceptedUnverified, uncertain
+    case signedLocally, attempted, httpAcceptedUnverified, confirmed, uncertain
 }
 
 enum HalleyCAdESUploadStateError: Error {
@@ -54,7 +54,7 @@ struct HalleyCAdESUploadRecord: Codable, CustomStringConvertible, CustomDebugStr
               createdAt <= Date().addingTimeInterval(60) else { return false }
         switch phase {
         case .signedLocally: return attemptedAt == nil
-        case .attempted, .httpAcceptedUnverified, .uncertain:
+        case .attempted, .httpAcceptedUnverified, .confirmed, .uncertain:
             guard let attemptedAt else { return false }
             return attemptedAt >= createdAt && attemptedAt <= Date().addingTimeInterval(60)
         }
@@ -75,11 +75,12 @@ struct HalleyCAdESUploadRecord: Codable, CustomStringConvertible, CustomDebugStr
         phase = .attempted
     }
 
-    mutating func observeHTTP(status: Int, trustedEndpoint: Bool) throws {
+    mutating func observeHTTP(status: Int, trustedEndpoint: Bool, confirmed: Bool = false) throws {
         guard isValid, phase == .attempted else {
             throw HalleyCAdESUploadStateError.forbiddenTransition
         }
-        phase = trustedEndpoint && status == 200 ? .httpAcceptedUnverified : .uncertain
+        guard trustedEndpoint && status == 200 else { phase = .uncertain; return }
+        phase = confirmed ? .confirmed : .httpAcceptedUnverified
     }
 
     mutating func transportFailedOrTimedOut() throws {
@@ -89,6 +90,6 @@ struct HalleyCAdESUploadRecord: Codable, CustomStringConvertible, CustomDebugStr
         phase = .uncertain
     }
 
-    // Nessun markConfirmed: HTTP 200 NON conferma l'accettazione del portale.
+    // HTTP 200 da solo NON conferma l'acquisizione: serve il body «ok» (confirmed).
     var canStartNewUpload: Bool { isValid && phase == .signedLocally }
 }

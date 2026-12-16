@@ -76,6 +76,7 @@ struct HalleyCAdESHTTPDiagnostics: Encodable {
         switch outcome {
         case .transportSucceeded: self.outcome = "httpAcceptedUnverified"
         case .rejectedByServer: self.outcome = "httpRejectedByApplication"
+        case .confirmedByHalley: self.outcome = "confirmedOk"
         case .uncertain(let reason):
             switch reason {
             case .transport: self.outcome = "uncertain.transport"

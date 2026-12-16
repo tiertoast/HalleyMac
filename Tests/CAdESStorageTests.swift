@@ -39,6 +39,7 @@ final class CAdESStorageTests: XCTestCase {
                                         signedSHA256: digest, signedBytes: 40, createdAt: created)!
         if phase != .signedLocally { try! r.markAttempted(at: created) }
         if phase == .httpAcceptedUnverified { try! r.observeHTTP(status: 200, trustedEndpoint: true) }
+        if phase == .confirmed { try! r.observeHTTP(status: 200, trustedEndpoint: true, confirmed: true) }
         if phase == .uncertain { try! r.transportFailedOrTimedOut() }
         XCTAssertEqual(r.phase, phase)
         return r
@@ -77,15 +78,18 @@ final class CAdESStorageTests: XCTestCase {
         let (signedNoRecord, _, _) = try make(root, age: 10 * day)
         let (unreadable, _, d9) = try make(root, age: 10 * day); records[unreadable] = record(unreadable, digest: d9, phase: .httpAcceptedUnverified, ageDays: 10)
         let (recentAbandoned, _, _) = try make(root, signed: false, age: day)
+        // Ricevuta «ok» di Halley: stesse regole di una risposta HTTP.
+        let (oldOk, _, d10) = try make(root, age: 10 * day); records[oldOk] = record(oldOk, digest: d10, phase: .confirmed, ageDays: 10)
+        let (recentOk, _, d11) = try make(root, age: day); records[recentOk] = record(recentOk, digest: d11, phase: .confirmed, ageDays: 1)
 
         let result = HalleyCAdESStorage.cleanup(root: root, olderThanDays: 7, record: { id in
             if id == unreadable { throw NSError(domain: "keychain", code: 1) }
             return records[id]
         })
         let left = Set(HalleyCAdESStorage.entries(root: root).map(\.id))
-        XCTAssertEqual(result.removed, 3); XCTAssertEqual(result.failed, 0)
-        XCTAssertEqual(left, [recent, uncertain, attempted, notSent, changed, extra, signedNoRecord, unreadable, recentAbandoned])
-        XCTAssert(!left.contains(oldSent) && !left.contains(oldCo) && !left.contains(abandoned))
+        XCTAssertEqual(result.removed, 4); XCTAssertEqual(result.failed, 0)
+        XCTAssertEqual(left, [recent, uncertain, attempted, notSent, changed, extra, signedNoRecord, unreadable, recentAbandoned, recentOk])
+        XCTAssert(!left.contains(oldSent) && !left.contains(oldCo) && !left.contains(abandoned) && !left.contains(oldOk))
         // "Mai": nessuna eliminazione.
         XCTAssertEqual(HalleyCAdESStorage.cleanup(root: root, olderThanDays: 0, record: { records[$0] }).removed, 0)
     }
@@ -126,5 +130,12 @@ final class CAdESOutcomeLabelTests: XCTestCase {
         XCTAssertEqual(HalleyCAdESStorage.outcomeLabel(signed, record: r), "Invio incerto: verifica in Halley")
         try r.observeHTTP(status: 200, trustedEndpoint: true)
         XCTAssertEqual(HalleyCAdESStorage.outcomeLabel(signed, record: r), "Inviato a Halley (risposta ricevuta)")
+        var ok = HalleyCAdESUploadRecord(sessionID: pending.id, host: "test.halleyas.com", recordID: "7",
+                                         signedSHA256: String(repeating: "a", count: 64), signedBytes: 40)!
+        try ok.markAttempted()
+        try ok.observeHTTP(status: 200, trustedEndpoint: true, confirmed: true)
+        XCTAssertEqual(ok.phase, .confirmed)
+        XCTAssertEqual(HalleyCAdESStorage.outcomeLabel(signed, record: ok), "Ricevuto da Halley")
+        XCTAssertFalse(ok.canStartNewUpload, "Una ricevuta non sblocca un nuovo invio")
     }
 }

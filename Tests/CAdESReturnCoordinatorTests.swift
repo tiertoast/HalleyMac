@@ -22,6 +22,7 @@ private final class MemoryStore: HalleyCAdESReturnStore {
         if failSave { throw HalleyCAdESUploadStateError.invalidMetadata }
         switch outcome {
         case .transportSucceeded, .rejectedByServer: try record.observeHTTP(status: 200, trustedEndpoint: true)
+        case .confirmedByHalley: try record.observeHTTP(status: 200, trustedEndpoint: true, confirmed: true)
         case .uncertain: try record.transportFailedOrTimedOut()
         }
     }
