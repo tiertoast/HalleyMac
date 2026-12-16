@@ -210,6 +210,45 @@ struct HalleyCAdESReturnContext {
         }
     }
 
+    // Firma di più file: quale controllo di resolve rifiuta un documento.
+    // Solo codici e sì/no, mai valori, nomi, host o percorsi.
+    static func batchRejectionCode(instructions: String, invocation: String,
+                                   signedFilename: String, listItem: URL) -> String {
+        func bit(_ value: Bool) -> String { value ? "1" : "0" }
+        guard let origin = try? HalleyInvocation.parse(invocation) else { return "INVOCAZIONE" }
+        let fields: (recordID: String, pdfURL: URL, arg5: String, arg8: String)
+        do { fields = try essentialFields(instructions, host: origin.host, listItem: listItem) }
+        catch Failure.missingDestination { return "MANCA_ARG5_O_ARG8" }
+        catch {
+            let plain = (try? essentialFields(instructions, host: origin.host)) != nil
+            return "CAMPI LISTITEM_OK=\(bit(HalleySignatureSourceKind.of(listItem.path) != nil)) SINGOLO_OK=\(bit(plain))"
+        }
+        let arg5 = fields.arg5
+        let source = fields.pdfURL.path.split(separator: "/")
+        let env = source.count >= 3 ? String(source[2]) : ""
+        let slash = arg5.lastIndex(of: "/")
+        let arg5Dir = slash.map { String(arg5[...$0]) } ?? ""
+        let docDir = serverFolder(of: fields.pdfURL)
+        var parts = [
+            "NOME_OK=\(bit(HalleySigningMultipartWriter.validFilename(signedFilename)))",
+            "PDF_SEGMENTI=\(source.count) PDF_HALLEY_HT1=\(bit(source.count >= 2 && source[0] == "halley" && source[1] == "ht1"))",
+            "ARG5_FIDATO=\(bit(trustedServerPath(arg5, environment: env)))",
+            "ARG5_VALIDO=\(bit(HalleySigningMultipartWriter.validDestination(arg5)))",
+            "ARG5_PUNTO=\(bit(arg5.hasSuffix("."))) ARG5_BARRA=\(bit(arg5.hasSuffix("/"))) ARG8_ZERO=\(bit(fields.arg8.contains("0")))",
+            "DEST_FIDATA=\(bit(trustedServerPath(arg5Dir + signedFilename, environment: env)))",
+            "CARTELLA_UGUALE=\(bit(arg5Dir == docDir)) SENZA_MAIUSC=\(bit(arg5Dir.lowercased() == docDir.lowercased()))",
+            "CARTELLE_SEGMENTI=\(arg5Dir.split(separator: "/").count)/\(docDir.split(separator: "/").count)"
+        ]
+        do {
+            _ = try resolve(instructions: instructions, invocation: invocation,
+                            signedFilename: signedFilename, listItem: listItem)
+            parts.append("ESITO=OK")
+        } catch let failure as Failure {
+            parts.append("ESITO=\(failure)")
+        } catch { parts.append("ESITO=ALTRO") }
+        return parts.joined(separator: " ")
+    }
+
     /// "/halley//ht1/ente/X.pdf" -> "/ht1/ente/"
     static func serverFolder(of url: URL) -> String {
         var path = url.path

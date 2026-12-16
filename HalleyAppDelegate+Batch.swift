@@ -43,9 +43,24 @@ extension HalleyAppDelegate {
                 self.log("signature.local.batch_list_failed")
                 self.alert("Elenco dei documenti da firmare non utilizzabile [\(error.code)]. Nessuna firma e nessun invio.")
                 return
-            } catch is HalleyCAdESReturnContext.Failure {
-                self.log("signature.return.context_rejected")
-                self.alert("Destinazione dei documenti firmati non verificabile. Nessuna firma e nessun invio.")
+            } catch let failure as HalleyCAdESReturnContext.Failure {
+                self.log("signature.local.batch_context_rejected")
+                // Diagnostica strutturale, senza valori: quale controllo ha rifiutato.
+                var report = HalleyInstructionShape.describe(instructions, host: host, code: "BATCH_DESTINAZIONE")
+                if let data = try? result.get() {
+                    report += HalleyInstructionShape.describeList(data, host: host)
+                    report += HalleyInstructionShape.describeRelations(instructions: instructions, list: data)
+                    let items = (try? HalleyLocalSignatureBatchInput.documents(in: data, host: host)) ?? []
+                    report += "\ncontrolli destinazione per documento:\n"
+                    for (i, url) in items.enumerated() {
+                        let name = HalleyCAdESSignedFilename.fromSourceURL(url) ?? ""
+                        report += "  \(i + 1). " + HalleyCAdESReturnContext.batchRejectionCode(
+                            instructions: instructions, invocation: invocation,
+                            signedFilename: name, listItem: url) + "\n"
+                    }
+                }
+                if HalleyInstructionShape.save(report) != nil { self.log("signature.local.shape_saved") }
+                self.alert("Destinazione dei documenti firmati non verificabile [\(failure)]. Nessuna firma e nessun invio. Dettagli senza dati personali nella cartella «Istruzioni-firma» dei log.")
                 return
             } catch {
                 self.log("signature.local.batch_list_failed")

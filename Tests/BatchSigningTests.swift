@@ -22,6 +22,17 @@ final class BatchSigningTests: XCTestCase {
         Data((names.map { "https://\(host)/halley//ht1/amb/\($0)" }.joined(separator: "\r\n") + "\r\n").utf8)
     }
 
+    func testRejectionCodeHasNoValues() throws {
+        let doc = try HalleyLocalSignatureBatchInput.documents(in: list(["FTPC000001.pdf"]), host: host)[0]
+        let ok = HalleyCAdESReturnContext.batchRejectionCode(instructions: instructions(), invocation: halleyInvocation,
+                                                             signedFilename: "FTPC000001.pdf.p7m", listItem: doc)
+        XCTAssert(ok.hasSuffix("ESITO=OK"), ok)
+        let bad = HalleyCAdESReturnContext.batchRejectionCode(instructions: instructions(arg5: "/ht1/amb/x/FTPC000099.pdf"),
+            invocation: halleyInvocation, signedFilename: "FTPC000001.pdf.p7m", listItem: doc)
+        XCTAssert(bad.contains("CARTELLA_UGUALE=0") && bad.hasSuffix("ESITO=unsafeDestination"), bad)
+        for secret in [host, "amb", "FTPC", "512"] { XCTAssertFalse(ok.contains(secret) || bad.contains(secret), secret) }
+    }
+
     func testBatchInputAndList() throws {
         let input = try HalleyLocalSignatureBatchInput.parse(instructions(), host: host)
         XCTAssertEqual(input.recordID, "512")
