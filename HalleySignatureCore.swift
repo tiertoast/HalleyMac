@@ -184,6 +184,34 @@ struct HalleyCAdESUploadDraft {
     }
 }
 
+extension HalleyCAdESUploadDraft {
+    // Più file nello stesso corpo multipart: nrec, destinazione-1…n, file-1…n.
+    static func batchBody(recordID: String, items: [(data: Data, filename: String, destination: String)],
+                          boundary: String) throws -> Data {
+        guard !items.isEmpty, items.count <= HalleyLocalSignatureBatchInput.maximumDocuments,
+              items.allSatisfy({ $0.data.first == 0x30 && $0.data.count <= maximumSignedSize }),
+              Set(items.map { $0.filename.lowercased() }).count == items.count else {
+            throw HalleySignatureError.invalidUpload
+        }
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false,
+                                                attributes: [.posixPermissions: 0o700])
+        defer { try? FileManager.default.removeItem(at: folder) }
+        var attachments: [HalleySigningAttachment] = []
+        for (index, item) in items.enumerated() {
+            let file = folder.appendingPathComponent("signed-\(index + 1).p7m")
+            try item.data.write(to: file)
+            attachments.append(HalleySigningAttachment(localURL: file, filename: item.filename,
+                                                       destinationPath: item.destination))
+        }
+        do {
+            let body = try HalleySigningMultipartWriter.prepare(recordID: recordID, attachments: attachments,
+                                                                sessionDirectory: folder, boundary: boundary)
+            return try Data(contentsOf: body.fileURL)
+        } catch { throw HalleySignatureError.invalidUpload }
+    }
+}
+
 // Non scambiare il solo HTTP 200 con l'accettazione della firma da Halley Web.
 enum HalleySignatureDeliveryState: Equatable {
     case prepared

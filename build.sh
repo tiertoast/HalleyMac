@@ -54,14 +54,14 @@ for ARCH in "${ARCHS[@]}"; do
 echo "Compilazione $ARCH..."
 xcrun swiftc -target "${ARCH}-apple-macosx${MIN_MACOS}" -O ${SIGNUM_SWIFT_FLAGS[@]+"${SIGNUM_SWIFT_FLAGS[@]}"} \
   -framework AppKit -framework Carbon -framework UserNotifications -framework Security \
-  HalleyCore.swift HalleySignatureCore.swift HalleySigningTransport.swift HalleyCAdESHTTPDiagnostics.swift HalleyCAdESReturnContext.swift HalleyCAdESReturnCoordinator.swift HalleyCAdESUploadState.swift HalleyCAdESUploadKeychain.swift HalleyCAdESStorage.swift HalleyLocalSignatureInput.swift HalleyInstructionShape.swift HalleySignumLocalValidation.swift HalleySignumBridgeStatus.swift HalleySigningSessionState.swift Tools/SignumBridge/Core/BridgeSessionProtocol.swift HalleySignumLocalCoordinator.swift HalleyUploadOutcome.swift HalleySessionRegistry.swift HalleySessionStatusSummary.swift HalleyLimitedDownload.swift \
+  HalleyCore.swift HalleySignatureCore.swift HalleySigningTransport.swift HalleyCAdESHTTPDiagnostics.swift HalleyCAdESReturnContext.swift HalleyCAdESReturnCoordinator.swift HalleyCAdESUploadState.swift HalleyCAdESUploadKeychain.swift HalleyCAdESStorage.swift HalleyLocalSignatureInput.swift HalleyLocalSignatureBatch.swift HalleyInstructionShape.swift HalleySignumLocalValidation.swift HalleySignumBridgeStatus.swift HalleySigningSessionState.swift Tools/SignumBridge/Core/BridgeSessionProtocol.swift HalleySignumLocalCoordinator.swift HalleyUploadOutcome.swift HalleySessionRegistry.swift HalleySessionStatusSummary.swift HalleyLimitedDownload.swift \
   HalleyMidnightReminderPolicy.swift \
   HalleyProtectedOperation.swift \
   HalleyOperationKeychain.swift HalleyDocumentStore.swift \
   HalleyEventLogger.swift HalleyNotificationService.swift \
   HalleyAboutWindow.swift HalleyCometGeometry.swift HalleyPreferencesWindow.swift \
   HalleyAppDelegate.swift HalleyAppDelegate+Menu.swift HalleyAppDelegate+Recovery.swift \
-  HalleyAppDelegate+Instructions.swift HalleyAppDelegate+Word.swift HalleyAppDelegate+Upload.swift HalleyAppDelegate+CAdES.swift main.swift \
+  HalleyAppDelegate+Instructions.swift HalleyAppDelegate+Word.swift HalleyAppDelegate+Upload.swift HalleyAppDelegate+CAdES.swift HalleyAppDelegate+Batch.swift main.swift \
   -o "$SLICE_DIR/HalleyMac-$ARCH"
 done
 /usr/bin/lipo -create "${ARCHS[@]/#/$SLICE_DIR/HalleyMac-}" -output "$APP/Contents/MacOS/HalleyMac"

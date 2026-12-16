@@ -105,6 +105,14 @@ extension HalleyAppDelegate {
         // 0.7.x: CAdES locale; restituzione solo con flag sperimentale e consenso.
         // Il bridge Word 0.6.1 conserva integralmente il percorso precedente.
         if instructionText.contains("funz=firma") {
+            #if HALLEYMAC_SIGNUM_LOCAL_TEST && HALLEYMAC_CADES_RETURN_EXPERIMENTAL
+            // Più file: arg1 è un elenco .tmp sul portale (vedi HalleyLocalSignatureBatch).
+            if HalleyInstructionShape.listURL(in: instructionText, host: record.invocation.host) != nil {
+                beginBatchSignature(sessionID: id, instructions: instructionText,
+                                    host: record.invocation.host, invocation: signatureInvocation)
+                return
+            }
+            #endif
             do {
                 #if HALLEYMAC_SIGNUM_LOCAL_TEST
                 let localSignature = try HalleyLocalSignatureInput.parse(
