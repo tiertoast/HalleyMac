@@ -65,7 +65,8 @@ enum HalleyPreferencesMigration {
         key.hasPrefix("HalleyMac.") || key == HalleySignumLocalCoordinator.lastCertificateKey
     }
 
-    static func runForInstalledApp() {
+    @discardableResult
+    static func runForInstalledApp() -> Int {
         run(legacy: UserDefaults.standard.persistentDomain(forName: legacyDomain), into: .standard)
     }
 }

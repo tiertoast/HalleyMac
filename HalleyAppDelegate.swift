@@ -15,6 +15,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     var cleanupTimer: Timer?
     var midnightReminderTimer: Timer?
     var updateTimer: Timer?
+    var firstUpdateCheck: DispatchWorkItem?
     var updateMenuItem: NSMenuItem?
     var availableUpdate: HalleyAvailableUpdate?
     var monitorTimer: Timer?
@@ -60,6 +61,10 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Prima di leggere qualunque impostazione: al primo avvio col nuovo bundle id
+        // tema, invio automatico e il resto devono già essere quelli dell'utente.
+        let migrated = HalleyPreferencesMigration.runForInstalledApp()
+        autoUploadEnabled = HalleySettings.autoUploadEnabled
         HalleyAppearance.apply()
         HalleyNotificationService.shared.start()
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -153,7 +158,7 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         statusItem = item
         refreshSessionMenu()
         log("app.started")
-        HalleyPreferencesMigration.runForInstalledApp()
+        if migrated > 0 { log("preferences.migrated") }
         HalleyCAdESStorage.migrateLegacyFolder()
         runDocumentMaintenance()
         cleanupTimer = Timer.scheduledTimer(withTimeInterval: 12 * 60 * 60, repeats: true) {
@@ -175,9 +180,12 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     // MARK: Avviso di nuova versione
     func scheduleUpdateChecks() {
         updateTimer?.invalidate(); updateTimer = nil
+        firstUpdateCheck?.cancel(); firstUpdateCheck = nil
         guard HalleySettings.updateCheckEnabled else { showAvailableUpdate(nil); return }
         // Primo controllo poco dopo l'avvio, poi una volta al giorno.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [weak self] in self?.checkForUpdates() }
+        let first = DispatchWorkItem { [weak self] in self?.checkForUpdates() }
+        firstUpdateCheck = first
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15, execute: first)
         updateTimer = Timer.scheduledTimer(withTimeInterval: HalleyUpdateCheck.interval, repeats: true) {
             [weak self] _ in self?.checkForUpdates()
         }

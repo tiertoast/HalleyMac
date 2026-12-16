@@ -195,11 +195,12 @@ enum HalleySigningUploadOutcomePolicy {
         return confirmsReceipt(body) ? .confirmedByHalley : .transportSucceeded
     }
 
-    // Solo la risposta breve e completa «ok» (spazi e a capo esclusi, maiuscole
-    // indifferenti). Qualunque altro testo, anche se contiene «ok», resta non verificato.
+    // Solo la risposta breve e completa «ok» minuscolo (spazi e a capo esclusi).
+    // «OK» maiuscolo è la risposta generica dello stesso endpoint alla richiesta
+    // di avvio: non prova che il file sia stato acquisito. Tutto il resto resta non verificato.
     static func confirmsReceipt(_ body: Data) -> Bool {
         guard body.count <= 16, let text = String(data: body, encoding: .utf8) else { return false }
-        return text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "ok"
+        return text.trimmingCharacters(in: .whitespacesAndNewlines) == "ok"
     }
 
     // Riconosce SOLO errori dichiarati in modo esplicito; il formato della

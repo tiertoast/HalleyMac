@@ -153,9 +153,9 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
                     do {
                         let source = try result.mapError { _ in Failure.downloadFailed }.get()
                         guard HalleySignumLocalValidation.accepts(source, kind: kind) else {
-                        HalleyInstructionShape.save(HalleySignumLocalValidation.describeRejected(source, kind: kind))
-                        throw Failure.invalidPDF
-                    }
+                            HalleyInstructionShape.save(HalleySignumLocalValidation.describeRejected(source, kind: kind))
+                            throw Failure.invalidPDF
+                        }
                         let paths = try Self.savePrivateSource(source, sourceURL: url, kind: kind,
                                                                storageRoot: self.storageRoot)
                         self.batch?.paths.append((paths.input, paths.output, kind))
