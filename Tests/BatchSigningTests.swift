@@ -60,8 +60,14 @@ final class BatchSigningTests: XCTestCase {
         }
         XCTAssertEqual(contexts.map(\.destination), ["/ht1/amb/FTPC000001.pdf.p7m", "/ht1/amb/FTPC000002.p7m"])
         XCTAssert(contexts.allSatisfy { $0.recordID == "512" && $0.host == host && $0.serverUsed == "AP22" })
-        // arg5 in un'altra cartella, o nella forma singola «nome.»: nessuna destinazione.
-        for arg5 in ["/ht1/altro/FTPC000099.pdf", "/ht1/amb/FTPC000099."] {
+        // arg5 nella forma «nome.» (osservata 2026-12-16): stessa cartella, nome di ciascun documento.
+        let dotted = try docs.map {
+            try HalleyCAdESReturnContext.resolve(instructions: instructions(arg5: "/ht1/amb/FTPC000099."),
+                invocation: halleyInvocation, signedFilename: HalleyCAdESSignedFilename.fromSourceURL($0)!, listItem: $0)
+        }
+        XCTAssertEqual(dotted.map(\.destination), ["/ht1/amb/FTPC000001.pdf.p7m", "/ht1/amb/FTPC000002.p7m"])
+        // arg5 in un'altra cartella o che nomina una cartella: nessuna destinazione.
+        for arg5 in ["/ht1/altro/FTPC000099.pdf", "/ht1/altro/FTPC000099.", "/ht1/amb/x/FTPC000099.", "/ht1/amb/"] {
             XCTAssertThrowsError(try HalleyCAdESReturnContext.resolve(instructions: instructions(arg5: arg5),
                 invocation: halleyInvocation, signedFilename: "FTPC000001.pdf.p7m", listItem: docs[0]))
         }

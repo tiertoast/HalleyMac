@@ -288,7 +288,16 @@ struct HalleyCAdESReturnContext {
         }
 
         let destination: String
-        if arg5.hasSuffix(".") {
+        if listItem != nil {
+            // Più file: arg5 nomina un solo file (osservato sia "<nome>.pdf" sia
+            // "<nome>." il 2026-12-16), ma la sua cartella coincide con quella di
+            // ogni documento sul server. Ogni .p7m torna in quella cartella col
+            // proprio nome, come nel ramo ordinario Windows; altrimenti nessun invio.
+            guard !arg5.hasSuffix("/"), String(arg5[...slash]) == serverFolder(of: fields.pdfURL) else {
+                throw Failure.unsafeDestination
+            }
+            destination = String(arg5[...slash]) + signedFilename
+        } else if arg5.hasSuffix(".") {
             // Forma osservata su Halley Cloud per PDF e .p7m (2026-12-15):
             // arg5 = "/ht1/<ente>/FTPCnnnnnn." e il client aggiunge l'estensione
             // del file firmato. Il nome firmato deve iniziare proprio con quel
@@ -320,14 +329,6 @@ struct HalleyCAdESReturnContext {
         }
         guard trustedServerPath(destination, environment: String(source[2])) else {
             throw Failure.unsafeDestination
-        }
-        // Più file: arg5 nomina un solo file, ma la sua cartella coincide con
-        // quella di ogni documento sul server (osservato 2026-12-16). Ogni .p7m
-        // torna in quella cartella col proprio nome; altrimenti nessun invio.
-        if listItem != nil {
-            guard !arg5.hasSuffix("."), String(arg5[...slash]) == serverFolder(of: fields.pdfURL) else {
-                throw Failure.unsafeDestination
-            }
         }
         let items = URLComponents(string: invocation)?.queryItems ?? []
         if let prot = items.first(where: { $0.name == "prot" })?.value,
