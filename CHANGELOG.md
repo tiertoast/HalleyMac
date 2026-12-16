@@ -7,6 +7,7 @@
 - **Una firma alla volta:** se ne è già aperta una, la nuova richiesta viene rifiutata prima di avvisare Halley, che così non resta in attesa.
 - **Documenti scartati:** se un file da firmare non è un PDF o una busta `.p7m` valida, nella cartella «Istruzioni-firma» dei log resta solo la sua forma (dimensione e tipo di intestazione), mai il contenuto.
 - **Nuovo bundle id** `io.github.tiertoast.halleymac` al posto del nome del prototipo: le impostazioni e l'ultimo certificato usato vengono ripresi automaticamente al primo avvio. Al primo uso macOS può chiedere di nuovo i permessi per Word e le notifiche.
+- **Diagnostica delle istruzioni più chiusa:** nella cartella «Istruzioni-firma» nomi di chiave, funzioni ed estensioni compaiono solo se sono fra quelli noti di Halley; ogni altro nome diventa una misura, perché potrebbe contenere un cognome o un numero.
 - Il registro degli eventi si chiama `halleymac.log` (prima `halley-0.5.0.log`, rinominato in automatico).
 - Pulizia: tolte le opzioni di compilazione del prototipo, 19 script delle build 0.7–26 e le informazioni di compilazione (percorsi della macchina di build) dai binari; la verifica del pacchetto ora le rifiuta.
 

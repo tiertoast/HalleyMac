@@ -3,9 +3,11 @@ import Foundation
 // Descrive la STRUTTURA di un file di istruzioni di firma rifiutato, per capire
 // formati nuovi (per esempio la firma di più file) senza conservarne il contenuto.
 // Dei valori restano solo misure e conteggi: lunghezza, cifre, separatori,
-// estensioni, numero di URL e nomi dei parametri di query. Mai testo, PIN,
-// indirizzi, nomi di file o numeri di record. Gli unici valori riportati per
-// intero sono quelli di `funz` (nomi di funzione, non dati).
+// estensioni, numero di URL. Mai testo, PIN, indirizzi, nomi di file o numeri
+// di record. Nomi di chiave, funzioni ed estensioni compaiono per intero SOLO
+// se sono in una lista chiusa di nomi noti di Halley; ogni altro nome diventa
+// una misura (per esempio «<chiave non nota, 5 car.>»), perché potrebbe
+// contenere un cognome, un numero di protocollo o un token.
 enum HalleyInstructionShape {
     static let folderName = "Istruzioni-firma"
     static let keptFiles = 20
@@ -33,9 +35,9 @@ enum HalleyInstructionShape {
                 let key = String(field[..<separator])
                 let rawValue = String(field[field.index(after: separator)...])
                 let value = rawValue.removingPercentEncoding ?? rawValue
-                let name = isSafeKey(key) ? key : "<chiave non standard, \(key.utf8.count) car.>"
+                let name = isKnownKey(key) ? key : "<chiave non nota, \(key.count) car.>"
                 if key == "funz" {
-                    lines.append("  \(index + 1). funz = " + safeToken(value, limit: 16))
+                    lines.append("  \(index + 1). funz = " + knownFunction(value))
                 } else {
                     lines.append("  \(index + 1). \(name) = " + shape(value, host: host))
                 }
@@ -75,7 +77,7 @@ enum HalleyInstructionShape {
                      (text.isEmpty && !data.isEmpty ? ", non è testo" : "")]
         for (index, row) in rows.prefix(200).enumerated() {
             let line = String(row)
-            if let eq = line.firstIndex(of: "="), isSafeKey(String(line[..<eq])) {
+            if let eq = line.firstIndex(of: "="), isKnownKey(String(line[..<eq])) {
                 let value = String(line[line.index(after: eq)...])
                 lines.append("  \(index + 1). \(line[..<eq]) = " + shape(value.removingPercentEncoding ?? value, host: host))
             } else {
@@ -196,10 +198,10 @@ enum HalleyInstructionShape {
             let segments = c.path.split(separator: "/").count
             let ext = (c.path as NSString).pathExtension.lowercased()
             var out = "\(c.scheme ?? "?"), \(hostKind), \(segments) segmenti"
-            if isSafeExtension(ext) { out += ", file .\(ext)" }
+            if knownExtensions.contains(ext) { out += ", file .\(ext)" }
             if c.path.hasPrefix("/halley/") { out += ", sotto /halley/" }
             if let items = c.queryItems, !items.isEmpty {
-                out += ", query: " + items.map { isSafeKey($0.name) ? $0.name : "<chiave>" }.joined(separator: ",")
+                out += ", query: " + items.map { isKnownKey($0.name) ? $0.name : "<chiave>" }.joined(separator: ",")
             }
             if c.fragment != nil { out += ", con frammento" }
             return out
@@ -207,9 +209,8 @@ enum HalleyInstructionShape {
     }
 
     private static func extensionCounts(_ value: String) -> String {
-        let known = ["pdf", "p7m", "zip", "tmp", "txt", "xml", "rtf", "doc", "docx", "html", "p7s", "tsd"]
         let lower = value.lowercased()
-        return known.compactMap { ext -> String? in
+        return knownExtensions.compactMap { ext -> String? in
             let n = lower.components(separatedBy: "." + ext).count - 1
             return n > 0 ? ".\(ext)×\(n)" : nil
         }.joined(separator: " ")
@@ -240,12 +241,21 @@ enum HalleyInstructionShape {
         return tokens
     }
 
-    private static func isSafeKey(_ key: String) -> Bool {
-        key.range(of: "^[A-Za-z][A-Za-z0-9_]{0,15}$", options: .regularExpression) != nil
+    // Liste chiuse: chiavi, funzioni ed estensioni viste nelle istruzioni Halley
+    // (Word, firma singola e di più file). Un nome nuovo compare come misura.
+    static let knownKeys: Set<String> = ["nrec", "funz", "argx", "fileistr", "prot", "ap", "vhp2",
+                                         "tipofunz", "nomezip", "ver_plugin"]
+    static let knownFunctions: Set<String> = ["firma", "fdele", "blobu", "esegui", "all_exec",
+                                              "lanciaexe", "shell", "PIN"]
+    static let knownExtensions = ["pdf", "p7m", "zip", "tmp", "txt", "xml", "rtf", "doc", "docx",
+                                  "html", "htm", "p7s", "tsd", "hbl"]
+
+    static func isKnownKey(_ key: String) -> Bool {
+        knownKeys.contains(key) || key.range(of: "^arg[0-9]{1,2}$", options: .regularExpression) != nil
     }
 
-    private static func isSafeExtension(_ ext: String) -> Bool {
-        ext.range(of: "^[a-z0-9]{1,5}$", options: .regularExpression) != nil
+    static func knownFunction(_ value: String) -> String {
+        knownFunctions.contains(value) ? value : "<funzione non nota, \(value.count) car.>"
     }
 
     // Nomi di funzione e codici: solo lettere/cifre brevi, altrimenti una misura.
