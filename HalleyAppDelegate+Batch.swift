@@ -23,9 +23,20 @@ extension HalleyAppDelegate {
         sessionNumbers.removeValue(forKey: id)
         refreshSessionMenu()
         log("signature.local.batch_accepted")
-        announceSignatureStart(recordID: input.recordID, host: host)
+        guard signumLocalCoordinator.reserve() else {
+            log("signature.local.busy")
+            alert("È già in corso una firma. Completala o annullala, poi ripeti la richiesta da Halley.")
+            signumLocalCoordinator.bringToFront()
+            return
+        }
+        if signumLocalCoordinator.componentAvailable {
+            announceSignatureStart(recordID: input.recordID, host: host)
+        }
         download(input.listURL, limit: HalleyLocalSignatureBatchInput.maximumListBytes) { [weak self] result in
             guard let self else { return }
+            // Elenco arrivato: la prenotazione si scioglie qui; beginBatch, se si arriva
+            // a firmare, apre la finestra nello stesso giro del main thread.
+            self.signumLocalCoordinator.releaseReservation()
             let documents: [URL]
             let contexts: [HalleyCAdESReturnContext]
             do {

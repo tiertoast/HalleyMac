@@ -82,8 +82,8 @@ enum HalleyCAdESStorage {
         guard readable else { return "Esito dell'invio non disponibile" }
         switch record?.phase {
         case nil, .signedLocally?: return "Firmato, non inviato a Halley"
-        case .confirmed?: return "Ricevuto da Halley"
-        case .httpAcceptedUnverified?: return "Inviato a Halley (risposta ricevuta)"
+        case .httpAcceptedUnverified?:
+            return record?.isConfirmedByHalley == true ? "Ricevuto da Halley" : "Inviato a Halley (risposta ricevuta)"
         case .attempted?, .uncertain?: return "Invio incerto: verifica in Halley"
         }
     }
@@ -105,7 +105,7 @@ enum HalleyCAdESStorage {
             do { stored = try record(item.id) } catch { skipped += 1; continue } // Portachiavi illeggibile: conserva.
             let removable: Bool
             if let stored {
-                removable = (stored.phase == .httpAcceptedUnverified || stored.phase == .confirmed)
+                removable = stored.phase == .httpAcceptedUnverified
                     && (stored.attemptedAt.map { $0 <= cutoff } ?? false)
                     && item.signed.map { signed in
                         (try? Data(contentsOf: signed)).map {

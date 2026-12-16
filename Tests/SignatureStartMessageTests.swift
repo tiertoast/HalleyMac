@@ -49,4 +49,20 @@ final class SignatureStartMessageTests: XCTestCase {
         XCTAssertNil(HalleyStartMessage(recordID: "34a2").request(host: host, boundary: "B"))
         XCTAssertNil(HalleyStartMessage(recordID: "").request(host: host, boundary: "B"))
     }
+
+    /// Una seconda richiesta durante il download dell'elenco trova la firma occupata;
+    /// senza componente di firma Halley non viene avvisato.
+    func testReservationAndComponentCheck() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let missing = root.appendingPathComponent("nessun-helper")
+        let coordinator = HalleySignumLocalCoordinator(helperURL: missing, storageRoot: root,
+            defaults: UserDefaults(suiteName: "HalleyMacTests." + UUID().uuidString)!, notifySuccess: {})
+        XCTAssertFalse(coordinator.isBusy)
+        XCTAssertFalse(coordinator.componentAvailable, "Helper assente: niente annuncio a Halley")
+        XCTAssertTrue(coordinator.reserve())
+        XCTAssertTrue(coordinator.isBusy)
+        XCTAssertFalse(coordinator.reserve(), "Una sola firma alla volta")
+        coordinator.releaseReservation()
+        XCTAssertFalse(coordinator.isBusy)
+    }
 }

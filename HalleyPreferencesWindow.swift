@@ -157,6 +157,7 @@ final class HalleyPreferencesWindow: NSObject {
     private var appearancePopup: NSPopUpButton?
     private var notificationsCheckbox: NSButton?
     private var midnightReminderCheckbox: NSButton?
+    private var updateCheckbox: NSButton?
     private var archivedCopiesCheckbox: NSButton?
     var onAppearanceChanged: (() -> Void)?
     var onDocumentMenuChanged: (() -> Void)?
@@ -297,9 +298,10 @@ final class HalleyPreferencesWindow: NSObject {
         let updates = NSButton(checkboxWithTitle: "Avvisa quando c'è una nuova versione",
                                target: self, action: #selector(updateUpdateCheck(_:)))
         updates.state = HalleySettings.updateCheckEnabled ? .on : .off
-        updates.setAccessibilityHelp("Controlla su GitHub all'avvio e una volta al giorno se è uscita una nuova versione")
+        updates.setAccessibilityHelp("Controlla su GitHub, al massimo una volta al giorno, se è uscita una nuova versione")
+        updateCheckbox = updates
         stack.addArrangedSubview(updates)
-        let updatesNote = help("Controlla su GitHub all'avvio e una volta al giorno. Mostra la novità nel menu; non scarica e non installa nulla da solo.", size: 11)
+        let updatesNote = help("Controlla su GitHub al massimo una volta al giorno, senza inviare dati di HalleyMac o di Halley (GitHub vede solo l'indirizzo IP, come per ogni sito). Mostra la novità nel menu; non scarica e non installa nulla.", size: 11)
         stack.addArrangedSubview(updatesNote)
         stack.setCustomSpacing(16, after: updatesNote)
 
@@ -418,7 +420,12 @@ final class HalleyPreferencesWindow: NSObject {
         // Ordine Tab e Shift-Tab coerente con le tre sezioni.
         appearance.nextKeyView = notification
         notification.nextKeyView = midnightReminder
-        midnightReminder.nextKeyView = popup
+        if let updates = updateCheckbox {
+            midnightReminder.nextKeyView = updates
+            updates.nextKeyView = popup
+        } else {
+            midnightReminder.nextKeyView = popup
+        }
         popup.nextKeyView = showArchived
         showArchived.nextKeyView = folder
         folder.nextKeyView = clean

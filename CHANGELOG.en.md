@@ -2,10 +2,11 @@
 
 ## [0.8.1 — Build 35] — December 2026 · in testing, not yet released
 
-- **New-version notice:** at launch and once a day HalleyMac checks the GitHub releases and shows a newer one in the menu. It never downloads or installs anything; turn it off in Preferences › Aggiornamenti.
-- **Halley receipt:** when Halley answers exactly «ok» to the signature upload, the «Firme CAdES recenti» menu shows «Ricevuto da Halley» instead of «risposta ricevuta».
+- **New-version notice:** at most once a day HalleyMac checks the GitHub releases and shows a newer one in the menu, which only opens the release page. It sends no HalleyMac or Halley data (GitHub sees the IP address, like any site) and never downloads or installs anything; turn it off in Preferences › Aggiornamenti.
+- **Halley receipt:** when Halley answers exactly «ok» to the signature upload, the «Firme CAdES recenti» menu shows «Ricevuto da Halley» instead of «risposta ricevuta». A response that declares an error now stays «Invio incerto» and the signed copy is no longer removed by cleanup.
+- **One signature at a time:** if one is already open, a new request is refused before Halley is told, so Halley does not hang waiting.
 - **Rejected documents:** if a file to sign is not a valid PDF or `.p7m` envelope, only its shape (size and header type) is kept in the «Istruzioni-firma» log folder, never its content.
-- **New bundle id** `io.github.tiertoast.halleymac` instead of the prototype name: preferences and the last certificate used are carried over on first launch. Do not go back to Build 34 afterwards: «Ricevuto da Halley» outcomes would be unreadable there. macOS may ask again for Word automation and notification permissions.
+- **New bundle id** `io.github.tiertoast.halleymac` instead of the prototype name: preferences and the last certificate used are carried over on first launch. macOS may ask again for Word automation and notification permissions.
 - The event log is now `halleymac.log` (formerly `halley-0.5.0.log`, renamed automatically).
 - Cleanup: removed prototype compile flags, 19 scripts from builds 0.7–26 and build-machine paths from the binaries; bundle verification now rejects them.
 

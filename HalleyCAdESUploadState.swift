@@ -3,7 +3,7 @@ import Foundation
 // Stato CAdES senza rete. Host/nrec e digest devono vivere esclusivamente
 // nel Portachiavi: mai in UserDefaults, manifest RTF o log.
 enum HalleyCAdESUploadPhase: String, Codable {
-    case signedLocally, attempted, httpAcceptedUnverified, confirmed, uncertain
+    case signedLocally, attempted, httpAcceptedUnverified, uncertain
 }
 
 enum HalleyCAdESUploadStateError: Error {
@@ -21,6 +21,9 @@ struct HalleyCAdESUploadRecord: Codable, CustomStringConvertible, CustomDebugStr
     let createdAt: Date
     private(set) var phase: HalleyCAdESUploadPhase
     private(set) var attemptedAt: Date?
+    // Ricevuta «ok» di Halley. Campo opzionale a parte, e non una nuova fase:
+    // la Build 34 lo ignora e continua a leggere il record come httpAcceptedUnverified.
+    private(set) var receiptConfirmed: Bool?
 
     init?(sessionID: UUID, host: String, recordID: String,
           signedSHA256: String, signedBytes: Int, createdAt: Date = Date()) {
@@ -52,9 +55,10 @@ struct HalleyCAdESUploadRecord: Codable, CustomStringConvertible, CustomDebugStr
               signedSHA256.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }),
               (16...HalleyCAdESUploadDraft.maximumSignedSize).contains(signedBytes),
               createdAt <= Date().addingTimeInterval(60) else { return false }
+        if receiptConfirmed != nil && phase != .httpAcceptedUnverified { return false }
         switch phase {
         case .signedLocally: return attemptedAt == nil
-        case .attempted, .httpAcceptedUnverified, .confirmed, .uncertain:
+        case .attempted, .httpAcceptedUnverified, .uncertain:
             guard let attemptedAt else { return false }
             return attemptedAt >= createdAt && attemptedAt <= Date().addingTimeInterval(60)
         }
@@ -80,8 +84,11 @@ struct HalleyCAdESUploadRecord: Codable, CustomStringConvertible, CustomDebugStr
             throw HalleyCAdESUploadStateError.forbiddenTransition
         }
         guard trustedEndpoint && status == 200 else { phase = .uncertain; return }
-        phase = confirmed ? .confirmed : .httpAcceptedUnverified
+        phase = .httpAcceptedUnverified
+        receiptConfirmed = confirmed ? true : nil
     }
+
+    var isConfirmedByHalley: Bool { isValid && phase == .httpAcceptedUnverified && receiptConfirmed == true }
 
     mutating func transportFailedOrTimedOut() throws {
         guard isValid, phase == .attempted else {
@@ -90,6 +97,6 @@ struct HalleyCAdESUploadRecord: Codable, CustomStringConvertible, CustomDebugStr
         phase = .uncertain
     }
 
-    // HTTP 200 da solo NON conferma l'acquisizione: serve il body «ok» (confirmed).
+    // HTTP 200 da solo NON conferma l'acquisizione: serve il body «ok» (receiptConfirmed).
     var canStartNewUpload: Bool { isValid && phase == .signedLocally }
 }

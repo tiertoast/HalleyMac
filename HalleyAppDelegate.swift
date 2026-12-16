@@ -16,6 +16,8 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     var midnightReminderTimer: Timer?
     var updateTimer: Timer?
     var firstUpdateCheck: DispatchWorkItem?
+    var updateTask: URLSessionTask?
+    var updateGeneration = 0
     var updateMenuItem: NSMenuItem?
     var availableUpdate: HalleyAvailableUpdate?
     var monitorTimer: Timer?
@@ -61,8 +63,9 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Prima di leggere qualunque impostazione: al primo avvio col nuovo bundle id
-        // tema, invio automatico e il resto devono già essere quelli dell'utente.
+        // Prima di usare le impostazioni: al primo avvio col nuovo bundle id tema,
+        // invio automatico e il resto devono già essere quelli dell'utente. Il valore
+        // letto alla creazione del delegate (vecchio dominio vuoto) viene riletto qui.
         let migrated = HalleyPreferencesMigration.runForInstalledApp()
         autoUploadEnabled = HalleySettings.autoUploadEnabled
         HalleyAppearance.apply()
@@ -178,30 +181,55 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     }
 
     // MARK: Avviso di nuova versione
+    // Al massimo un controllo ogni 24 ore anche fra riavvii (data salvata), mai due
+    // richieste insieme; il primo controllo dopo l'avvio è sparso fra 30 s e 10 min,
+    // così molti Mac dietro lo stesso indirizzo non chiamano GitHub tutti insieme.
     func scheduleUpdateChecks() {
         updateTimer?.invalidate(); updateTimer = nil
         firstUpdateCheck?.cancel(); firstUpdateCheck = nil
+        updateTask?.cancel(); updateTask = nil
+        updateGeneration += 1
         guard HalleySettings.updateCheckEnabled else { showAvailableUpdate(nil); return }
-        // Primo controllo poco dopo l'avvio, poi una volta al giorno.
-        let first = DispatchWorkItem { [weak self] in self?.checkForUpdates() }
+        showAvailableUpdate(HalleyUpdateMemory.lastFound(currentVersion: currentVersion, currentBuild: currentBuild))
+        let first = DispatchWorkItem { [weak self] in self?.checkForUpdatesIfDue() }
         firstUpdateCheck = first
-        DispatchQueue.main.asyncAfter(deadline: .now() + 15, execute: first)
-        updateTimer = Timer.scheduledTimer(withTimeInterval: HalleyUpdateCheck.interval, repeats: true) {
-            [weak self] _ in self?.checkForUpdates()
+        DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(Int.random(in: 30...600)), execute: first)
+        updateTimer = Timer.scheduledTimer(withTimeInterval: 60 * 60, repeats: true) {
+            [weak self] _ in self?.checkForUpdatesIfDue()
         }
-        updateTimer?.tolerance = 60 * 60
+        updateTimer?.tolerance = 10 * 60
     }
 
-    func checkForUpdates() {
-        guard HalleySettings.updateCheckEnabled else { return }
-        let info = Bundle.main.infoDictionary ?? [:]
-        let version = info["CFBundleShortVersionString"] as? String ?? "0"
-        let build = Int(info["CFBundleVersion"] as? String ?? "") ?? 0
-        HalleyUpdateCheck.fetch(currentVersion: version, currentBuild: build) { [weak self] update, reached in
-            guard let self, HalleySettings.updateCheckEnabled else { return }
-            if !reached { self.log("update.check_failed"); return }
-            if update != nil, update != self.availableUpdate { self.log("update.available") }
-            self.showAvailableUpdate(update)
+    private var currentVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+    }
+    private var currentBuild: Int {
+        Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") ?? 0
+    }
+
+    func checkForUpdatesIfDue() {
+        guard HalleySettings.updateCheckEnabled, updateTask == nil,
+              HalleyUpdateMemory.isDue(lastAttempt: HalleyUpdateMemory.lastAttempt, now: Date()) else { return }
+        // La data si salva PRIMA della richiesta: anche un errore o un limite di GitHub
+        // aspettano il giorno dopo, senza ripetere.
+        HalleyUpdateMemory.lastAttempt = Date()
+        let generation = updateGeneration
+        updateTask = HalleyUpdateCheck.fetch(currentVersion: currentVersion, currentBuild: currentBuild) {
+            [weak self] result in
+            guard let self, generation == self.updateGeneration else { return }
+            self.updateTask = nil
+            guard HalleySettings.updateCheckEnabled else { return }
+            switch result {
+            // Un errore non cancella un avviso già mostrato.
+            case .unreachable, .invalidResponse: self.log("update.check_failed")
+            case .upToDate:
+                HalleyUpdateMemory.remember(nil)
+                self.showAvailableUpdate(nil)
+            case .available(let update):
+                if update != self.availableUpdate { self.log("update.available") }
+                HalleyUpdateMemory.remember(update)
+                self.showAvailableUpdate(update)
+            }
         }
     }
 

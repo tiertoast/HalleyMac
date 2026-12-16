@@ -103,6 +103,15 @@ extension HalleyAppDelegate {
         // Firma CAdES locale con Signum e restituzione a Halley dopo «Firma e carica».
         // Tutto il resto segue il flusso Word.
         if instructionText.contains("funz=firma") {
+            // Una firma alla volta: la nuova richiesta viene rifiutata PRIMA di avvisare
+            // Halley, così il gestionale non resta in attesa di una firma che non parte.
+            if signumLocalCoordinator.isBusy {
+                cancelUnregisteredSession(id,
+                    message: "È già in corso una firma. Completala o annullala, poi ripeti la richiesta da Halley.",
+                    event: "signature.local.busy")
+                signumLocalCoordinator.bringToFront()
+                return
+            }
             // Più file: arg1 è un elenco .tmp sul portale (vedi HalleyLocalSignatureBatch).
             if HalleyInstructionShape.listURL(in: instructionText, host: record.invocation.host) != nil {
                 beginBatchSignature(sessionID: id, instructions: instructionText,
@@ -122,7 +131,9 @@ extension HalleyAppDelegate {
                 try registry.cancelUnregistered(id)
                 refreshSessionMenu()
                 log("signature.local.accepted")
-                announceSignatureStart(recordID: localSignature.recordID, host: record.invocation.host)
+                if signumLocalCoordinator.componentAvailable {
+                    announceSignatureStart(recordID: localSignature.recordID, host: record.invocation.host)
+                }
                 signumLocalCoordinator.begin(pdfURL: localSignature.sourceURL, kind: localSignature.kind,
                     halleyPIN: localSignature.halleyPIN,
                     destination: returnContext.host + " — " + returnContext.destination,

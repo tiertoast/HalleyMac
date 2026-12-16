@@ -162,7 +162,10 @@ final class HalleyCAdESUploadKeychain {
     func saveOutcome(_ id: UUID, outcome: HalleySigningUploadOutcome) throws {
         guard var record = try load(id) else { throw problem(errSecItemNotFound) }
         switch outcome {
-        case .transportSucceeded, .rejectedByServer: try record.observeHTTP(status: 200, trustedEndpoint: true)
+        case .transportSucceeded: try record.observeHTTP(status: 200, trustedEndpoint: true)
+        // Halley ha risposto ma ha dichiarato un errore: esito incerto, così la copia
+        // firmata non viene mai cancellata dalla pulizia e il blocco anti-reinvio resta.
+        case .rejectedByServer: try record.transportFailedOrTimedOut()
         case .confirmedByHalley: try record.observeHTTP(status: 200, trustedEndpoint: true, confirmed: true)
         case .uncertain: try record.transportFailedOrTimedOut()
         }

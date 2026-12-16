@@ -21,7 +21,8 @@ private final class MemoryStore: HalleyCAdESReturnStore {
     func saveOutcome(_ id: UUID, outcome: HalleySigningUploadOutcome) throws {
         if failSave { throw HalleyCAdESUploadStateError.invalidMetadata }
         switch outcome {
-        case .transportSucceeded, .rejectedByServer: try record.observeHTTP(status: 200, trustedEndpoint: true)
+        case .transportSucceeded: try record.observeHTTP(status: 200, trustedEndpoint: true)
+        case .rejectedByServer: try record.transportFailedOrTimedOut()
         case .confirmedByHalley: try record.observeHTTP(status: 200, trustedEndpoint: true, confirmed: true)
         case .uncertain: try record.transportFailedOrTimedOut()
         }
@@ -233,7 +234,7 @@ final class CAdESReturnCoordinatorTests: XCTestCase {
         let applicationError = MemoryStore(record)
         let errorResult = try run(applicationError)
         XCTAssert(errorResult == .rejectedByServer)
-        XCTAssert(applicationError.record.phase == .httpAcceptedUnverified)
+        XCTAssert(applicationError.record.phase == .uncertain, "Un rifiuto non rende la copia eliminabile")
         XCTAssert(lastDiagnostic?.bodySummary.contains("errore") == true)
         XCTAssert(lastDiagnostic?.bodySummary.contains("secret") == false)
         OfflineProtocol.responseBody = Data()
