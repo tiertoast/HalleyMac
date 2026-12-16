@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.8.1 — Build 34] — December 2026 · in testing, not yet released
+
+- **Halley no longer times out while signing:** the gestionale waits about 20 seconds for the plugin, then asks «ripetere la richiesta?» (repeat the request?). HalleyMac now tells Halley right away that it has taken the signing request, as it already does for Word, and the page waits until the `.p7m` arrives. Tested with a single signature after a 3-minute wait and with a co-signature from a second token; multi-file signing still to be retested.
+- The log records the announcement outcome (`signature.start_post.ok` / `.failed`); signing continues either way.
+
 ## [0.8.1 Beta — Build 33] — December 2026 · first release with digital signatures
 
 - **Signing several files from the gestionale:** HalleyMac reads the document list sent by Halley and checks every destination before signing. Certificate and PIN are confirmed once in a single window; documents are signed in sequence (stopping at the first error) and all `.p7m` files go back to Halley in one upload. Up to 10 documents at a time.

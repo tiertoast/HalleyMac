@@ -1,5 +1,10 @@
 # Cronologia delle versioni
 
+## [0.8.1 — Build 34] — dicembre 2026 · in prova, non ancora pubblicata
+
+- **Halley non va più in timeout durante la firma:** il gestionale aspetta il plugin per circa 20 secondi e poi chiede «ripetere la richiesta?». Ora HalleyMac annuncia subito a Halley di aver preso in carico la firma, come già fa per Word, e la pagina attende finché il `.p7m` non arriva. Provato con firma singola dopo 3 minuti di attesa e con cofirma da un secondo token; firma di più file da riprovare.
+- Il registro riporta l'esito dell'annuncio (`signature.start_post.ok` / `.failed`); la firma prosegue in ogni caso.
+
 ## [0.8.1 Beta — Build 33] — dicembre 2026 · prima release con la firma digitale
 
 - **Firma di più file dal gestionale:** HalleyMac legge l'elenco dei documenti inviato da Halley e controlla ogni destinazione prima di firmare. Certificato e PIN si confermano una volta in una sola finestra; i documenti vengono firmati in sequenza (stop al primo errore) e tutti i `.p7m` tornano a Halley in un solo invio. Al massimo 10 documenti per volta.
