@@ -4,7 +4,7 @@
 
 > **Nota:** i numeri di issue e PR citati prima del 16 dicembre 2026 si riferiscono al repository originale, non pubblico; qui restano come riferimento storico. Gli hash dei commit sono quelli della storia attuale.
 
-## Stato attuale — 0.8.1 Beta · Build 33
+## Stato attuale — 0.8.1 Beta · Build 34
 
 - [x] Signum/OpenSC CAdES, verifica CMS e restituzione a Halley Cloud (0.8.0 Build 26).
 - [x] Cofirma di `.p7m` già firmati e riuso del PIN inserito in Halley (0.8.1).
@@ -12,6 +12,9 @@
 - [x] Menu «Firme CAdES recenti» e copie in `Firme-CAdES` con pulizia secondo le Impostazioni.
 - [x] **Firma di più file dal gestionale** (Build 33): una finestra e una conferma, firme in sequenza, un solo invio a Halley. Provata dallo sviluppatore su due PDF del protocollo il 16 dicembre 2026.
 - [x] App universale Apple Silicon e Intel; test XCTest su entrambe le architetture.
+- [x] **Niente più timeout di Halley durante la firma** (Build 34): messaggio di avvio come per Word; provato con firma dopo 3 minuti e cofirma da un secondo token.
+- [ ] Firma di più file da riprovare con la Build 34.
+- [ ] **Annullamento comunicato a Halley:** se si annulla in HalleyMac la pagina può restare in attesa. Serve conoscere il segnale del plugin di Windows (cattura Fiddler).
 - [ ] **Prova su Intel con il token reale**: la 0.8.1 è pubblicata come Beta universale senza questo collaudo; su Intel avvio, download e messaggio «nessun token» sono già verificati.
 - [ ] Firma multipla con allegati `.p7m` del protocollo: oggi Halley va in errore lato server prima di chiamare il plugin; da riprovare in altre procedure (determine, ecc.).
 - [ ] Compatibilità su altri Mac/OpenSC e carte CNS separate.

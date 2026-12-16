@@ -96,8 +96,8 @@ CNS separata non disponibile. [Contratto e rischi API](SIGNUM_MIGRATION_0.8.md).
 `scripts/build_dmg.sh` crea e verifica il DMG. Senza variabili produce quello storico 0.6.1; per la 0.8.1 l'app va copiata col nome `HalleyMac.app`:
 
 ```sh
-HALLEY_DMG_APP=/percorso/HalleyMac.app HALLEY_DMG_VERSION=0.8.1 HALLEY_DMG_BUILD=33 \
-HALLEY_DMG_NAME=HalleyMac-0.8.1-beta-build33-universal.dmg \
+HALLEY_DMG_APP=/percorso/HalleyMac.app HALLEY_DMG_VERSION=0.8.1 HALLEY_DMG_BUILD=34 \
+HALLEY_DMG_NAME=HalleyMac-0.8.1-beta-build34-universal.dmg \
 bash scripts/build_dmg.sh /percorso/cartella-nuova
 ```
 

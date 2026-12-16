@@ -1,6 +1,6 @@
 # Security and privacy
 
-HalleyMac is an **unofficial Beta client**. 0.8.1 (Build 33) integrates Signum/OpenSC CAdES signing and return to Halley, tested by the developer on Apple Silicon; signing with a real token on Intel is not yet tested. It is not an integration supported by Halley Informatica.
+HalleyMac is an **unofficial Beta client**. 0.8.1 (Build 34) integrates Signum/OpenSC CAdES signing and return to Halley, tested by the developer on Apple Silicon; signing with a real token on Intel is not yet tested. It is not an integration supported by Halley Informatica.
 
 ## Safe reporting
 

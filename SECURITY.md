@@ -2,7 +2,7 @@
 
 **Italiano** · [English](SECURITY.en.md)
 
-HalleyMac è un client **non ufficiale** in fase Beta. La 0.8.1 (Build 33) integra la firma CAdES con Signum/OpenSC e la restituzione al gestionale, provate dallo sviluppatore su Apple Silicon; su Intel la firma con token reale non è ancora collaudata. Non è un'integrazione supportata da Halley Informatica.
+HalleyMac è un client **non ufficiale** in fase Beta. La 0.8.1 (Build 34) integra la firma CAdES con Signum/OpenSC e la restituzione al gestionale, provate dallo sviluppatore su Apple Silicon; su Intel la firma con token reale non è ancora collaudata. Non è un'integrazione supportata da Halley Informatica.
 
 ## Segnalazione dei problemi
 

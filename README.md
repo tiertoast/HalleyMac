@@ -11,10 +11,10 @@
     <a href="#requisiti"><img alt="Apple Silicon e Intel" src="https://img.shields.io/badge/architecture-Apple%20Silicon%20%7C%20Intel-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
   </p>
   <p>
-    <a href="https://github.com/tiertoast/HalleyMac/releases/tag/v0.8.1-beta"><img alt="Release 0.8.1 Beta Build 33" src="https://img.shields.io/badge/release-0.8.1%20Beta%20%7C%20Build%2033-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
+    <a href="https://github.com/tiertoast/HalleyMac/releases/tag/v0.8.1-beta"><img alt="Release 0.8.1 Beta Build 34" src="https://img.shields.io/badge/release-0.8.1%20Beta%20%7C%20Build%2034-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
     <a href="docs/SIGNUM_MIGRATION_0.8.md"><img alt="Firma CAdES con PKCS#11" src="https://img.shields.io/badge/signing-CAdES%20%C2%B7%20PKCS%2311-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
   </p>
-  <p><strong><a href="https://github.com/tiertoast/HalleyMac/releases/tag/v0.8.1-beta">Scarica HalleyMac 0.8.1 Beta — Build 33</a></strong><br>
+  <p><strong><a href="https://github.com/tiertoast/HalleyMac/releases/tag/v0.8.1-beta">Scarica HalleyMac 0.8.1 Beta — Build 34</a></strong><br>
   <a href="docs/ROADMAP.md">Roadmap</a> · <a href="CHANGELOG.md">Novità</a> · <a href="docs/BUILD_26.md">Compilazione</a> · <a href="README.en.md">English</a></p>
 </div>
 
@@ -31,7 +31,7 @@
 
 > Progetto indipendente: HalleyMac non è affiliato né supportato da Halley Informatica. «Halley» è citato solo per indicare il software con cui HalleyMac lavora.
 
-## Versione attuale: 0.8.1 Beta · Build 33
+## Versione attuale: 0.8.1 Beta · Build 34
 
 App universale per Apple Silicon e Intel. Novità rispetto alla 0.6.1: firma digitale CAdES con token, cofirma di documenti già firmati, firma di più file insieme e menu delle firme recenti. [Tutte le novità](CHANGELOG.md).
 
