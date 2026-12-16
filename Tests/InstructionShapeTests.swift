@@ -44,6 +44,36 @@ final class InstructionShapeTests: XCTestCase {
         XCTAssertFalse(out.contains("1234") || out.contains("segreta"))
     }
 
+    /// Marcatori riservati in ogni posizione: chiave, funzione, nome di query,
+    /// estensione del percorso, riga dell'elenco, campo senza «=», istruzioni rotte.
+    func testReservedMarkersNeverLeakFromAnyPosition() {
+        let m = "Rossi"
+        let samples = [
+            "nrec=1&funz=firma&\(m)=x",
+            "nrec=1&funz=\(m)&arg1=x",
+            "nrec=1&funz=firma&arg1=https://\(host)/halley/a/b.pdf?\(m)=1",
+            "nrec=1&funz=firma&arg1=https://\(host)/halley/a/b.\(m)",
+            "nrec=1&funz=firma&arg1=https://\(host)/halley/a/b.123456",
+            "\(m)&nrec=1",
+            "=\(m)&&funz=&arg99=\(m)%ZZ",
+            "nrec=1&funz=firma&arg_\(m)=x&\(m)Key=y",
+        ]
+        for sample in samples {
+            let out = HalleyInstructionShape.describe(sample, host: host, code: "X")
+            XCTAssertFalse(out.contains(m), "trapela da: \(sample)\n\(out)")
+            XCTAssertFalse(out.contains("123456"), "estensione numerica copiata: \(sample)")
+        }
+        let list = Data("\(m)=https://\(host)/halley/a/x.pdf\narg1=\(m)\nhttps://\(host)/halley/a/\(m).pdf?\(m)=2".utf8)
+        let out = HalleyInstructionShape.describeList(list, host: host)
+        XCTAssertFalse(out.contains(m), out)
+        // I nomi noti restano leggibili.
+        let known = HalleyInstructionShape.describe("nrec=1&funz=firma&arg1=x&arg12=y&fileistr=z&tipofunz=w", host: host, code: "X")
+        for name in ["nrec =", "funz = firma", "arg1 =", "arg12 =", "fileistr =", "tipofunz ="] {
+            XCTAssert(known.contains(name), name)
+        }
+        XCTAssert(HalleyInstructionShape.describe("nrec=1&funz=nuova", host: host, code: "X").contains("<funzione non nota, 5 car.>"))
+    }
+
     func testSaveKeepsLastFilesPrivate() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }
@@ -73,7 +103,8 @@ final class InstructionShapeTests: XCTestCase {
         let list = "https://\(host)/halley//ht1/amb/SEGRETO1.pdf\r\nfile2=C:\\h\\tmp\\SEGRETO2.pdf\r\n"
         let out = HalleyInstructionShape.describeList(Data(list.utf8), host: host)
         XCTAssertFalse(out.contains("SEGRETO") || out.contains("comuneprova") || out.contains("ht1"))
-        XCTAssert(out.contains("righe: 3") && out.contains("file2 = ") && out.contains("file .pdf"))
+        // «file2» non è una chiave nota di Halley: la riga viene solo misurata.
+        XCTAssert(out.contains("righe: 3") && !out.contains("file2") && out.contains("file .pdf"))
     }
 
     func testRelationsAreYesNoOnly() {

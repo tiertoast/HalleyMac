@@ -7,6 +7,7 @@
 - **One signature at a time:** if one is already open, a new request is refused before Halley is told, so Halley does not hang waiting.
 - **Rejected documents:** if a file to sign is not a valid PDF or `.p7m` envelope, only its shape (size and header type) is kept in the «Istruzioni-firma» log folder, never its content.
 - **New bundle id** `io.github.tiertoast.halleymac` instead of the prototype name: preferences and the last certificate used are carried over on first launch. macOS may ask again for Word automation and notification permissions.
+- **Tighter instruction diagnostics:** in the «Istruzioni-firma» folder, key, function and extension names appear only if they are known Halley names; any other name becomes a measure, since it could contain a surname or a number.
 - The event log is now `halleymac.log` (formerly `halley-0.5.0.log`, renamed automatically).
 - Cleanup: removed prototype compile flags, 19 scripts from builds 0.7–26 and build-machine paths from the binaries; bundle verification now rejects them.
 
