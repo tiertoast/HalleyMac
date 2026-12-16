@@ -8,7 +8,7 @@ L'integrazione Git esegue test offline, senza nuove firme/upload.
 
 ## Provenienza
 
-- Base `57fe17a8d7fbaa7aa5a0bdb2d65a978706687770`: comprende tutti i sette
+- Base `d3b12ac856ed32735ffe062a8973b4cb9510ca02`: comprende tutti i sette
   commit sperimentali, conservati nella storia di main senza duplicazioni.
 - Signum0.7 Beta14: `09316e046a4dd101ce74410a6eeccee6911d4783`.
 - OpenSSL3.5.6, libxml2 2.15.4, xmlsec1.3.12: URL/SHA256 fissati nella ricetta

@@ -1,6 +1,6 @@
 # HalleyMac 0.7.x — Fase 2: Signum locale su Swift (senza upload)
 
-Patch incrementale **da applicare SOPRA** la 0.7 già installata nella working tree (test `SignatureCoreTests.swift` verdi). Base Git: `main` commit `9e74414eb9c7dbf7faf8e6724474ab75ef32102f`, con modifiche locali della Fase 1 non committate.
+Patch incrementale **da applicare SOPRA** la 0.7 già installata nella working tree (test `SignatureCoreTests.swift` verdi). Base Git: `main` commit `4562d6c76e53638ceb1209d9a4c4c47f7dc85ce4`, con modifiche locali della Fase 1 non committate.
 
 ## Cosa implementa
 

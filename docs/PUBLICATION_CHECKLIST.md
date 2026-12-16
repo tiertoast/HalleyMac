@@ -2,12 +2,14 @@
 
 **Italiano** · [English](PUBLICATION_CHECKLIST.en.md)
 
+> **Nota:** i numeri di issue e PR citati prima del 16 dicembre 2026 si riferiscono al repository originale, non pubblico; qui restano come riferimento storico. Gli hash dei commit sono quelli della storia attuale.
+
 **Versione attuale: [0.5.2 Beta · Build 19](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta)**, disponibile con DMG e checksum SHA-256. La 0.5.1 Beta Build 18 resta disponibile come versione precedente. Non sono state avviate GitHub Actions.
 
 ## 0.5.2 Beta — Build 19 (12 ottobre 2026)
 
-- [x] [PR #17](https://github.com/tiertoast/HalleyMac/pull/17) integrata: accessibilità VoiceOver, navigazione da tastiera e miglioramenti di contrasto. Cinque controlli manuali confermati dall'autore.
-- [x] [PR #18](https://github.com/tiertoast/HalleyMac/pull/18) integrata: `CFBundleShortVersionString=0.5.2`, `CFBundleVersion=19`, DMG dedicato, requisito arm64/macOS `minos 12.0` verificato dallo script.
+- [x] PR #17 integrata: accessibilità VoiceOver, navigazione da tastiera e miglioramenti di contrasto. Cinque controlli manuali confermati dall'autore.
+- [x] PR #18 integrata: `CFBundleShortVersionString=0.5.2`, `CFBundleVersion=19`, DMG dedicato, requisito arm64/macOS `minos 12.0` verificato dallo script.
 - [x] Compilazione e installazione definitiva da DMG, accessibilità e flusso Word/Halley collaudati dall'autore sul Mac mini Apple Silicon con macOS 27.0.1.
 - [x] [Release v0.5.2-beta](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) pubblicata con [note bilingui](RELEASE_0.5.2.md), `HalleyMac-0.5.2-beta-build19-arm64.dmg` e `DMG_SHA256SUMS.txt`.
 - [x] Digest SHA-256 del DMG verificato nei metadati GitHub: `4b1d5a3237ef2351e1ed13f167311471be1305192952dfa996eea556f491b19b`. Integrità della copia locale confermata dall'autore; nessun download indipendente ripetuto.
@@ -15,7 +17,7 @@
 
 ## Build 18 correttiva — pubblicazione del 12 ottobre 2026
 
-- [x] [PR #15](https://github.com/tiertoast/HalleyMac/pull/15) integrata in `main`, commit `46777b2fe3ba9c2d8d8ac593dff35b6ad5d8c998`: deployment target arm64 macOS 12.0 esplicito e controlli Mach-O negli script di build e packaging.
+- [x] PR #15 integrata in `main`, commit `bd2bb63b1c0f88baea19e45dafd4288aa0d33403`: deployment target arm64 macOS 12.0 esplicito e controlli Mach-O negli script di build e packaging.
 - [x] `CFBundleVersion` aggiornato a **18**, versione applicativa invariata a **0.5.1**.
 - [x] Compilazione, firma ad-hoc, installazione da DMG e flusso Word/Halley verificati su Mac mini Apple Silicon con **macOS 27.0.1**; requisito binario `minos 12.0`.
 - [x] [Pre-release v0.5.1-beta.1](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1) pubblicata con DMG Build 18 e checksum. Digest GitHub DMG: `6cfc016db76de293b4a64279a8f74658ace7978f72381869083722e31840d7be`.
@@ -34,7 +36,7 @@
 
 ## Preparazione della Build 17 definitiva
 
-- [x] [PR #10](https://github.com/tiertoast/HalleyMac/pull/10) integrata in `main`. Prima del tag, aggiornare comunque il clone locale con `git switch main && git pull --ff-only origin main`.
+- [x] PR #10 integrata in `main`. Prima del tag, aggiornare comunque il clone locale con `git switch main && git pull --ff-only origin main`.
 - [x] Test offline, controllo script, compilazione e regressione Word/Halley eseguiti e confermati dall'autore. Nessuna GitHub Action utilizzata.
 - [x] Ricompilazione locale con `bash ./build.sh` eseguita e confermata sul ramo di licenza prima del merge; `LICENSE` e `NOTICE` inclusi nel bundle.
 - [x] DMG rigenerato e verificato localmente con `bash ./scripts/build_dmg.sh artifacts` sul codice testato e poi integrato in `main`.
@@ -50,7 +52,7 @@
 
 ## Tag e Release
 
-- [x] Tag annotato **`v0.5.1-beta`** verificato sul commit finale Build 17 `fd179c6af726856e45259f1b73d39eb93078e535`.
+- [x] Tag annotato **`v0.5.1-beta`** verificato sul commit finale Build 17 `02f0bc3b9623f25989baa8963c922fb9e4e89a5a`.
 - [x] [Pre-release GitHub 0.5.1 Beta — Build 17](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta) pubblicata con le [note di rilascio](RELEASE_0.5.1.md).
 - [x] **HalleyMac-0.5.1-beta-arm64.dmg** e **DMG_SHA256SUMS.txt** allegati alla pre-release; nessun documento amministrativo allegato.
 - [x] GitHub mostra entrambi gli allegati e il digest SHA-256 (`eb8df01931e99fe65dc38889d7a2f88c7dc5334ad92623f138329793fcfa4258`); checksum locale confermato dall'autore. Required Notice e link alla licenza verificati nelle note. Non ripetuto un download indipendente.

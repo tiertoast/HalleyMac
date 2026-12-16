@@ -24,7 +24,7 @@ gli hash registrati nella validazione precedente alla prova reale.
 
 `app-manifest.json` identifica tutti i file della build esatta.
 `CAdESBuildProvenance.json` è la copia invariata della provenienza interna:
-il suo `halley_base_commit` è f99e2f1d79cecd77ebfcd4d4e205fe84b51fb179,
+il suo `halley_base_commit` è 196af7f53e7551b39ddf46ef82b944591d3392f2 (`f99e2f1d79cecd77ebfcd4d4e205fe84b51fb179` nella storia originale, valore registrato nel JSON),
 perché al momento della compilazione le modifiche erano ancora locali.
 Tutti i 30 hash HalleyMac e i 14 hash Signum coincidono con i sorgenti salvati.
 Gli altri input di compilazione (AppleScript, asset, licenze) sono inclusi
@@ -59,7 +59,7 @@ Middleware e librerie di sistema non vengono redistribuiti.
   ricostruibilità dai sorgenti, non una build deterministica. Gli artefatti
   distribuiti contengono invece i byte originali della prova riuscita.
 - Nessuna GitHub Action avviata; i tre workflow esistenti hanno soltanto
-  `workflow_dispatch`. `main` resta a 9e74414eb9c7dbf7faf8e6724474ab75ef32102f.
+  `workflow_dispatch`. `main` resta a 4562d6c76e53638ceb1209d9a4c4c47f7dc85ce4.
 
 ## Recupero e ricostruzione
 
