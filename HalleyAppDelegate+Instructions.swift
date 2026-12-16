@@ -132,6 +132,7 @@ extension HalleyAppDelegate {
                 try registry.cancelUnregistered(id)
                 refreshSessionMenu()
                 log("signature.local.accepted")
+                announceSignatureStart(recordID: localSignature.recordID, host: record.invocation.host)
                 signumLocalCoordinator.begin(pdfURL: localSignature.sourceURL, kind: localSignature.kind,
                     halleyPIN: localSignature.halleyPIN,
                     destination: returnContext.host + " — " + returnContext.destination,
@@ -244,20 +245,38 @@ extension HalleyAppDelegate {
 
     func registerStart(_ instruction: HalleyInstruction, host: String,
                                completion: @escaping (Result<Void, Error>) -> Void) {
+        log("initial_post.sent")
+        postStartMessage(recordID: instruction.recordID, host: host, completion: completion)
+    }
+
+    /// Build 34 (prova): come per Word, si annuncia subito a Halley che il plugin
+    /// ha preso in carico la firma. Ipotesi: la pagina smette di contare i ~20 s
+    /// di attesa. Non blocca la firma: l'esito va solo nel registro.
+    func announceSignatureStart(recordID: String, host: String) {
+        log("signature.start_post.sent")
+        postStartMessage(recordID: recordID, host: host) { [weak self] result in
+            switch result {
+            case .success: self?.log("signature.start_post.ok")
+            case .failure: self?.log("signature.start_post.failed")
+            }
+        }
+    }
+
+    func postStartMessage(recordID: String, host: String,
+                          completion: @escaping (Result<Void, Error>) -> Void) {
         guard HalleyHostPolicy.accepts(host),
               let endpoint = URL(string: "https://" + host + HalleyStartMessage.endpointPath) else {
             completion(.failure(localError("Destinazione della registrazione non autorizzata.")))
             return
         }
         let boundary = "HalleyMac-" + UUID().uuidString.replacingOccurrences(of: "-", with: "")
-        let body = HalleyStartMessage(recordID: instruction.recordID).body(boundary: boundary)
+        let body = HalleyStartMessage(recordID: recordID).body(boundary: boundary)
         var request = URLRequest(url: endpoint)
         request.httpMethod = "POST"
         request.cachePolicy = .reloadIgnoringLocalCacheData
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
         request.setValue("*/*", forHTTPHeaderField: "Accept")
         request.httpBody = body
-        log("initial_post.sent")
         session.dataTask(with: request) { data, response, error in
             DispatchQueue.main.async {
                 if let error = error { completion(.failure(error)); return }

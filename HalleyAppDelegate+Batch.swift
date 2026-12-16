@@ -24,6 +24,7 @@ extension HalleyAppDelegate {
         sessionNumbers.removeValue(forKey: id)
         refreshSessionMenu()
         log("signature.local.batch_accepted")
+        announceSignatureStart(recordID: input.recordID, host: host)
         download(input.listURL, limit: HalleyLocalSignatureBatchInput.maximumListBytes) { [weak self] result in
             guard let self else { return }
             let documents: [URL]
