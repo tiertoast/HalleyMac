@@ -17,7 +17,7 @@ final class HalleyEventLogger {
         "cache.cleanup.completed", "cache.cleanup.failed", "cache.state_save_failed",
         "cades.cleanup.completed", "cades.cleanup.failed",
         "signature.local.accepted", "signature.local.state_saved", "signature.local.state_not_saved",
-        "signature.local.stopped", "signature.local.invalid", "signature.local.shape_saved", "signature.local.batch_accepted", "signature.local.batch_list_failed", "signature.local.batch_context_rejected", "signature.start_post.sent", "signature.start_post.ok", "signature.start_post.failed",
+        "signature.local.stopped", "signature.local.invalid", "signature.local.shape_saved", "signature.local.batch_accepted", "signature.local.batch_list_failed", "signature.local.batch_context_rejected", "signature.start_post.sent", "update.available", "update.check_failed", "preferences.migrated", "signature.local.busy", "signature.return.rejected_by_server", "signature.return.context_rejected", "signature.return.blocked", "signature.start_post.ok", "signature.start_post.failed",
         "word.monitor_started", "word.monitor_seen_open", "word.monitor_closed_stable",
         "word.monitor_transient_retry",
         "word.monitor_no_open", "word.monitor_permission_or_error",
@@ -25,12 +25,21 @@ final class HalleyEventLogger {
         "word.monitor_unchanged_autosend", "word.monitor_modified_autosend"
     ]
 
+    static let fileName = "halleymac.log"
+    static let legacyFileName = "halley-0.5.0.log"
+
     init() {
         let folder = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Logs/HalleyMac", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        // Nome mantenuto per continuità con il registro della 0.5.0.
-        fileURL = folder.appendingPathComponent("halley-0.5.0.log")
+        fileURL = folder.appendingPathComponent(Self.fileName)
+        // Build 35: il registro si chiamava ancora come nella 0.5.0. Lo si rinomina
+        // una volta, così chi aggiorna non perde la cronologia degli eventi.
+        let legacy = folder.appendingPathComponent(Self.legacyFileName)
+        if !FileManager.default.fileExists(atPath: fileURL.path),
+           FileManager.default.fileExists(atPath: legacy.path) {
+            try? FileManager.default.moveItem(at: legacy, to: fileURL)
+        }
     }
 
     func createFileIfNeeded() {

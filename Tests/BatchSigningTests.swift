@@ -216,7 +216,9 @@ private final class BatchStore: HalleyCAdESReturnStore {
     }
     func saveOutcome(_ id: UUID, outcome: HalleySigningUploadOutcome) throws {
         switch outcome {
-        case .transportSucceeded, .rejectedByServer: try records[id]!.observeHTTP(status: 200, trustedEndpoint: true)
+        case .transportSucceeded: try records[id]!.observeHTTP(status: 200, trustedEndpoint: true)
+        case .rejectedByServer: try records[id]!.transportFailedOrTimedOut()
+        case .confirmedByHalley: try records[id]!.observeHTTP(status: 200, trustedEndpoint: true, confirmed: true)
         case .uncertain: try records[id]!.transportFailedOrTimedOut()
         }
     }

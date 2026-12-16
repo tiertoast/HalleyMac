@@ -7,6 +7,8 @@ import Security
 // Qualunque errore del Portachiavi comporta un blocco dell'invio (fail closed).
 final class HalleyOperationKeychain {
     static let shared = HalleyOperationKeychain()
+    // Nome storico del servizio, da non cambiare: conserva i blocchi anti-reinvio
+    // e gli invii da recuperare creati dalle versioni precedenti.
     private let service = "it.local.halleymac.operation-recovery.v1"
 
     private func query(_ id: UUID) -> [String: Any] {

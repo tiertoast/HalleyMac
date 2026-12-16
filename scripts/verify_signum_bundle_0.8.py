@@ -28,6 +28,8 @@ def audit(app):
             if not ref.startswith('@loader_path/'): raise ValueError('External dependency: ' + ref)
             resolved = (path.parent / ref[len('@loader_path/'):]).resolve()
             if not resolved.is_relative_to(app) or not resolved.is_file(): raise ValueError('Broken bundled reference: ' + ref)
+        # Nessun percorso personale della macchina di build, in nessun punto del binario.
+        if b'/Users/' in path.read_bytes(): raise ValueError('Home path inside binary: ' + relative)
         expected = '12.0' if relative == 'Contents/MacOS/HalleyMac' else '13.0'
         for arch in b.ARCHS:
             # otool's first line is the inspected file's absolute name, not a load command.
@@ -42,7 +44,7 @@ def audit(app):
     source = plistlib.loads((ROOT / 'Info.plist').read_bytes())
     assert info['CFBundleShortVersionString'] == source['CFBundleShortVersionString']
     assert info['CFBundleVersion'] == source['CFBundleVersion']
-    assert info['CFBundleIdentifier'] == 'it.local.halleymac.signum08'
+    assert info['CFBundleIdentifier'] == 'io.github.tiertoast.halleymac'
     assert info['CFBundleURLTypes'][0]['CFBundleURLSchemes'] == ['halley']
     return results
 

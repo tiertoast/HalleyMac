@@ -33,12 +33,12 @@ final class CAdESStorageTests: XCTestCase {
         return (id, folder, SHA256.hash(data: p7m).map { String(format: "%02x", $0) }.joined())
     }
 
-    private func record(_ id: UUID, digest: String, phase: HalleyCAdESUploadPhase, ageDays: Double) -> HalleyCAdESUploadRecord {
+    private func record(_ id: UUID, digest: String, phase: HalleyCAdESUploadPhase, ageDays: Double, receipt: Bool = false) -> HalleyCAdESUploadRecord {
         let created = Date().addingTimeInterval(-ageDays * day)
         var r = HalleyCAdESUploadRecord(sessionID: id, host: "test.halleyas.com", recordID: "42",
                                         signedSHA256: digest, signedBytes: 40, createdAt: created)!
         if phase != .signedLocally { try! r.markAttempted(at: created) }
-        if phase == .httpAcceptedUnverified { try! r.observeHTTP(status: 200, trustedEndpoint: true) }
+        if phase == .httpAcceptedUnverified { try! r.observeHTTP(status: 200, trustedEndpoint: true, confirmed: receipt) }
         if phase == .uncertain { try! r.transportFailedOrTimedOut() }
         XCTAssertEqual(r.phase, phase)
         return r
@@ -77,15 +77,18 @@ final class CAdESStorageTests: XCTestCase {
         let (signedNoRecord, _, _) = try make(root, age: 10 * day)
         let (unreadable, _, d9) = try make(root, age: 10 * day); records[unreadable] = record(unreadable, digest: d9, phase: .httpAcceptedUnverified, ageDays: 10)
         let (recentAbandoned, _, _) = try make(root, signed: false, age: day)
+        // Ricevuta «ok» di Halley: stesse regole di una risposta HTTP.
+        let (oldOk, _, d10) = try make(root, age: 10 * day); records[oldOk] = record(oldOk, digest: d10, phase: .httpAcceptedUnverified, ageDays: 10, receipt: true)
+        let (recentOk, _, d11) = try make(root, age: day); records[recentOk] = record(recentOk, digest: d11, phase: .httpAcceptedUnverified, ageDays: 1, receipt: true)
 
         let result = HalleyCAdESStorage.cleanup(root: root, olderThanDays: 7, record: { id in
             if id == unreadable { throw NSError(domain: "keychain", code: 1) }
             return records[id]
         })
         let left = Set(HalleyCAdESStorage.entries(root: root).map(\.id))
-        XCTAssertEqual(result.removed, 3); XCTAssertEqual(result.failed, 0)
-        XCTAssertEqual(left, [recent, uncertain, attempted, notSent, changed, extra, signedNoRecord, unreadable, recentAbandoned])
-        XCTAssert(!left.contains(oldSent) && !left.contains(oldCo) && !left.contains(abandoned))
+        XCTAssertEqual(result.removed, 4); XCTAssertEqual(result.failed, 0)
+        XCTAssertEqual(left, [recent, uncertain, attempted, notSent, changed, extra, signedNoRecord, unreadable, recentAbandoned, recentOk])
+        XCTAssert(!left.contains(oldSent) && !left.contains(oldCo) && !left.contains(abandoned) && !left.contains(oldOk))
         // "Mai": nessuna eliminazione.
         XCTAssertEqual(HalleyCAdESStorage.cleanup(root: root, olderThanDays: 0, record: { records[$0] }).removed, 0)
     }
@@ -126,5 +129,33 @@ final class CAdESOutcomeLabelTests: XCTestCase {
         XCTAssertEqual(HalleyCAdESStorage.outcomeLabel(signed, record: r), "Invio incerto: verifica in Halley")
         try r.observeHTTP(status: 200, trustedEndpoint: true)
         XCTAssertEqual(HalleyCAdESStorage.outcomeLabel(signed, record: r), "Inviato a Halley (risposta ricevuta)")
+        var ok = HalleyCAdESUploadRecord(sessionID: pending.id, host: "test.halleyas.com", recordID: "7",
+                                         signedSHA256: String(repeating: "a", count: 64), signedBytes: 40)!
+        try ok.markAttempted()
+        try ok.observeHTTP(status: 200, trustedEndpoint: true, confirmed: true)
+        XCTAssertEqual(ok.phase, .httpAcceptedUnverified); XCTAssertTrue(ok.isConfirmedByHalley)
+        XCTAssertEqual(HalleyCAdESStorage.outcomeLabel(signed, record: ok), "Ricevuto da Halley")
+        XCTAssertFalse(ok.canStartNewUpload, "Una ricevuta non sblocca un nuovo invio")
+    }
+
+    /// La Build 34 deve poter leggere i record della 35: stessa fase, campo in più ignorato.
+    func testReceiptRecordReadableByBuild34() throws {
+        struct Build34Record: Decodable {
+            enum Phase: String, Decodable { case signedLocally, attempted, httpAcceptedUnverified, uncertain }
+            let schemaVersion: Int; let phase: Phase; let attemptedAt: Date?
+        }
+        var r = HalleyCAdESUploadRecord(sessionID: UUID(), host: "test.halleyas.com", recordID: "7",
+                                        signedSHA256: String(repeating: "a", count: 64), signedBytes: 40)!
+        try r.markAttempted()
+        try r.observeHTTP(status: 200, trustedEndpoint: true, confirmed: true)
+        let data = try JSONEncoder().encode(r)
+        let old = try JSONDecoder().decode(Build34Record.self, from: data)
+        XCTAssertEqual(old.phase, .httpAcceptedUnverified)
+        // E un record della 34 (senza il campo) si legge nella 35 come non confermato.
+        var plain = r
+        let json = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+        let stripped = try JSONSerialization.data(withJSONObject: json.filter { $0.key != "receiptConfirmed" })
+        plain = try JSONDecoder().decode(HalleyCAdESUploadRecord.self, from: stripped)
+        XCTAssertTrue(plain.isValid); XCTAssertFalse(plain.isConfirmedByHalley)
     }
 }

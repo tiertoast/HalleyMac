@@ -6,7 +6,7 @@ import Darwin
 // keeps the existing isolated worker, snapshot, DER binding and CMS verification.
 final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
     enum Failure: LocalizedError {
-        case busy, missingHelper, unsupportedOS, downloadFailed, invalidPDF, cannotSave, cancelled, signingFailed, signingUncertain, invalidOutput
+        case busy, missingHelper, unsupportedOS, downloadFailed, invalidPDF, invalidPDFShapeSaved, cannotSave, cancelled, signingFailed, signingUncertain, invalidOutput
         var errorDescription: String? {
             switch self {
             case .busy: return "Un'altra firma è già in corso."
@@ -14,6 +14,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
             case .unsupportedOS: return "La firma tramite Signum richiede macOS 13 o successivo."
             case .downloadFailed: return "Impossibile scaricare il documento da Halley. Nessuna firma o invio eseguiti."
             case .invalidPDF: return "Il documento non è un PDF valido (fino a 16 MiB) né una busta .p7m firmata valida (fino a 20 MiB)."
+            case .invalidPDFShapeSaved: return "Il documento non è un PDF valido (fino a 16 MiB) né una busta .p7m firmata valida (fino a 20 MiB). La sua forma, senza contenuto, è nella cartella «Istruzioni-firma» dei log."
             case .cannotSave: return "Impossibile conservare la copia privata del documento."
             case .cancelled: return "Operazione annullata. Nessun documento inviato."
             case .signingFailed: return "Firma non riuscita. Controlla dispositivo, certificato e PIN. Nessun documento inviato; nessun nuovo tentativo automatico."
@@ -60,6 +61,28 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
     private var batch: Batch?
 
     private let helperOverride: URL?
+    // Prenotazione di una firma di più file mentre si scarica l'elenco: nel frattempo
+    // nessun'altra richiesta può partire (la finestra non è ancora aperta).
+    private(set) var reserved = false
+
+    var isBusy: Bool { window != nil || reserved }
+
+    /// Sistema e componente di firma presenti: solo allora ha senso avvisare Halley.
+    var componentAvailable: Bool {
+        guard #available(macOS 13, *) else { return false }
+        let helper = helperOverride ?? Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/HalleySignumBridge")
+        return FileManager.default.isExecutableFile(atPath: helper.path)
+    }
+
+    func reserve() -> Bool {
+        guard !isBusy else { return false }
+        reserved = true
+        return true
+    }
+
+    func releaseReservation() { reserved = false }
+
+    func bringToFront() { window?.makeKeyAndOrderFront(nil) }
     private let storageRoot: URL?
     private let notifySuccess: () -> Void
     private let defaults: UserDefaults
@@ -71,7 +94,6 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
         self.defaults = defaults
         super.init()
     }
-    var isBusy: Bool { window != nil }
     func showExistingWindow() { window?.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true) }
     var hasExplicitConsent: Bool { state.consent }
 
@@ -79,7 +101,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
                download: @escaping (URL, @escaping (Result<Data, Error>) -> Void) -> Void,
                completion: @escaping (Result<URL, Error>) -> Void) {
         assert(Thread.isMainThread)
-        guard window == nil else { window?.makeKeyAndOrderFront(nil); return }
+        guard window == nil, !reserved else { window?.makeKeyAndOrderFront(nil); return }
         state = HalleySigningSessionState(); generation = UUID(); let current = generation
         offered = nil; lastLaunch = nil; retryPending = false
         signedCompletion = completion
@@ -95,7 +117,10 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
                       !self.state.cancellationRequested else { return }
                 do {
                     let source = try result.mapError { _ in Failure.downloadFailed }.get()
-                    guard HalleySignumLocalValidation.accepts(source, kind: kind) else { throw Failure.invalidPDF }
+                    guard HalleySignumLocalValidation.accepts(source, kind: kind) else {
+                        let saved = HalleyInstructionShape.save(HalleySignumLocalValidation.describeRejected(source, kind: kind))
+                        throw saved != nil ? Failure.invalidPDFShapeSaved : Failure.invalidPDF
+                    }
                     let paths = try Self.savePrivateSource(source, sourceURL: pdfURL, kind: kind,
                                                            storageRoot: self.storageRoot)
                     try self.launch(helper: helper, input: paths.input, output: paths.output, kind: kind)
@@ -111,6 +136,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
                     download: @escaping (URL, @escaping (Result<Data, Error>) -> Void) -> Void,
                     completion: @escaping (Result<[URL], Error>) -> Void) {
         assert(Thread.isMainThread)
+        reserved = false
         guard window == nil else { window?.makeKeyAndOrderFront(nil); return }
         guard !documents.isEmpty else { completion(.failure(Failure.invalidPDF)); return }
         state = HalleySigningSessionState(); generation = UUID(); let current = generation
@@ -149,7 +175,10 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
                           !self.state.cancellationRequested else { return }
                     do {
                         let source = try result.mapError { _ in Failure.downloadFailed }.get()
-                        guard HalleySignumLocalValidation.accepts(source, kind: kind) else { throw Failure.invalidPDF }
+                        guard HalleySignumLocalValidation.accepts(source, kind: kind) else {
+                            let saved = HalleyInstructionShape.save(HalleySignumLocalValidation.describeRejected(source, kind: kind))
+                            throw saved != nil ? Failure.invalidPDFShapeSaved : Failure.invalidPDF
+                        }
                         let paths = try Self.savePrivateSource(source, sourceURL: url, kind: kind,
                                                                storageRoot: self.storageRoot)
                         self.batch?.paths.append((paths.input, paths.output, kind))

@@ -82,7 +82,8 @@ enum HalleyCAdESStorage {
         guard readable else { return "Esito dell'invio non disponibile" }
         switch record?.phase {
         case nil, .signedLocally?: return "Firmato, non inviato a Halley"
-        case .httpAcceptedUnverified?: return "Inviato a Halley (risposta ricevuta)"
+        case .httpAcceptedUnverified?:
+            return record?.isConfirmedByHalley == true ? "Ricevuto da Halley" : "Inviato a Halley (risposta ricevuta)"
         case .attempted?, .uncertain?: return "Invio incerto: verifica in Halley"
         }
     }

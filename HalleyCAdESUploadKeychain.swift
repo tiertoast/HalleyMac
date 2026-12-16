@@ -7,6 +7,8 @@ import Security
 // Solo identificativo Halley, host, hash e stato sono persistiti qui.
 final class HalleyCAdESUploadKeychain {
     static let shared = HalleyCAdESUploadKeychain()
+    // Nome storico del servizio, da non cambiare: conserva i blocchi anti-reinvio
+    // e gli invii da recuperare creati dalle versioni precedenti.
     private let service = "it.local.halleymac.cades-upload.v1"
 
     private func query(_ id: UUID) -> [String: Any] {
@@ -160,7 +162,11 @@ final class HalleyCAdESUploadKeychain {
     func saveOutcome(_ id: UUID, outcome: HalleySigningUploadOutcome) throws {
         guard var record = try load(id) else { throw problem(errSecItemNotFound) }
         switch outcome {
-        case .transportSucceeded, .rejectedByServer: try record.observeHTTP(status: 200, trustedEndpoint: true)
+        case .transportSucceeded: try record.observeHTTP(status: 200, trustedEndpoint: true)
+        // Halley ha risposto ma ha dichiarato un errore: esito incerto, così la copia
+        // firmata non viene mai cancellata dalla pulizia e il blocco anti-reinvio resta.
+        case .rejectedByServer: try record.transportFailedOrTimedOut()
+        case .confirmedByHalley: try record.observeHTTP(status: 200, trustedEndpoint: true, confirmed: true)
         case .uncertain: try record.transportFailedOrTimedOut()
         }
         let data = try JSONEncoder().encode(record)

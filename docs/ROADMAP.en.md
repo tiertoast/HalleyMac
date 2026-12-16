@@ -11,7 +11,7 @@
 - [x] **Signing several files from the gestionale** (Build 33): one window and one confirmation, sequential signatures, a single upload to Halley. Developer-tested on two protocol PDFs on December 16, 2026.
 - [x] Universal Apple Silicon and Intel app; XCTest suites on both architectures.
 - [x] **No more Halley timeout while signing** (Build 34): start message as for Word; tested with a signature after 3 minutes and a co-signature from a second token.
-- [ ] **Cancellation reported to Halley:** cancelling in HalleyMac may leave the page waiting. Needs the Windows plugin signal (Fiddler capture).
+- [ ] **Cancellation reported to Halley:** cancelling in HalleyMac, or HalleyMac refusing a second signature while one is open, may leave the Halley page waiting. Needs the Windows plugin signal for both cases (Fiddler capture).
 - [x] **Intel test with a real token** (Build 34, 16 December 2026): single signature, long wait and multi-file signing.
 - [ ] Multi-file signing of protocol `.p7m` attachments: Halley currently fails server-side before calling the plugin; to retry in other procedures.
 - [ ] Other Macs/OpenSC and separate CNS cards.

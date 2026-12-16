@@ -5,7 +5,6 @@ import Foundation
 // Ordine: elenco → controllo di TUTTE le destinazioni → finestra unica →
 // firme in sequenza → registrazione protetta di ogni .p7m → UN solo invio
 // multipart (file-1…file-n), come il plugin Windows. Nessun reinvio automatico.
-#if HALLEYMAC_SIGNUM_LOCAL_TEST && HALLEYMAC_CADES_RETURN_EXPERIMENTAL
 extension HalleyAppDelegate {
     func beginBatchSignature(sessionID id: UUID, instructions: String, host: String, invocation: String) {
         let input: HalleyLocalSignatureBatchInput
@@ -24,9 +23,20 @@ extension HalleyAppDelegate {
         sessionNumbers.removeValue(forKey: id)
         refreshSessionMenu()
         log("signature.local.batch_accepted")
-        announceSignatureStart(recordID: input.recordID, host: host)
+        guard signumLocalCoordinator.reserve() else {
+            log("signature.local.busy")
+            alert("È già in corso una firma. Completala o annullala, poi ripeti la richiesta da Halley.")
+            signumLocalCoordinator.bringToFront()
+            return
+        }
+        if signumLocalCoordinator.componentAvailable {
+            announceSignatureStart(recordID: input.recordID, host: host)
+        }
         download(input.listURL, limit: HalleyLocalSignatureBatchInput.maximumListBytes) { [weak self] result in
             guard let self else { return }
+            // Elenco arrivato: la prenotazione si scioglie qui; beginBatch, se si arriva
+            // a firmare, apre la finestra nello stesso giro del main thread.
+            self.signumLocalCoordinator.releaseReservation()
             let documents: [URL]
             let contexts: [HalleyCAdESReturnContext]
             do {
@@ -118,7 +128,7 @@ extension HalleyAppDelegate {
                     }
                 }) { [weak self] outcome in
                     switch outcome {
-                    case .transportSucceeded: self?.signumLocalCoordinator.uploadSucceeded()
+                    case .transportSucceeded, .confirmedByHalley: self?.signumLocalCoordinator.uploadSucceeded()
                     case .rejectedByServer:
                         self?.log("signature.return.rejected_by_server")
                         self?.signumLocalCoordinator.uploadRejected()
@@ -131,4 +141,3 @@ extension HalleyAppDelegate {
         }
     }
 }
-#endif

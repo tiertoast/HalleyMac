@@ -135,8 +135,7 @@ def main():
     run(swift_args(ROOT / 'Tools/SignumBridge', scratch / 'bridge', prefix) + ['--product', 'HalleySignumBridge'], env=env)
     for key in list(env):
         if key.startswith('HALLEYMAC_'): env.pop(key)
-    env.update(HALLEYMAC_BUILD_APP=str(app), HALLEYMAC_SIGNUM_LOCAL_TEST='1',
-               HALLEYMAC_CADES_RETURN_EXPERIMENTAL='1')
+    env.update(HALLEYMAC_BUILD_APP=str(app))
     run(['bash', ROOT / 'build.sh'], env=env, cwd=ROOT)
     helpers = app / 'Contents/Helpers'; helpers.mkdir()
     for name, directory in [('HalleySignumBridge', 'bridge'), ('SignumPKCS11Worker', 'signum')]:
@@ -155,9 +154,8 @@ def main():
     for binary in [app / 'Contents/MacOS/HalleyMac'] + sorted(helpers.iterdir()) + sorted((app / 'Contents/Frameworks').iterdir()):
         if archs(binary) != sorted(ARCHS): raise ValueError('Not universal: ' + str(binary.relative_to(app)))
     provenance = {'halley_base_commit': HALLEY_BASE, 'signum_commit': SIGNUM_COMMIT, 'architecture': 'universal', 'architectures': ARCHS,
-        'includeSigningTime': True, 'provider': '/Library/OpenSC/lib/opensc-pkcs11.so', 'cloud_requests_enabled': True, 'hardware_local_only': False, 'build': 26,
+        'includeSigningTime': True, 'provider': '/Library/OpenSC/lib/opensc-pkcs11.so', 'cloud_requests_enabled': True, 'hardware_local_only': False, 'build': int(plistlib.loads((ROOT / 'Info.plist').read_bytes())['CFBundleVersion']),
         'halley_commit': read(['git', '-C', ROOT, 'rev-parse', 'HEAD']),
-        'compile_definitions': ['HALLEYMAC_SIGNUM_LOCAL_TEST', 'HALLEYMAC_CADES_RETURN_EXPERIMENTAL'],
         'experimental_cades_return': True, 'halley_source_dirty': True, 'workerAPI': 'public Swift declarations, internal/unstable Signum app API; pinned exact revision',
         'native': native['sources'], 'native_closure': closure,
         'verification_helper_sha256': sha(verifier), 'cades_cosign': True,
@@ -176,11 +174,11 @@ def main():
         if evidence['files'][str(provider)]['sha256'] != sha(provider): raise ValueError('Provider changed after inventory')
         provenance['provider_evidence'] = evidence
     (resources / 'CAdESBuildProvenance.json').write_text(json.dumps(provenance, indent=2) + '\n')
-    info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
-    info['HalleyCAdESReturnExperimental'] = True
-    info.pop('HalleyHardwareLocalOnly', None)
-    info['HalleyCloudRequestsEnabled'] = True
-    (app / 'Contents/Info.plist').write_bytes(plistlib.dumps(info))
+    # Niente percorsi della macchina di build (es. /Users/<nome>/...) nei binari:
+    # le informazioni di debug degli helper li contengono. strip -S toglie solo
+    # quelle, i simboli necessari al collegamento restano.
+    for binary in [app / 'Contents/MacOS/HalleyMac'] + sorted(helpers.iterdir()) + sorted((app / 'Contents/Frameworks').iterdir()):
+        run(['/usr/bin/xcrun', 'strip', '-S', binary])
     for binary in sorted((app / 'Contents/Frameworks').iterdir()) + sorted(helpers.iterdir()):
         run(['/usr/bin/codesign', '--force', '--sign', '-', binary])
     run(['/usr/bin/codesign', '--force', '--sign', '-', app])

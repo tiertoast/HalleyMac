@@ -51,7 +51,6 @@ extension HalleyAppDelegate {
         alert(message)
     }
 
-    #if HALLEYMAC_CADES_RETURN_EXPERIMENTAL
     @objc func showCAdESHTTPDiagnostics() {
         let folder = HalleyCAdESHTTPDiagnostics.directory
         do {
@@ -76,7 +75,7 @@ extension HalleyAppDelegate {
                     }
                 }) { [weak self] outcome in
                     switch outcome {
-                    case .transportSucceeded:
+                    case .transportSucceeded, .confirmedByHalley:
                         self?.signumLocalCoordinator.uploadSucceeded()
                     case .rejectedByServer:
                         self?.log("signature.return.rejected_by_server")
@@ -93,7 +92,6 @@ extension HalleyAppDelegate {
             signumLocalCoordinator.uploadFailed(uncertain: false)
         }
     }
-    #endif
 
     func handleInstructionData(_ data: Data, sessionID id: UUID, signatureInvocation: String) {
         guard let record = registry.session(id: id), record.phase == .preparing else { return }
@@ -102,26 +100,27 @@ extension HalleyAppDelegate {
             cancelUnregisteredSession(id, message: "File di istruzioni non leggibile.", event: "instructions.encoding_error")
             return
         }
-        // 0.7.x: CAdES locale; restituzione solo con flag sperimentale e consenso.
-        // Il bridge Word 0.6.1 conserva integralmente il percorso precedente.
+        // Firma CAdES locale con Signum e restituzione a Halley dopo «Firma e carica».
+        // Tutto il resto segue il flusso Word.
         if instructionText.contains("funz=firma") {
-            #if HALLEYMAC_SIGNUM_LOCAL_TEST && HALLEYMAC_CADES_RETURN_EXPERIMENTAL
+            // Una firma alla volta: la nuova richiesta viene rifiutata PRIMA di avvisare
+            // Halley, così il gestionale non resta in attesa di una firma che non parte.
+            if signumLocalCoordinator.isBusy {
+                cancelUnregisteredSession(id,
+                    message: "È già in corso una firma. Completala o annullala, poi ripeti la richiesta da Halley.",
+                    event: "signature.local.busy")
+                signumLocalCoordinator.bringToFront()
+                return
+            }
             // Più file: arg1 è un elenco .tmp sul portale (vedi HalleyLocalSignatureBatch).
             if HalleyInstructionShape.listURL(in: instructionText, host: record.invocation.host) != nil {
                 beginBatchSignature(sessionID: id, instructions: instructionText,
                                     host: record.invocation.host, invocation: signatureInvocation)
                 return
             }
-            #endif
             do {
-                #if HALLEYMAC_SIGNUM_LOCAL_TEST
                 let localSignature = try HalleyLocalSignatureInput.parse(
                     instructionText, host: record.invocation.host)
-                #else
-                let batch = try HalleySignatureInstructionBatch.parse(
-                    instructionText, host: record.invocation.host)
-                #endif
-                #if HALLEYMAC_SIGNUM_LOCAL_TEST
                 // PDF -> x.pdf.p7m; .p7m gia' firmato -> stesso nome (cofirma).
                 guard let signedName = HalleyCAdESSignedFilename.fromSourceURL(localSignature.sourceURL) else {
                     throw HalleyLocalSignatureError.unsafePDF
@@ -132,7 +131,9 @@ extension HalleyAppDelegate {
                 try registry.cancelUnregistered(id)
                 refreshSessionMenu()
                 log("signature.local.accepted")
-                announceSignatureStart(recordID: localSignature.recordID, host: record.invocation.host)
+                if signumLocalCoordinator.componentAvailable {
+                    announceSignatureStart(recordID: localSignature.recordID, host: record.invocation.host)
+                }
                 signumLocalCoordinator.begin(pdfURL: localSignature.sourceURL, kind: localSignature.kind,
                     halleyPIN: localSignature.halleyPIN,
                     destination: returnContext.host + " — " + returnContext.destination,
@@ -157,12 +158,8 @@ extension HalleyAppDelegate {
                                     signed, host: record.invocation.host,
                                     recordID: localSignature.recordID)
                                 self.log("signature.local.state_saved")
-                                #if HALLEYMAC_CADES_RETURN_EXPERIMENTAL
                                 self.offerCAdESReturn(signed, instructions: instructionText,
                                                       invocation: signatureInvocation)
-                                #else
-                                self.alert("Firma CAdES completata. Copia locale conservata e stato protetto nel Portachiavi. Nessun file è stato inviato a Halley.")
-                                #endif
                             } catch {
                                 self.log("signature.local.state_not_saved")
                                 self.signumLocalCoordinator.uploadFailed(uncertain: false)
@@ -172,12 +169,6 @@ extension HalleyAppDelegate {
                             _ = error // Already presented in the signing window. Never log PIN or context.
                         }
                     })
-                #else
-                _ = batch
-                cancelUnregisteredSession(id,
-                    message: "Richiesta di firma integrata Halley riconosciuta. Questa versione di sviluppo esegue soltanto la diagnosi del protocollo: nessuna firma e nessun invio sono stati effettuati.",
-                    event: "signature.instructions_recognized")
-                #endif
             } catch let diagnostic as HalleyLocalSignatureError {
                 // Solo un codice costante: mai URL, PIN o parametri. La struttura
                 // (misure e conteggi, nessun valore) va in un file a parte per
@@ -264,19 +255,11 @@ extension HalleyAppDelegate {
 
     func postStartMessage(recordID: String, host: String,
                           completion: @escaping (Result<Void, Error>) -> Void) {
-        guard HalleyHostPolicy.accepts(host),
-              let endpoint = URL(string: "https://" + host + HalleyStartMessage.endpointPath) else {
+        let boundary = "HalleyMac-" + UUID().uuidString.replacingOccurrences(of: "-", with: "")
+        guard let request = HalleyStartMessage(recordID: recordID).request(host: host, boundary: boundary) else {
             completion(.failure(localError("Destinazione della registrazione non autorizzata.")))
             return
         }
-        let boundary = "HalleyMac-" + UUID().uuidString.replacingOccurrences(of: "-", with: "")
-        let body = HalleyStartMessage(recordID: recordID).body(boundary: boundary)
-        var request = URLRequest(url: endpoint)
-        request.httpMethod = "POST"
-        request.cachePolicy = .reloadIgnoringLocalCacheData
-        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-        request.setValue("*/*", forHTTPHeaderField: "Accept")
-        request.httpBody = body
         session.dataTask(with: request) { data, response, error in
             DispatchQueue.main.async {
                 if let error = error { completion(.failure(error)); return }

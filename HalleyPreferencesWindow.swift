@@ -41,6 +41,36 @@ final class HalleyAdaptiveBackgroundView: NSView {
     }
 }
 
+// Build 35: il bundle id è passato da «it.local.halleymac.signum08» a
+// «io.github.tiertoast.halleymac». Le preferenze del vecchio dominio vengono
+// copiate una volta sola; i valori già presenti nel nuovo dominio restano.
+enum HalleyPreferencesMigration {
+    static let legacyDomain = "it.local.halleymac.signum08"
+    static let doneKey = "HalleyMac.preferencesMigratedFromSignum08"
+
+    @discardableResult
+    static func run(legacy: [String: Any]?, into defaults: UserDefaults) -> Int {
+        guard !defaults.bool(forKey: doneKey) else { return 0 }
+        var copied = 0
+        for (key, value) in legacy ?? [:] where copiedKey(key) && defaults.object(forKey: key) == nil {
+            defaults.set(value, forKey: key)
+            copied += 1
+        }
+        defaults.set(true, forKey: doneKey)
+        return copied
+    }
+
+    // Solo le chiavi dell'app: impostazioni e ultimo certificato scelto.
+    static func copiedKey(_ key: String) -> Bool {
+        key.hasPrefix("HalleyMac.") || key == HalleySignumLocalCoordinator.lastCertificateKey
+    }
+
+    @discardableResult
+    static func runForInstalledApp() -> Int {
+        run(legacy: UserDefaults.standard.persistentDomain(forName: legacyDomain), into: .standard)
+    }
+}
+
 // Preferenze locali: non vengono registrati URL, account o dati dei documenti.
 enum HalleySettings {
     private static let retentionKey = "HalleyMac.documentRetentionDays"
@@ -49,6 +79,7 @@ enum HalleySettings {
     private static let midnightReminderKey = "HalleyMac.midnightReminderEnabled"
     private static let lastMidnightReminderKey = "HalleyMac.lastMidnightReminderDay"
     private static let showArchivedCopiesKey = "HalleyMac.showArchivedCopiesInMenu"
+    private static let updateCheckKey = "HalleyMac.updateCheckEnabled"
     private static let autoUploadKey = "HalleyMac.autoUploadOnWordClose"
 
     // Invio automatico alla chiusura di Word: attivo finche' l'utente non lo
@@ -78,6 +109,12 @@ enum HalleySettings {
     }
 
     // Soltanto visibilità del sottomenu: non cambia manifest, RTF o Portachiavi.
+    // Avviso di nuova versione: attivo finché l'utente non lo spegne.
+    static var updateCheckEnabled: Bool {
+        get { UserDefaults.standard.object(forKey: updateCheckKey) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: updateCheckKey) }
+    }
+
     static var showArchivedCopiesInMenu: Bool {
         get { UserDefaults.standard.object(forKey: showArchivedCopiesKey) as? Bool ?? true }
         set { UserDefaults.standard.set(newValue, forKey: showArchivedCopiesKey) }
@@ -120,6 +157,7 @@ final class HalleyPreferencesWindow: NSObject {
     private var appearancePopup: NSPopUpButton?
     private var notificationsCheckbox: NSButton?
     private var midnightReminderCheckbox: NSButton?
+    private var updateCheckbox: NSButton?
     private var archivedCopiesCheckbox: NSButton?
     var onAppearanceChanged: (() -> Void)?
     var onDocumentMenuChanged: (() -> Void)?
@@ -254,6 +292,19 @@ final class HalleyPreferencesWindow: NSObject {
         stack.addArrangedSubview(midnightNote)
         stack.setCustomSpacing(16, after: midnightNote)
 
+        // MARK: Aggiornamenti
+        stack.addArrangedSubview(divider())
+        stack.addArrangedSubview(sectionTitle("Aggiornamenti"))
+        let updates = NSButton(checkboxWithTitle: "Avvisa quando c'è una nuova versione",
+                               target: self, action: #selector(updateUpdateCheck(_:)))
+        updates.state = HalleySettings.updateCheckEnabled ? .on : .off
+        updates.setAccessibilityHelp("Controlla su GitHub, al massimo una volta al giorno, se è uscita una nuova versione")
+        updateCheckbox = updates
+        stack.addArrangedSubview(updates)
+        let updatesNote = help("Controlla su GitHub al massimo una volta al giorno, senza inviare dati di HalleyMac o di Halley (GitHub vede solo l'indirizzo IP, come per ogni sito). Mostra la novità nel menu; non scarica e non installa nulla.", size: 11)
+        stack.addArrangedSubview(updatesNote)
+        stack.setCustomSpacing(16, after: updatesNote)
+
         // MARK: Documenti temporanei
         stack.addArrangedSubview(divider())
         stack.addArrangedSubview(sectionTitle("Documenti temporanei"))
@@ -369,7 +420,12 @@ final class HalleyPreferencesWindow: NSObject {
         // Ordine Tab e Shift-Tab coerente con le tre sezioni.
         appearance.nextKeyView = notification
         notification.nextKeyView = midnightReminder
-        midnightReminder.nextKeyView = popup
+        if let updates = updateCheckbox {
+            midnightReminder.nextKeyView = updates
+            updates.nextKeyView = popup
+        } else {
+            midnightReminder.nextKeyView = popup
+        }
         popup.nextKeyView = showArchived
         showArchived.nextKeyView = folder
         folder.nextKeyView = clean
@@ -401,6 +457,11 @@ final class HalleyPreferencesWindow: NSObject {
 
     private func selectMidnightReminderValue() {
         midnightReminderCheckbox?.state = HalleySettings.midnightReminderEnabled ? .on : .off
+    }
+
+    @objc private func updateUpdateCheck(_ sender: NSButton) {
+        HalleySettings.updateCheckEnabled = sender.state == .on
+        NotificationCenter.default.post(name: .halleyUpdateCheckChanged, object: nil)
     }
 
     @objc private func updateMidnightReminder(_ sender: NSButton) {

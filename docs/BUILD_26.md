@@ -54,10 +54,11 @@ Il packager verifica commit Signum e prefix nativo, compila app/bridge/worker,
 abilita Cloud/CAdES, incorpora dylib/licenze con load path relativi e verifica
 codesign. Registra commit/hash degli input. Non installa, avvia app, cambia
 associazioni o accede al token. `build.sh` da solo non incorpora il motore.
-`build_daily_0.8_build26.py` resta l'alternativa che riusa app/manifest25
-conservati esternamente. Builder/installer24 local-only e25 sono storici.
+Gli script delle build 0.7, 24, 25 e 26 sono stati rimossi nella Build 35:
+restano nella storia git.
 
-Bundle ID `it.local.halleymac.signum08`, distinto dalla0.7; firma ad-hoc,
+Bundle ID `io.github.tiertoast.halleymac` dalla Build 35 (prima
+`it.local.halleymac.signum08`; le preferenze vengono copiate al primo avvio); firma ad-hoc,
 non notarizzata. Serve OpenSC in `/Library/OpenSC/lib/opensc-pkcs11.so` con le
 proprie dipendenze, **della stessa architettura del Mac** (su Intel un OpenSC
 x86_64 o universale): il provider non è incluso nel bundle e il worker di firma

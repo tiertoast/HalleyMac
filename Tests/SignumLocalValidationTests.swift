@@ -27,3 +27,24 @@ final class SignumLocalValidationTests: XCTestCase {
         print("OK: validazione PDF/P7M locale; senza token, browser o richieste al server.")
     }
 }
+
+final class RejectedSourceShapeTests: XCTestCase {
+    func testHeaderClasses() {
+        let der = Data([0x30, 0x83, 0x03, 0x6a, 0x06, 0x09, 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x07, 0x02])
+        XCTAssertEqual(HalleySignumLocalValidation.headerClass(der), "DER SignedData")
+        XCTAssertEqual(HalleySignumLocalValidation.headerClass(Data([0x30, 0x80, 0x06])), "DER/BER a lunghezza indefinita")
+        XCTAssertEqual(HalleySignumLocalValidation.headerClass(Data("MIIGx3YJKoZIhvcNAQcCoIIG".utf8)), "Base64 (testo)")
+        XCTAssertEqual(HalleySignumLocalValidation.headerClass(Data("-----BEGIN PKCS7-----\nMII".utf8)), "PEM (testo)")
+        XCTAssertEqual(HalleySignumLocalValidation.headerClass(Data("\r\n<html><body>Errore".utf8)), "HTML o XML")
+        XCTAssertEqual(HalleySignumLocalValidation.headerClass(Data("%PDF-1.7".utf8)), "PDF")
+        XCTAssertEqual(HalleySignumLocalValidation.headerClass(Data()), "vuoto")
+        XCTAssertEqual(HalleySignumLocalValidation.headerClass(Data([0xFF, 0xD8, 0xFF])), "binario sconosciuto")
+    }
+
+    func testDescriptionHasNoContent() {
+        let secret = Data("<html>Comune di Esempio nrec=4521 utente mario.rossi</html>".utf8)
+        let text = HalleySignumLocalValidation.describeRejected(secret, kind: .signedEnvelope)
+        XCTAssert(text.contains("busta .p7m firmata") && text.contains("HTML o XML") && text.contains("meno di 1 KiB"))
+        for word in ["Esempio", "4521", "mario", "html>"] { XCTAssertFalse(text.contains(word), word) }
+    }
+}
