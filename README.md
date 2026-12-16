@@ -24,7 +24,7 @@
 
 **Halley** è la suite di gestionali per la pubblica amministrazione locale sviluppata da **Halley Informatica**, software house di Matelica (MC) attiva dal 1979 e presente in tutta Italia. Comuni, unioni di Comuni e altri enti la usano dal browser per protocollo, atti e determine, contabilità, tributi e gli altri servizi dell'ente. Alcune operazioni, come modificare un testo in Word o firmare digitalmente un documento, passano per un plugin locale pensato per Windows.
 
-**HalleyMac** è quel plugin per macOS. Vive nella barra dei menu e risponde alle richieste `halley://` che il gestionale manda dal browser. Fa due cose distinte:
+**HalleyMac** svolge quel ruolo su macOS. Vive nella barra dei menu e risponde alle richieste `halley://` che il gestionale manda dal browser. Fa due cose distinte:
 
 - **Modifica dei documenti in Word.** Quando in Halley apri un testo da modificare, HalleyMac lo scarica e lo apre in Microsoft Word. Alla chiusura del documento rimanda a Halley il file salvato.
 - **Firma digitale.** Quando in Halley firmi uno o più documenti, HalleyMac apre la propria finestra: scegli il certificato del token, confermi il PIN e i file firmati (`.p7m`, CAdES) tornano al gestionale.

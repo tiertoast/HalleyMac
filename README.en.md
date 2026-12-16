@@ -24,7 +24,7 @@
 
 **Halley** is a suite of management applications for Italian local government, developed by **Halley Informatica**, a software company based in Matelica (MC), founded in 1979 and active nationwide. Municipalities, unions of municipalities and other local bodies use it in the browser for records (protocollo), acts and resolutions, accounting, local taxes and their other services. Some tasks, such as editing a text in Word or digitally signing a document, go through a local plugin built for Windows.
 
-**HalleyMac** is that plugin for macOS. It lives in the menu bar and answers the `halley://` requests Halley sends from the browser. It does two separate things:
+**HalleyMac** plays that role on macOS. It lives in the menu bar and answers the `halley://` requests Halley sends from the browser. It does two separate things:
 
 - **Editing documents in Word.** When you open a text for editing in Halley, HalleyMac downloads it and opens it in Microsoft Word. When you close the document, it sends the saved file back to Halley.
 - **Digital signatures.** When you sign one or more documents in Halley, HalleyMac opens its own window: pick the token certificate, confirm the PIN, and the signed files (`.p7m`, CAdES) go back to Halley.
