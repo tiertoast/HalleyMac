@@ -78,6 +78,7 @@ enum HalleySettings {
     private static let midnightReminderKey = "HalleyMac.midnightReminderEnabled"
     private static let lastMidnightReminderKey = "HalleyMac.lastMidnightReminderDay"
     private static let showArchivedCopiesKey = "HalleyMac.showArchivedCopiesInMenu"
+    private static let updateCheckKey = "HalleyMac.updateCheckEnabled"
     private static let autoUploadKey = "HalleyMac.autoUploadOnWordClose"
 
     // Invio automatico alla chiusura di Word: attivo finche' l'utente non lo
@@ -107,6 +108,12 @@ enum HalleySettings {
     }
 
     // Soltanto visibilità del sottomenu: non cambia manifest, RTF o Portachiavi.
+    // Avviso di nuova versione: attivo finché l'utente non lo spegne.
+    static var updateCheckEnabled: Bool {
+        get { UserDefaults.standard.object(forKey: updateCheckKey) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: updateCheckKey) }
+    }
+
     static var showArchivedCopiesInMenu: Bool {
         get { UserDefaults.standard.object(forKey: showArchivedCopiesKey) as? Bool ?? true }
         set { UserDefaults.standard.set(newValue, forKey: showArchivedCopiesKey) }
@@ -283,6 +290,18 @@ final class HalleyPreferencesWindow: NSObject {
         stack.addArrangedSubview(midnightNote)
         stack.setCustomSpacing(16, after: midnightNote)
 
+        // MARK: Aggiornamenti
+        stack.addArrangedSubview(divider())
+        stack.addArrangedSubview(sectionTitle("Aggiornamenti"))
+        let updates = NSButton(checkboxWithTitle: "Avvisa quando c'è una nuova versione",
+                               target: self, action: #selector(updateUpdateCheck(_:)))
+        updates.state = HalleySettings.updateCheckEnabled ? .on : .off
+        updates.setAccessibilityHelp("Controlla su GitHub all'avvio e una volta al giorno se è uscita una nuova versione")
+        stack.addArrangedSubview(updates)
+        let updatesNote = help("Controlla su GitHub all'avvio e una volta al giorno. Mostra la novità nel menu; non scarica e non installa nulla da solo.", size: 11)
+        stack.addArrangedSubview(updatesNote)
+        stack.setCustomSpacing(16, after: updatesNote)
+
         // MARK: Documenti temporanei
         stack.addArrangedSubview(divider())
         stack.addArrangedSubview(sectionTitle("Documenti temporanei"))
@@ -430,6 +449,11 @@ final class HalleyPreferencesWindow: NSObject {
 
     private func selectMidnightReminderValue() {
         midnightReminderCheckbox?.state = HalleySettings.midnightReminderEnabled ? .on : .off
+    }
+
+    @objc private func updateUpdateCheck(_ sender: NSButton) {
+        HalleySettings.updateCheckEnabled = sender.state == .on
+        NotificationCenter.default.post(name: .halleyUpdateCheckChanged, object: nil)
     }
 
     @objc private func updateMidnightReminder(_ sender: NSButton) {

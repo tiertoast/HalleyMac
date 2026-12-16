@@ -14,6 +14,9 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
     var autoUploadEnabled = HalleySettings.autoUploadEnabled
     var cleanupTimer: Timer?
     var midnightReminderTimer: Timer?
+    var updateTimer: Timer?
+    var updateMenuItem: NSMenuItem?
+    var availableUpdate: HalleyAvailableUpdate?
     var monitorTimer: Timer?
     var monitorInFlight: UUID?
     var monitorGeneration = UUID()
@@ -87,6 +90,11 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         )
         heading.isEnabled = false
         menu.addItem(heading)
+        let update = NSMenuItem(title: "", action: #selector(openAvailableUpdate), keyEquivalent: "")
+        update.target = self
+        update.isHidden = true
+        menu.addItem(update)
+        updateMenuItem = update
         // Una riga grigia per ciascuna fase reale: modifica, verifica,
         // invio e preparazione non vengono sommate in un generico errore.
         for index in 0..<5 {
@@ -158,6 +166,46 @@ final class HalleyAppDelegate: NSObject, NSApplicationDelegate, URLSessionTaskDe
         }
         midnightReminderTimer?.tolerance = 5
         checkMidnightReminder()
+        NotificationCenter.default.addObserver(forName: .halleyUpdateCheckChanged, object: nil, queue: .main) {
+            [weak self] _ in self?.scheduleUpdateChecks()
+        }
+        scheduleUpdateChecks()
+    }
+
+    // MARK: Avviso di nuova versione
+    func scheduleUpdateChecks() {
+        updateTimer?.invalidate(); updateTimer = nil
+        guard HalleySettings.updateCheckEnabled else { showAvailableUpdate(nil); return }
+        // Primo controllo poco dopo l'avvio, poi una volta al giorno.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [weak self] in self?.checkForUpdates() }
+        updateTimer = Timer.scheduledTimer(withTimeInterval: HalleyUpdateCheck.interval, repeats: true) {
+            [weak self] _ in self?.checkForUpdates()
+        }
+        updateTimer?.tolerance = 60 * 60
+    }
+
+    func checkForUpdates() {
+        guard HalleySettings.updateCheckEnabled else { return }
+        let info = Bundle.main.infoDictionary ?? [:]
+        let version = info["CFBundleShortVersionString"] as? String ?? "0"
+        let build = Int(info["CFBundleVersion"] as? String ?? "") ?? 0
+        HalleyUpdateCheck.fetch(currentVersion: version, currentBuild: build) { [weak self] update, reached in
+            guard let self, HalleySettings.updateCheckEnabled else { return }
+            if !reached { self.log("update.check_failed"); return }
+            if update != nil, update != self.availableUpdate { self.log("update.available") }
+            self.showAvailableUpdate(update)
+        }
+    }
+
+    func showAvailableUpdate(_ update: HalleyAvailableUpdate?) {
+        availableUpdate = update
+        updateMenuItem?.title = update?.menuTitle ?? ""
+        updateMenuItem?.isHidden = update == nil
+    }
+
+    @objc func openAvailableUpdate() {
+        guard let url = availableUpdate?.pageURL, HalleyUpdateCheck.trustedPage(url) else { return }
+        NSWorkspace.shared.open(url)
     }
 
     func hasWordSessionAwaitingUpload() -> Bool {

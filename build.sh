@@ -51,7 +51,7 @@ xcrun swiftc -target "${ARCH}-apple-macosx${MIN_MACOS}" -O \
   HalleyProtectedOperation.swift \
   HalleyOperationKeychain.swift HalleyDocumentStore.swift \
   HalleyEventLogger.swift HalleyNotificationService.swift \
-  HalleyAboutWindow.swift HalleyCometGeometry.swift HalleyPreferencesWindow.swift \
+  HalleyUpdateCheck.swift HalleyAboutWindow.swift HalleyCometGeometry.swift HalleyPreferencesWindow.swift \
   HalleyAppDelegate.swift HalleyAppDelegate+Menu.swift HalleyAppDelegate+Recovery.swift \
   HalleyAppDelegate+Instructions.swift HalleyAppDelegate+Word.swift HalleyAppDelegate+Upload.swift HalleyAppDelegate+CAdES.swift HalleyAppDelegate+Batch.swift main.swift \
   -o "$SLICE_DIR/HalleyMac-$ARCH"
