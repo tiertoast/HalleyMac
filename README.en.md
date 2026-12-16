@@ -1,8 +1,9 @@
 <div align="center">
   <p><img src="docs/assets/halleymac-readme-icon.svg" alt="HalleyMac — the comet" width="182" height="182"></p>
   <h1>HalleyMac</h1>
-  <p><strong>Halley on the Mac.</strong></p>
-  <p>An unofficial macOS client for Halley: Word documents and digital signatures, from the menu bar.<br>
+  <p><strong>Italy's municipal management software, on the Mac too.</strong></p>
+  <p>An unofficial macOS client for <strong>Halley</strong>, the web software used by Italian municipalities and local authorities:<br>
+  Word documents and digital signatures, from the menu bar.<br>
   Word · CAdES · co-signing · multi-file signing</p>
   <p>
     <a href="LICENSE"><img alt="License: PolyForm Noncommercial 1.0.0" src="https://img.shields.io/badge/license-PolyForm%20NC%201.0.0-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
@@ -20,6 +21,14 @@
 </div>
 
 ---
+
+### What Halley is
+
+**Halley** is a suite of management applications for Italian local government, developed by **Halley Informatica**, a software company based in Matelica (MC), founded in 1979 and active nationwide. Municipalities, unions of municipalities and other local bodies use it in the browser for records and registry (protocollo), acts and resolutions, accounting, local taxes and their other services.
+
+To open documents in Word and sign them digitally, Halley relies on a local plugin built for Windows. **HalleyMac does the same job on macOS**: it receives `halley://` requests from the browser, opens the document in Microsoft Word, signs it with the token (CAdES) and returns it to Halley.
+
+> HalleyMac is an independent project, neither affiliated with nor supported by Halley Informatica. “Halley” is named only to identify the software HalleyMac works with.
 
 **Current source on `main`: HalleyMac 0.8.1 · Build 33 · universal Apple Silicon and Intel (private Daily Driver).**
 CAdES signing uses pinned Signum 0.7 Beta and OpenSC with one HalleyMac window for certificate selection, secure PIN entry and consent to sign/upload. The developer reports successful Build26 signing and return to Halley Cloud; since Build 33 **several documents can be signed together** from the gestionale with one confirmation. No new public release is published.

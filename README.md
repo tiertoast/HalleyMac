@@ -1,8 +1,9 @@
 <div align="center">
   <p><img src="docs/assets/halleymac-readme-icon.svg" alt="HalleyMac — la cometa" width="182" height="182"></p>
   <h1>HalleyMac</h1>
-  <p><strong>Halley sul Mac.</strong></p>
-  <p>Client macOS non ufficiale per Halley: documenti in Word e firma digitale, dalla barra dei menu.<br>
+  <p><strong>Il gestionale dei Comuni, anche sul Mac.</strong></p>
+  <p>Client macOS non ufficiale per <strong>Halley</strong>, il software web per Comuni ed enti locali:<br>
+  documenti in Word e firma digitale, dalla barra dei menu.<br>
   Word · CAdES · cofirma · firma di più file</p>
   <p>
     <a href="LICENSE"><img alt="Licenza: PolyForm Noncommercial 1.0.0" src="https://img.shields.io/badge/license-PolyForm%20NC%201.0.0-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
@@ -20,6 +21,14 @@
 </div>
 
 ---
+
+### Cos'è Halley
+
+**Halley** è la suite di gestionali per la pubblica amministrazione locale sviluppata da **Halley Informatica**, software house di Matelica (MC) attiva dal 1979 e presente in tutta Italia. Comuni, unioni di Comuni e altri enti la usano dal browser per protocollo, atti e determine, contabilità, tributi e gli altri servizi dell'ente.
+
+Per aprire i documenti in Word e firmarli digitalmente, Halley si appoggia a un plugin locale pensato per Windows. **HalleyMac fa lo stesso lavoro su macOS**: riceve le richieste `halley://` dal browser, apre il documento in Microsoft Word, lo firma con il token (CAdES) e lo restituisce al gestionale.
+
+> HalleyMac è un progetto indipendente: non è affiliato né supportato da Halley Informatica. «Halley» è citato solo per indicare il software con cui HalleyMac lavora.
 
 **Versione corrente su `main`: HalleyMac 0.8.1 · Build 33 · universale Apple Silicon e Intel (Daily Driver privato).**
 Firma CAdES con Signum 0.7 Beta e **OpenSC**, una sola finestra per certificato/PIN e consenso «Firma e carica». Il ciclo Halley Cloud → firma → restituzione è stato verificato dallo sviluppatore sulla Build 26; dalla Build 33 si possono firmare **più documenti insieme** dal gestionale, con una sola conferma. Nessuna nuova release pubblicata.
