@@ -50,7 +50,8 @@ private final class Fixture {
         let text = "#define SIGNUM_MOCK_BOOTSTRAP_CERTIFICATE 1\n#define SIGNUM_MOCK_SOFTWARE_KEY 1\nstatic const unsigned char bootstrap_certificate[]={" + certificate.map(String.init).joined(separator: ",") + "};\nstatic const unsigned char bootstrap_private_key[]={" + key.map(String.init).joined(separator: ",") + "};\n"
         try Data(text.utf8).write(to: header)
         let out = root.appendingPathComponent(name + ".dylib")
-        try Self.run("/usr/bin/cc", ["-dynamiclib", "-pthread", "-I", signum.appendingPathComponent("Sources/CPKCS11").path,
+        // Universale: il worker di test può essere arm64 o x86_64 (Rosetta).
+        try Self.run("/usr/bin/cc", ["-dynamiclib", "-arch", "arm64", "-arch", "x86_64", "-pthread", "-I", signum.appendingPathComponent("Sources/CPKCS11").path,
             "-include", header.path, "-DSIGNUM_MOCK_AUDIT_PATH=" + String(reflecting: root.appendingPathComponent("operations").path),
             signum.appendingPathComponent("Tools/PKCS11Tests/mock_provider.c").path,
             "-framework", "Security", "-framework", "CoreFoundation", "-o", out.path] + flags, cwd: root)
@@ -261,6 +262,7 @@ final class BridgeTests: XCTestCase {
         let op = SigningOperation()
         XCTAssertEqual(BridgeEngine.exitStatus(for: BridgeFailure.cancelled, operation: op), .cancelled)
         XCTAssertEqual(BridgeEngine.exitStatus(for: BridgeFailure.input, operation: op), .failed)
+        XCTAssertEqual(BridgeEngine.exitStatus(for: BridgeFailure.noCertificates, operation: op), .noCertificates)
         XCTAssertEqual(BridgeEngine.exitStatus(for: SignumError.outputUncertain("synthetic"), operation: op), .uncertain)
     }
 }

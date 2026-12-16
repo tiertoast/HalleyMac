@@ -3,11 +3,11 @@ import CryptoKit
 import Security
 
 // Portachiavi CAdES separato dalla gestione Word.
-// La copia .p7m vive nella cartella privata Firme-CAdES-Test/<UUID>.
+// La copia .p7m vive nella cartella privata Firme-CAdES/<UUID> (HalleyCAdESStorage).
 // Solo identificativo Halley, host, hash e stato sono persistiti qui.
 final class HalleyCAdESUploadKeychain {
     static let shared = HalleyCAdESUploadKeychain()
-    private let service = "it.local.halleymac.prototipo.cades-upload.v1"
+    private let service = "it.local.halleymac.cades-upload.v1"
 
     private func query(_ id: UUID) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
@@ -35,13 +35,21 @@ final class HalleyCAdESUploadKeychain {
         return record
     }
 
+    /// Lettura per menu e pulizia: non mostra mai la richiesta del Portachiavi.
+    /// Gli elementi creati da una build con firma del codice diversa risultano
+    /// illeggibili (errore) invece di chiedere il permesso uno per uno.
+    /// API deprecata ma necessaria: con kSecUseAuthenticationUIFail la richiesta compare comunque.
+    func loadWithoutPrompt(_ id: UUID) throws -> HalleyCAdESUploadRecord? {
+        Self.promptLock.lock(); defer { Self.promptLock.unlock() }
+        SecKeychainSetUserInteractionAllowed(false)
+        defer { SecKeychainSetUserInteractionAllowed(true) }
+        return try load(id)
+    }
+    private static let promptLock = NSLock()
+
     // Dopo la verifica CMS eseguita da Signum. Non tocca Word e non invia nulla.
     func registerSignedFile(_ file: URL, host: String, recordID: String) throws {
-        let fm = FileManager.default
-        guard let support = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
-            throw problem(errSecParam)
-        }
-        let root = support.appendingPathComponent("HalleyMac/Firme-CAdES-Test", isDirectory: true)
+        guard let root = HalleyCAdESStorage.root() else { throw problem(errSecParam) }
         let folder = file.deletingLastPathComponent()
         // Il firmato deve avere il nome derivato dall'originale presente nella
         // medesima cartella privata (PDF accanto, .p7m cofirmato in Originale/).
@@ -116,6 +124,37 @@ final class HalleyCAdESUploadKeychain {
               result as? Data == Data(current.sessionID.uuidString.utf8) else { throw problem(errSecDecode) }
         // Un crash tra claim e attempted blocca conservativamente il nuovo invio.
         try markAttempted(current.sessionID)
+    }
+
+    // Più file in un solo invio (come il plugin Windows: file-1…file-n).
+    // Stesso claim permanente host/nrec della firma singola: un nrec si invia
+    // una volta sola, qualunque sia il numero di file. Poi ogni record attempted.
+    func claimBatchAttempt(_ expected: [HalleyCAdESUploadRecord]) throws {
+        guard let first = expected.first, Set(expected.map(\.sessionID)).count == expected.count else {
+            throw problem(errSecParam)
+        }
+        for item in expected {
+            guard let current = try load(item.sessionID), current.canStartNewUpload,
+                  current.host == first.host, current.recordID == first.recordID,
+                  current.host == item.host, current.recordID == item.recordID,
+                  current.signedSHA256 == item.signedSHA256,
+                  current.signedBytes == item.signedBytes else { throw problem(errSecParam) }
+        }
+        let identity = Data((first.host + "\n" + first.recordID).utf8)
+        let account = "attempt-" + SHA256.hash(data: identity).map { String(format: "%02x", $0) }.joined()
+        var claim: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service, kSecAttrAccount as String: account,
+            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
+            kSecValueData as String: Data(first.sessionID.uuidString.utf8)]
+        let status = SecItemAdd(claim as CFDictionary, nil)
+        guard status == errSecSuccess else { throw problem(status) }
+        claim.removeValue(forKey: kSecValueData as String)
+        claim.removeValue(forKey: kSecAttrAccessible as String)
+        claim[kSecReturnData as String] = true
+        var result: CFTypeRef?
+        guard SecItemCopyMatching(claim as CFDictionary, &result) == errSecSuccess,
+              result as? Data == Data(first.sessionID.uuidString.utf8) else { throw problem(errSecDecode) }
+        for item in expected { try markAttempted(item.sessionID) }
     }
 
     func saveOutcome(_ id: UUID, outcome: HalleySigningUploadOutcome) throws {

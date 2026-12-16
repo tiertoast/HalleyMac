@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="HalleyMac: icona della cometa">
+  <!-- Ricostruzione statica di Assets/AppIcon.icon (Icon Composer) per il README. -->
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="0.7">
+      <stop offset="0" stop-color="#29175A"/>
+      <stop offset="1" stop-color="#0D0F33"/>
+    </linearGradient>
+    <radialGradient id="viola" cx="760" cy="250" r="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8a4fd8" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#5a2fa0" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#3a1f78" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="blu" cx="260" cy="820" r="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2f5bd0" stop-opacity="0.75"/>
+      <stop offset="0.6" stop-color="#1d3590" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#14205e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rosa" cx="560" cy="560" r="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c25bc4" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#c25bc4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="vetro" x1="274" y1="749" x2="1024" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F2EEFF" stop-opacity="0.6"/>
+      <stop offset="0.45" stop-color="#D8CCFF" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#B8A6FF" stop-opacity="0.08"/>
+    </linearGradient>
+    <radialGradient id="sfera" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.7" stop-color="#F1EEFF"/>
+      <stop offset="1" stop-color="#D9D2FF"/>
+    </radialGradient>
+    <linearGradient id="riflesso" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.12"/>
+    </linearGradient>
+    <clipPath id="forma"><rect width="1024" height="1024" rx="230"/></clipPath>
+    <filter id="ombra" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#0D0F33" flood-opacity="0.35"/>
+    </filter>
+    <filter id="alone" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="38"/>
+    </filter>
+    <filter id="morbido" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <g transform="translate(100 92) scale(0.8047)" filter="url(#ombra)">
+    <g clip-path="url(#forma)">
+      <rect width="1024" height="1024" fill="url(#fondo)"/>
+      <rect width="1024" height="1024" fill="url(#blu)"/>
+      <rect width="1024" height="1024" fill="url(#viola)"/>
+      <rect width="1024" height="1024" fill="url(#rosa)"/>
+      <!-- stelle -->
+      <g fill="#ffffff">
+        <circle cx="640" cy="760" r="4" opacity="0.7"/>
+        <circle cx="820" cy="840" r="3" opacity="0.5"/>
+        <circle cx="140" cy="210" r="3.5" opacity="0.6"/>
+        <circle cx="330" cy="120" r="2.5" opacity="0.5"/>
+        <circle cx="880" cy="640" r="2.5" opacity="0.45"/>
+        <circle cx="120" cy="470" r="2" opacity="0.4"/>
+      </g>
+      <!-- coda: tre fasci di vetro -->
+      <g filter="url(#morbido)" stroke="#ffffff" stroke-opacity="0.45" stroke-width="3" stroke-linejoin="round">
+        <polygon points="167.9,709.58 431.62,0.0 1024.0,0.0 274.72,749.28" fill="url(#vetro)"/>
+        <polygon points="220.22,706.97 711.29,0.0 1024.0,0.0 1024.0,312.71 317.03,803.78 274.72,749.28" fill="url(#vetro)"/>
+        <polygon points="274.72,749.28 1024.0,0.0 1024.0,594.58 314.13,856.21" fill="url(#vetro)"/>
+      </g>
+      <!-- nucleo -->
+      <circle cx="274.72" cy="749.28" r="150" fill="#B9A8FF" opacity="0.55" filter="url(#alone)"/>
+      <circle cx="274.72" cy="749.28" r="113.96" fill="url(#sfera)" filter="url(#morbido)"/>
+      <ellipse cx="240" cy="705" rx="46" ry="28" fill="#ffffff" opacity="0.8" transform="rotate(-35 240 705)"/>
+      <!-- bordo di vetro -->
+      <rect x="2" y="2" width="1020" height="1020" rx="228" fill="none" stroke="url(#riflesso)" stroke-width="4"/>
+    </g>
+  </g>
+</svg>

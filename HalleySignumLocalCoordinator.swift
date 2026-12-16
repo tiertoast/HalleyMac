@@ -28,6 +28,9 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
     private var status = NSTextField(wrappingLabelWithString: "")
     private var spinner = NSProgressIndicator()
     private var offered: (certificates: Int, existing: Int?)?
+    // Token non collegato: stessi percorsi per «Riprova», nessun nuovo download.
+    private var lastLaunch: (helper: URL, input: URL, output: URL, kind: HalleySignatureSourceKind)?
+    private var retryPending = false
     private var approve = NSButton()
     private var cancel = NSButton()
     private var state = HalleySigningSessionState()
@@ -43,13 +46,29 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
     private var usedProvidedPIN = false
     private var pinNote = NSTextField(labelWithString: "")
     private var otherPIN = NSButton()
+    // Firma di più file: stesso certificato e stesso PIN per tutti i documenti,
+    // confermati una sola volta. Il PIN resta in memoria solo fino all'ultimo
+    // documento (o al primo errore), mai su disco né nei registri.
+    private struct Batch {
+        var paths: [(input: URL, output: URL, kind: HalleySignatureSourceKind)] = []
+        var index = 0
+        var pin: String?
+        var certificate: String?
+        var signed: [URL] = []
+        var completion: (Result<[URL], Error>) -> Void
+    }
+    private var batch: Batch?
 
     private let helperOverride: URL?
     private let storageRoot: URL?
     private let notifySuccess: () -> Void
-    init(helperURL: URL? = nil, storageRoot: URL? = nil,
+    private let defaults: UserDefaults
+    /// Etichetta pubblica (titolare — dispositivo) dell'ultimo certificato usato. Mai il PIN.
+    static let lastCertificateKey = "SignumLocalLastCertificate"
+    init(helperURL: URL? = nil, storageRoot: URL? = nil, defaults: UserDefaults = .standard,
          notifySuccess: @escaping () -> Void = { HalleyNotificationService.shared.notifyAcknowledgedUpload(cades: true) }) {
         self.helperOverride = helperURL; self.storageRoot = storageRoot; self.notifySuccess = notifySuccess
+        self.defaults = defaults
         super.init()
     }
     var isBusy: Bool { window != nil }
@@ -62,7 +81,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
         assert(Thread.isMainThread)
         guard window == nil else { window?.makeKeyAndOrderFront(nil); return }
         state = HalleySigningSessionState(); generation = UUID(); let current = generation
-        offered = nil
+        offered = nil; lastLaunch = nil; retryPending = false
         signedCompletion = completion
         sourceKind = kind
         providedPIN = halleyPIN; usedProvidedPIN = false
@@ -83,6 +102,118 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
                 } catch let error as Failure { self.fail(error) }
                   catch { self.fail(Failure.cannotSave) }
             }
+        }
+    }
+
+    /// Più documenti dallo stesso comando Halley: una finestra, una conferma,
+    /// firme in sequenza sullo stesso token, poi un solo invio (lo fa il chiamante).
+    func beginBatch(documents: [URL], halleyPIN: String? = nil, destination: String,
+                    download: @escaping (URL, @escaping (Result<Data, Error>) -> Void) -> Void,
+                    completion: @escaping (Result<[URL], Error>) -> Void) {
+        assert(Thread.isMainThread)
+        guard window == nil else { window?.makeKeyAndOrderFront(nil); return }
+        guard !documents.isEmpty else { completion(.failure(Failure.invalidPDF)); return }
+        state = HalleySigningSessionState(); generation = UUID(); let current = generation
+        offered = nil; lastLaunch = nil; retryPending = false
+        let kinds = documents.compactMap { HalleySignatureSourceKind.of($0.lastPathComponent) }
+        guard kinds.count == documents.count else { completion(.failure(Failure.invalidPDF)); return }
+        sourceKind = kinds.allSatisfy({ $0 == .pdf }) ? .pdf : .signedEnvelope
+        providedPIN = halleyPIN; usedProvidedPIN = false
+        batch = Batch(completion: completion)
+        signedCompletion = { [weak self] result in
+            // Solo gli errori arrivano qui: i successi passano da batchItemSigned.
+            guard let self, let current = self.batch else { return }
+            self.endBatch()
+            if case .failure(let error) = result { current.completion(.failure(error)) }
+        }
+        let names = documents.map(\.lastPathComponent)
+        showWindow(document: Self.batchSummary(names), destination: destination, documentCount: documents.count)
+        guard #available(macOS 13, *) else { fail(Failure.unsupportedOS); return }
+        let helper = helperOverride ?? Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/HalleySignumBridge")
+        guard FileManager.default.isExecutableFile(atPath: helper.path) else { fail(Failure.missingHelper); return }
+        var remaining = Array(zip(documents, kinds))
+        func next() {
+            guard self.generation == current, self.state.phase == .loading,
+                  !self.state.cancellationRequested else { return }
+            guard !remaining.isEmpty else {
+                guard let first = self.batch?.paths.first else { self.fail(Failure.invalidPDF); return }
+                do { try self.launch(helper: helper, input: first.input, output: first.output, kind: first.kind) }
+                catch { self.fail(Failure.missingHelper) }
+                return
+            }
+            let (url, kind) = remaining.removeFirst()
+            setStatus("Preparazione del documento \(documents.count - remaining.count) di \(documents.count)…", .progress)
+            download(url) { [weak self] result in
+                DispatchQueue.main.async {
+                    guard let self, self.generation == current, self.state.phase == .loading,
+                          !self.state.cancellationRequested else { return }
+                    do {
+                        let source = try result.mapError { _ in Failure.downloadFailed }.get()
+                        guard HalleySignumLocalValidation.accepts(source, kind: kind) else { throw Failure.invalidPDF }
+                        let paths = try Self.savePrivateSource(source, sourceURL: url, kind: kind,
+                                                               storageRoot: self.storageRoot)
+                        self.batch?.paths.append((paths.input, paths.output, kind))
+                        next()
+                    } catch let error as Failure { self.fail(error) }
+                      catch { self.fail(Failure.cannotSave) }
+                }
+            }
+        }
+        next()
+    }
+
+    static func batchSummary(_ names: [String]) -> String {
+        "\(names.count) documenti: " + names.joined(separator: ", ")
+    }
+
+    private func endBatch() {
+        batch?.pin = nil
+        batch = nil
+    }
+
+    /// Documento k firmato e verificato: passa al successivo con lo stesso
+    /// certificato e PIN, senza nuove conferme. Dopo l'ultimo, il chiamante invia.
+    private func batchItemSigned(_ output: URL) {
+        guard var current = batch else { return }
+        current.signed.append(output)
+        current.index += 1
+        batch = current
+        if current.index < current.paths.count {
+            let item = current.paths[current.index]
+            // Nuovo stato per il documento successivo: il consenso dato per tutti
+            // vale anche qui e viene riapplicato senza passare dall'utente.
+            state = HalleySigningSessionState()
+            setStatus("Firma del documento \(current.index + 1) di \(current.paths.count)…", .progress)
+            guard let helper = lastLaunch?.helper else { fail(Failure.missingHelper); return }
+            do { try launch(helper: helper, input: item.input, output: item.output, kind: item.kind) }
+            catch { fail(Failure.missingHelper) }
+            return
+        }
+        let completion = current.completion
+        let files = current.signed
+        endBatch()
+        signedCompletion = nil
+        setStatus("\(files.count) documenti firmati e verificati. Caricamento su Halley…", .progress)
+        cancel.isEnabled = false
+        completion(.success(files))
+    }
+
+    /// Documenti dopo il primo: stesso certificato (per etichetta) e stesso PIN.
+    /// Se il certificato non c'è più, ci si ferma: mai un altro certificato.
+    private func continueBatchSelection(_ certificates: [String]) {
+        guard let current = batch, let title = current.certificate, let chosen = current.pin,
+              let index = certificates.firstIndex(of: title), state.approve() else {
+            try? inputPipe?.fileHandleForWriting.close(); child?.terminate(); return
+        }
+        var selection = BridgeSessionSelection(index: index, pin: chosen)
+        defer { selection.pin = "" }
+        do {
+            var data = try JSONEncoder().encode(selection); data.append(10)
+            defer { data.resetBytes(in: 0..<data.count) }
+            guard let handle = inputPipe?.fileHandleForWriting else { throw Failure.signingUncertain }
+            try handle.write(contentsOf: data); try handle.close()
+        } catch {
+            child?.terminate()
         }
     }
 
@@ -109,19 +240,23 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
         return (parts[0], file.isEmpty ? parts[1] : file)
     }
 
-    private func showWindow(document: String, destination: String) {
+    private func showWindow(document: String, destination: String, documentCount: Int = 1) {
         let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: 300),
                          styleMask: [.titled, .closable], backing: .buffered, defer: false)
-        w.title = "HalleyMac — Firma documento"; w.isReleasedWhenClosed = false; w.delegate = self
+        w.title = documentCount > 1 ? "HalleyMac — Firma documenti" : "HalleyMac — Firma documento"
+        w.isReleasedWhenClosed = false; w.delegate = self
 
         // Intestazione: icona, titolo e tipo di operazione.
         let icon = NSImageView(image: NSApp.applicationIconImage ?? NSImage())
         icon.imageScaling = .scaleProportionallyUpOrDown
-        let title = NSTextField(labelWithString: sourceKind == .pdf ? "Firma e restituisci a Halley"
-                                                                   : "Aggiungi una firma e restituisci a Halley")
+        let title = NSTextField(labelWithString: documentCount > 1
+            ? "Firma \(documentCount) documenti e restituisci a Halley"
+            : sourceKind == .pdf ? "Firma e restituisci a Halley" : "Aggiungi una firma e restituisci a Halley")
         title.font = .boldSystemFont(ofSize: 15)
-        let subtitle = NSTextField(labelWithString: sourceKind == .pdf
-            ? "Firma CAdES del documento PDF"
+        let subtitle = NSTextField(labelWithString: documentCount > 1
+            ? (sourceKind == .pdf ? "Firma CAdES dei documenti PDF, uno dopo l'altro"
+                                  : "Firma CAdES o cofirma, uno dopo l'altro; le firme esistenti restano invariate")
+            : sourceKind == .pdf ? "Firma CAdES del documento PDF"
             : "Cofirma: il documento è già firmato, le firme esistenti restano invariate")
         subtitle.font = .systemFont(ofSize: 12); subtitle.textColor = .secondaryLabelColor
         let titles = NSStackView(views: [title, subtitle])
@@ -150,9 +285,9 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
         pin.isHidden = providedPIN != nil; pinNote.isHidden = providedPIN == nil; otherPIN.isHidden = providedPIN == nil
 
         let grid = NSGridView(views: [
-            [Self.label("Documento"), documentValue],
+            [Self.label(documentCount > 1 ? "Documenti" : "Documento"), documentValue],
             [Self.label("Invio a"), hostValue],
-            [Self.label("File restituito"), fileValue],
+            [Self.label(documentCount > 1 ? "File restituiti" : "File restituito"), fileValue],
             [Self.label("Certificato"), popup],
             [Self.label("PIN"), pinRow],
         ])
@@ -168,7 +303,9 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
         let statusRow = NSStackView(views: [spinner, status])
         statusRow.orientation = .horizontal; statusRow.alignment = .top; statusRow.spacing = 8
         setStatus("Preparazione del documento e ricerca dei certificati…", .progress)
-        let consent = NSTextField(wrappingLabelWithString: sourceKind == .pdf
+        let consent = NSTextField(wrappingLabelWithString: documentCount > 1
+            ? "Con «Firma e carica» autorizzi la firma di tutti i \(documentCount) documenti con il certificato e il PIN scelti qui, e un solo invio dei .p7m alla destinazione indicata."
+            : sourceKind == .pdf
             ? "Con «Firma e carica» autorizzi la firma del documento e un solo invio del .p7m alla destinazione indicata."
             : "Con «Firma e carica» aggiungi una firma parallela nella stessa busta .p7m e autorizzi un solo invio alla destinazione indicata.")
         consent.font = .systemFont(ofSize: 11); consent.textColor = .secondaryLabelColor
@@ -203,6 +340,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
             approve.widthAnchor.constraint(greaterThanOrEqualToConstant: 110),
             cancel.widthAnchor.constraint(greaterThanOrEqualToConstant: 90),
         ])
+        documentValue.toolTip = document
         for v in [documentValue, hostValue, fileValue] {
             v.widthAnchor.constraint(lessThanOrEqualToConstant: 360).isActive = true
         }
@@ -247,6 +385,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
     }
 
     @objc private func signAndUpload() {
+        if retryPending { retrySearch(); return }
         // PIN digitato qui se la casella e' visibile, altrimenti quello di Halley.
         let typed = !pin.isHidden && !pin.stringValue.isEmpty
         let chosen = typed ? pin.stringValue : (pin.isHidden ? providedPIN ?? "" : "")
@@ -256,8 +395,11 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
         }
         guard popup.indexOfSelectedItem >= 0, state.approve() else { return }
         approve.isEnabled = false; popup.isEnabled = false; pin.isEnabled = false; otherPIN.isEnabled = false
-        setStatus("Firma del documento e verifica dell’integrità CMS…", .progress)
+        setStatus(batch.map { "Firma del documento 1 di \($0.paths.count) e verifica dell’integrità CMS…" }
+                  ?? "Firma del documento e verifica dell’integrità CMS…", .progress)
         usedProvidedPIN = !typed
+        if let title = popup.titleOfSelectedItem { defaults.set(title, forKey: Self.lastCertificateKey) }
+        if batch != nil { batch?.pin = chosen; batch?.certificate = popup.titleOfSelectedItem }
         var selection = BridgeSessionSelection(index: popup.indexOfSelectedItem, pin: chosen)
         pin.stringValue = ""; providedPIN = nil
         defer { selection.pin = "" }
@@ -271,6 +413,22 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
             // Wait for the supervised helper's final private-operation outcome.
             setStatus("Verifica dell’esito della firma in corso…", .progress)
         }
+    }
+
+    /// Nessun token trovato: l'utente lo collega e preme «Riprova».
+    private func offerRetry() {
+        retryPending = true
+        approve.title = "Riprova"; approve.isEnabled = true
+        setStatus("Nessun token o smart card con un certificato di firma. Collega il dispositivo e premi «Riprova».", .warning)
+        window?.makeFirstResponder(approve)
+    }
+    private func retrySearch() {
+        guard let last = lastLaunch, state.phase == .loading, !state.cancellationRequested else { return }
+        retryPending = false
+        approve.title = "Firma e carica"; approve.isEnabled = false
+        setStatus("Ricerca dei certificati…", .progress)
+        do { try launch(helper: last.helper, input: last.input, output: last.output, kind: last.kind) }
+        catch { fail(Failure.missingHelper) }
     }
 
     @objc private func cancelPressed() {
@@ -288,9 +446,14 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
     }
     private func closeWindow() {
         generation = UUID(); window?.orderOut(nil); window?.delegate = nil; window = nil
-        providedPIN = nil
+        providedPIN = nil; batch?.pin = nil; batch = nil
         signedCompletion = nil
     }
+    /// Preseleziona l'ultimo certificato usato se è ancora collegato, altrimenti il primo.
+    static func preferredCertificate(_ titles: [String], remembered: String?) -> Int {
+        remembered.flatMap { titles.firstIndex(of: $0) } ?? 0
+    }
+
     /// Riepilogo prima della conferma: certificato da controllare, token multipli, firme esistenti.
     static func readyMessage(certificates: Int, existingSignatures: Int?, pinFromHalley: Bool) -> String {
         var parts: [String] = []
@@ -308,8 +471,9 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
     }
 
     private func fail(_ error: Error) {
+        retryPending = false; approve.title = "Firma e carica"
         state.stop(); pin.stringValue = ""; pin.isEnabled = false; popup.isEnabled = false
-        providedPIN = nil; otherPIN.isEnabled = false
+        providedPIN = nil; otherPIN.isEnabled = false; batch?.pin = nil
         approve.isEnabled = false; cancel.title = "Chiudi"; cancel.isEnabled = true
         setStatus(error.localizedDescription, .error)
         let callback = signedCompletion; signedCompletion = nil; callback?(.failure(error))
@@ -338,11 +502,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
               let signedName = HalleyCAdESSignedFilename.fromSourceURL(sourceURL) else {
             throw Failure.invalidPDF
         }
-        guard let support = FileManager.default.urls(for: .applicationSupportDirectory,
-                                                     in: .userDomainMask).first else {
-            throw Failure.cannotSave
-        }
-        let root = storageRoot ?? support.appendingPathComponent("HalleyMac/Firme-CAdES-Test", isDirectory: true)
+        guard let root = storageRoot ?? HalleyCAdESStorage.root() else { throw Failure.cannotSave }
         let folder = root.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true,
                                                 attributes: [.posixPermissions: 0o700])
@@ -365,6 +525,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
     }
 
     private func launch(helper: URL, input: URL, output: URL, kind: HalleySignatureSourceKind) throws {
+        lastLaunch = (helper, input, output, kind)
         let process = Process(); process.executableURL = helper
         process.arguments = [kind == .pdf ? "--session-cades" : "--session-cades-cosign", input.path, output.path]
         let incoming = Pipe(), outgoing = Pipe()
@@ -386,7 +547,12 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
                 do {
                     let offer = try JSONDecoder().decode(BridgeSessionOffer.self, from: self.offerBytes)
                     guard offer.valid, self.state.ready() else { throw Failure.signingFailed }
+                    if let current = self.batch, current.index > 0 {
+                        self.continueBatchSelection(offer.certificates); return
+                    }
                     self.popup.removeAllItems(); self.popup.addItems(withTitles: offer.certificates)
+                    self.popup.selectItem(at: Self.preferredCertificate(offer.certificates,
+                        remembered: self.defaults.string(forKey: Self.lastCertificateKey)))
                     self.popup.isEnabled = true; self.pin.isEnabled = true; self.approve.isEnabled = true
                     self.otherPIN.isEnabled = self.pin.isHidden
                     self.offered = (offer.certificates.count, offer.existingSignatures)
@@ -406,6 +572,9 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
                 switch status {
                 case .uncertain: self.fail(Failure.signingUncertain); return
                 case .cancelled: self.fail(Failure.cancelled); return
+                case .noDevice:
+                    if self.state.cancellationRequested { self.fail(Failure.cancelled) } else { self.offerRetry() }
+                    return
                 case .failed:
                     self.fail(self.state.cancellationRequested ? Failure.cancelled : Failure.signingFailed)
                     if !self.state.cancellationRequested && self.usedProvidedPIN {
@@ -422,6 +591,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
                           HalleySignumLocalValidation.plausibleP7M(try Data(contentsOf: output)) else {
                         throw Failure.invalidOutput
                     }
+                    if self.batch != nil { self.batchItemSigned(output); return }
                     self.setStatus("Documento firmato e verificato. Caricamento su Halley…", .progress)
                     self.cancel.isEnabled = false
                     let callback = self.signedCompletion; self.signedCompletion = nil

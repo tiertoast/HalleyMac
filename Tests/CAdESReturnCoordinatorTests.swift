@@ -14,6 +14,10 @@ private final class MemoryStore: HalleyCAdESReturnStore {
         if failClaim { throw HalleyCAdESUploadStateError.invalidMetadata }
         if !omitAttempted { try record.markAttempted() }
     }
+    func claimBatchAttempt(_ expected: [HalleyCAdESUploadRecord]) throws {
+        if failClaim { throw HalleyCAdESUploadStateError.invalidMetadata }
+        if !omitAttempted { try record.markAttempted() }
+    }
     func saveOutcome(_ id: UUID, outcome: HalleySigningUploadOutcome) throws {
         if failSave { throw HalleyCAdESUploadStateError.invalidMetadata }
         switch outcome {

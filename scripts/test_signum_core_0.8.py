@@ -15,6 +15,7 @@ p.add_argument('--signum-source', required=True, type=Path)
 p.add_argument('--native-prefix', required=True, type=Path)
 p.add_argument('--scratch', required=True, type=Path)
 p.add_argument('--fixture-helper-app', required=True, type=Path, help='Explicit Beta14 fixture input, not shipped with HalleyMac')
+p.add_argument('--arch', choices=['arm64', 'x86_64'], default='arm64', help='x86_64 runs under Rosetta on Apple Silicon')
 a = p.parse_args()
 prefix, signum, scratch = a.native_prefix.resolve(), a.signum_source.resolve(), a.scratch.resolve()
 env = b.build_environment(prefix, signum)
@@ -41,6 +42,6 @@ env['SIGNUM_TEST_PADES_HELPER'] = str(isolated / 'Helpers/signum-pades-local')
     'helperSHA256': expected, 'purpose': 'Test-only S15 matrix; never shipped with HalleyMac'}, indent=2) + '\n')
 pattern = 'SignumCoreTests\\.(CAdESTests|CertificateEligibilityTests|PKCS11WorkerTests|PKCS11LifecycleIntegrationTests|SigningJobTests|SigningOperationTests|SignumFileOutputTests|DocumentSnapshotTests|S15SigningTimeTests)/'
 subprocess.run(['xcrun', 'swift', 'test', '--disable-sandbox', '--package-path', signum,
-    '--scratch-path', scratch, '--arch', 'arm64', '-c', 'release',
+    '--scratch-path', scratch, '--arch', a.arch, '-c', 'release',
     '-Xlinker', '-rpath', '-Xlinker', prefix / 'lib', '--filter', pattern],
     env=env, check=True)

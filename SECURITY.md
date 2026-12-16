@@ -2,15 +2,15 @@
 
 **Italiano** · [English](SECURITY.en.md)
 
-HalleyMac è un client **non ufficiale** in fase Beta. La Build 26 (0.8.0) integra firma CAdES Signum/OpenSC e restituzione al gestionale, con collaudo reale riferito dallo sviluppatore. Non è un'integrazione ufficialmente supportata da Halley né una release pubblica validata su altre postazioni.
+HalleyMac è un client **non ufficiale** in fase Beta. La 0.8.1 (Build 33) integra la firma CAdES con Signum/OpenSC e la restituzione al gestionale, provate dallo sviluppatore su Apple Silicon; su Intel la firma con token reale non è ancora collaudata. Non è un'integrazione supportata da Halley Informatica.
 
 ## Segnalazione dei problemi
 
-Per segnalare un difetto indicare soltanto la versione di HalleyMac, le versioni di macOS e Word e i nomi degli eventi diagnostici anonimizzati.
+Per segnalare un difetto indicare soltanto la versione di HalleyMac, il tipo di Mac (Apple Silicon o Intel), le versioni di macOS, Word e OpenSC e i nomi degli eventi diagnostici anonimizzati.
 
 **Non pubblicare mai** cookie di sessione, token, URL `halley://` reali, contenuto dei file di istruzioni, documenti RTF, certificati, chiavi private, PIN, registrazioni HAR/SAZ o catture del traffico. Se una credenziale viene esposta, revocarla o sostituirla.
 
-Build 26 inserisce il PIN nella finestra nativa e lo trasferisce al bridge tramite pipe anonima, senza salvataggio intenzionale in file, log, URL o Portachiavi. Non riutilizza il PIN di Halley Web. Worker PKCS#11 isolato, verifica CMS e anti-reinvio devono restare attivi. Non è possibile garantire l'azzeramento di ogni copia del PIN in memoria Swift; l'OpenSC installato è specifico della postazione testata. [Dettagli](docs/SIGNUM_MIGRATION_0.8.md).
+Il PIN arriva da Halley (quello inserito nel gestionale) o dalla finestra nativa, resta solo in memoria e passa al bridge tramite pipe anonima, senza salvataggio intenzionale in file, log, URL o Portachiavi; viene cancellato al termine della firma, anche di più file. Worker PKCS#11 isolato, verifica CMS e anti-reinvio devono restare attivi. Non è possibile garantire l'azzeramento di ogni copia del PIN in memoria Swift; OpenSC non è incluso e va installato separatamente, della stessa architettura del Mac. [Dettagli](docs/SIGNUM_MIGRATION_0.8.md).
 
 ## Limiti di sicurezza
 

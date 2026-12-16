@@ -105,6 +105,14 @@ extension HalleyAppDelegate {
         // 0.7.x: CAdES locale; restituzione solo con flag sperimentale e consenso.
         // Il bridge Word 0.6.1 conserva integralmente il percorso precedente.
         if instructionText.contains("funz=firma") {
+            #if HALLEYMAC_SIGNUM_LOCAL_TEST && HALLEYMAC_CADES_RETURN_EXPERIMENTAL
+            // Più file: arg1 è un elenco .tmp sul portale (vedi HalleyLocalSignatureBatch).
+            if HalleyInstructionShape.listURL(in: instructionText, host: record.invocation.host) != nil {
+                beginBatchSignature(sessionID: id, instructions: instructionText,
+                                    host: record.invocation.host, invocation: signatureInvocation)
+                return
+            }
+            #endif
             do {
                 #if HALLEYMAC_SIGNUM_LOCAL_TEST
                 let localSignature = try HalleyLocalSignatureInput.parse(
@@ -123,7 +131,7 @@ extension HalleyAppDelegate {
                 // Sessione Word rilasciata. Signum firma localmente; fdele non viene eseguito.
                 try registry.cancelUnregistered(id)
                 refreshSessionMenu()
-                log("signature.local_test.accepted")
+                log("signature.local.accepted")
                 signumLocalCoordinator.begin(pdfURL: localSignature.sourceURL, kind: localSignature.kind,
                     halleyPIN: localSignature.halleyPIN,
                     destination: returnContext.host + " — " + returnContext.destination,
@@ -147,7 +155,7 @@ extension HalleyAppDelegate {
                                 try HalleyCAdESUploadKeychain.shared.registerSignedFile(
                                     signed, host: record.invocation.host,
                                     recordID: localSignature.recordID)
-                                self.log("signature.local_test.state_saved")
+                                self.log("signature.local.state_saved")
                                 #if HALLEYMAC_CADES_RETURN_EXPERIMENTAL
                                 self.offerCAdESReturn(signed, instructions: instructionText,
                                                       invocation: signatureInvocation)
@@ -155,11 +163,11 @@ extension HalleyAppDelegate {
                                 self.alert("Firma CAdES completata. Copia locale conservata e stato protetto nel Portachiavi. Nessun file è stato inviato a Halley.")
                                 #endif
                             } catch {
-                                self.log("signature.local_test.state_not_saved")
+                                self.log("signature.local.state_not_saved")
                                 self.signumLocalCoordinator.uploadFailed(uncertain: false)
                             }
                         case .failure(let error):
-                            self.log("signature.local_test.stopped")
+                            self.log("signature.local.stopped")
                             _ = error // Already presented in the signing window. Never log PIN or context.
                         }
                     })
@@ -170,10 +178,30 @@ extension HalleyAppDelegate {
                     event: "signature.instructions_recognized")
                 #endif
             } catch let diagnostic as HalleyLocalSignatureError {
-                // Solo un codice costante: mai URL, PIN o parametri.
+                // Solo un codice costante: mai URL, PIN o parametri. La struttura
+                // (misure e conteggi, nessun valore) va in un file a parte per
+                // riconoscere formati nuovi, come la firma di più file.
+                let host = record.invocation.host
+                let shape = HalleyInstructionShape.describe(instructionText, host: host, code: diagnostic.code)
                 cancelUnregisteredSession(id,
-                    message: "Istruzioni firma non compatibili [\(diagnostic.code)]. Nessuna operazione eseguita.",
-                    event: "signature.local_test.invalid")
+                    message: "Istruzioni firma non compatibili [\(diagnostic.code)]. Nessuna operazione eseguita." +
+                        " La struttura delle istruzioni, senza PIN né indirizzi, è nei registri di HalleyMac (cartella «Istruzioni-firma»).",
+                    event: "signature.local.invalid")
+                // Firma di più file: arg1 è un .tmp con l'elenco. Si scarica solo
+                // per descriverne la struttura; nessuna firma, nessun invio.
+                if let list = HalleyInstructionShape.listURL(in: instructionText, host: host) {
+                    download(list, limit: 64 * 1024) { [weak self] result in
+                        let extra: String
+                        switch result {
+                        case .success(let data): extra = HalleyInstructionShape.describeList(data, host: host) +
+                            HalleyInstructionShape.describeRelations(instructions: instructionText, list: data)
+                        case .failure: extra = "\nfile elenco in arg1 (.tmp): download non riuscito\n"
+                        }
+                        if HalleyInstructionShape.save(shape + extra) != nil { self?.log("signature.local.shape_saved") }
+                    }
+                } else if HalleyInstructionShape.save(shape) != nil {
+                    log("signature.local.shape_saved")
+                }
             } catch let signatureError as HalleySignatureError {
                 // I messaggi di errore sono fissi, senza URL, PIN o parametri.
                 cancelUnregisteredSession(id,

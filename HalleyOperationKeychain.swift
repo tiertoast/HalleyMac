@@ -7,7 +7,7 @@ import Security
 // Qualunque errore del Portachiavi comporta un blocco dell'invio (fail closed).
 final class HalleyOperationKeychain {
     static let shared = HalleyOperationKeychain()
-    private let service = "it.local.halleymac.prototipo.operation-recovery.v1"
+    private let service = "it.local.halleymac.operation-recovery.v1"
 
     private func query(_ id: UUID) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
