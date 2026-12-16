@@ -35,7 +35,7 @@
 
 Universal app for Apple Silicon and Intel. New since 0.6.1: CAdES signing with a token, co-signing of already signed documents, signing several files at once and a recent-signatures menu. [Full changelog](CHANGELOG.en.md).
 
-> **Testing:** Word editing and signing tested by the developer on an Apple Silicon Mac mini with Halley Cloud. **On Intel, signing with a real token has not been tested yet**: launch, download and the missing-token message have. Ad-hoc signed, not notarized.
+> **Testing:** Word editing and signing tested by the developer with Halley Cloud on an Apple Silicon Mac mini and on an Intel Mac, with a real token: single signature, long wait before confirming and multi-file signing. Ad-hoc signed, not notarized.
 
 ## Features
 

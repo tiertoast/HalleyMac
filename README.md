@@ -35,7 +35,7 @@
 
 App universale per Apple Silicon e Intel. Novità rispetto alla 0.6.1: firma digitale CAdES con token, cofirma di documenti già firmati, firma di più file insieme e menu delle firme recenti. [Tutte le novità](CHANGELOG.md).
 
-> **Collaudo:** modifica in Word e firma provate dallo sviluppatore su un Mac mini Apple Silicon con Halley Cloud. **Su Intel la firma con il token reale non è ancora stata provata**: avvio, download e riconoscimento del token mancante sì. App firmata ad hoc e non notarizzata.
+> **Collaudo:** modifica in Word e firma provate dallo sviluppatore con Halley Cloud su un Mac mini Apple Silicon e su un Mac Intel, con token reale: firma singola, attesa lunga prima della conferma e firma di più file. App firmata ad hoc e non notarizzata.
 
 ## Funzionalità
 
