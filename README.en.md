@@ -1,7 +1,7 @@
 <div align="center">
   <p><img src="docs/assets/halleymac-readme-icon.svg" alt="HalleyMac — the comet" width="182" height="182"></p>
   <h1>HalleyMac</h1>
-  <p><strong>Halley on the Mac. Simply native.</strong></p>
+  <p><strong>Halley on the Mac.</strong></p>
   <p>An unofficial macOS client for Halley: Word documents and digital signatures, from the menu bar.<br>
   Word · CAdES · co-signing · multi-file signing</p>
   <p>
