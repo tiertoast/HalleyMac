@@ -142,6 +142,21 @@ struct HalleyStartMessage {
         guard let text = String(data: response, encoding: .utf8) else { return false }
         return text.trimmingCharacters(in: .whitespacesAndNewlines) == "OK"
     }
+
+    /// La POST di avvio, uguale per Word e firma. nil se l'host non è un ente
+    /// Halley accettato o se nrec non è un numero: in quel caso non parte nulla.
+    func request(host: String, boundary: String) -> URLRequest? {
+        guard HalleyHostPolicy.accepts(host), !recordID.isEmpty, recordID.utf8.count <= 16,
+              recordID.utf8.allSatisfy({ $0 >= 48 && $0 <= 57 }),
+              let endpoint = URL(string: "https://" + host + Self.endpointPath) else { return nil }
+        var request = URLRequest(url: endpoint)
+        request.httpMethod = "POST"
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        request.setValue("*/*", forHTTPHeaderField: "Accept")
+        request.httpBody = body(boundary: boundary)
+        return request
+    }
 }
 
 

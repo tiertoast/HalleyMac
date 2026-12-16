@@ -244,19 +244,11 @@ extension HalleyAppDelegate {
 
     func postStartMessage(recordID: String, host: String,
                           completion: @escaping (Result<Void, Error>) -> Void) {
-        guard HalleyHostPolicy.accepts(host),
-              let endpoint = URL(string: "https://" + host + HalleyStartMessage.endpointPath) else {
+        let boundary = "HalleyMac-" + UUID().uuidString.replacingOccurrences(of: "-", with: "")
+        guard let request = HalleyStartMessage(recordID: recordID).request(host: host, boundary: boundary) else {
             completion(.failure(localError("Destinazione della registrazione non autorizzata.")))
             return
         }
-        let boundary = "HalleyMac-" + UUID().uuidString.replacingOccurrences(of: "-", with: "")
-        let body = HalleyStartMessage(recordID: recordID).body(boundary: boundary)
-        var request = URLRequest(url: endpoint)
-        request.httpMethod = "POST"
-        request.cachePolicy = .reloadIgnoringLocalCacheData
-        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-        request.setValue("*/*", forHTTPHeaderField: "Accept")
-        request.httpBody = body
         session.dataTask(with: request) { data, response, error in
             DispatchQueue.main.async {
                 if let error = error { completion(.failure(error)); return }
