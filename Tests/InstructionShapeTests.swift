@@ -57,4 +57,22 @@ final class InstructionShapeTests: XCTestCase {
         let perms = try FileManager.default.attributesOfItem(atPath: last!.path)[.posixPermissions] as? Int
         XCTAssertEqual(perms, 0o600)
     }
+
+    func testListURLOnlyForSafePortalTmp() {
+        let ok = "nrec=1&funz=firma&arg1=https://\(host)/halley//ht1/amb/HP2X0001.tmp&arg2=x"
+        XCTAssertEqual(HalleyInstructionShape.listURL(in: ok, host: host)?.lastPathComponent, "HP2X0001.tmp")
+        for bad in ["https://altro.halleyas.com/halley/a/X.tmp", "http://\(host)/halley/a/X.tmp",
+                    "https://\(host)/altro/X.tmp", "https://\(host)/halley/a/X.tmp?x=1",
+                    "https://\(host)/halley/../X.tmp", "https://\(host)/halley/a/X.pdf",
+                    "https://\(host)/halley/a/%2e%2e/X.tmp"] {
+            XCTAssertNil(HalleyInstructionShape.listURL(in: "nrec=1&funz=firma&arg1=\(bad)", host: host), bad)
+        }
+    }
+
+    func testListDescriptionHasNoValues() {
+        let list = "https://\(host)/halley//ht1/amb/SEGRETO1.pdf\r\nfile2=C:\\h\\tmp\\SEGRETO2.pdf\r\n"
+        let out = HalleyInstructionShape.describeList(Data(list.utf8), host: host)
+        XCTAssertFalse(out.contains("SEGRETO") || out.contains("comuneprova") || out.contains("ht1"))
+        XCTAssert(out.contains("righe: 3") && out.contains("file2 = ") && out.contains("file .pdf"))
+    }
 }

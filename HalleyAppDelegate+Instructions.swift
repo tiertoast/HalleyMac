@@ -173,13 +173,26 @@ extension HalleyAppDelegate {
                 // Solo un codice costante: mai URL, PIN o parametri. La struttura
                 // (misure e conteggi, nessun valore) va in un file a parte per
                 // riconoscere formati nuovi, come la firma di più file.
-                let saved = HalleyInstructionShape.save(HalleyInstructionShape.describe(
-                    instructionText, host: record.invocation.host, code: diagnostic.code))
-                if saved != nil { log("signature.local.shape_saved") }
+                let host = record.invocation.host
+                let shape = HalleyInstructionShape.describe(instructionText, host: host, code: diagnostic.code)
                 cancelUnregisteredSession(id,
                     message: "Istruzioni firma non compatibili [\(diagnostic.code)]. Nessuna operazione eseguita." +
-                        (saved != nil ? " La struttura delle istruzioni, senza PIN né indirizzi, è nei registri di HalleyMac (cartella «Istruzioni-firma»)." : ""),
+                        " La struttura delle istruzioni, senza PIN né indirizzi, è nei registri di HalleyMac (cartella «Istruzioni-firma»).",
                     event: "signature.local.invalid")
+                // Firma di più file: arg1 è un .tmp con l'elenco. Si scarica solo
+                // per descriverne la struttura; nessuna firma, nessun invio.
+                if let list = HalleyInstructionShape.listURL(in: instructionText, host: host) {
+                    download(list, limit: 64 * 1024) { [weak self] result in
+                        let extra: String
+                        switch result {
+                        case .success(let data): extra = HalleyInstructionShape.describeList(data, host: host)
+                        case .failure: extra = "\nfile elenco in arg1 (.tmp): download non riuscito\n"
+                        }
+                        if HalleyInstructionShape.save(shape + extra) != nil { self?.log("signature.local.shape_saved") }
+                    }
+                } else if HalleyInstructionShape.save(shape) != nil {
+                    log("signature.local.shape_saved")
+                }
             } catch let signatureError as HalleySignatureError {
                 // I messaggi di errore sono fissi, senza URL, PIN o parametri.
                 cancelUnregisteredSession(id,

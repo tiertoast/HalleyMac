@@ -44,6 +44,48 @@ enum HalleyInstructionShape {
         return lines.joined(separator: "\n") + "\n"
     }
 
+    // Con più file Halley indica in arg1 un .tmp sul portale invece del PDF
+    // (osservato 2026-12-16, protocollo, due PDF). Restituisce quell'URL solo
+    // se ha la stessa forma sicura dei documenti: https, host del portale,
+    // sotto /halley/, nessuna query, nessun percorso relativo.
+    static func listURL(in raw: String, host: String) -> URL? {
+        for row in raw.split(whereSeparator: { $0 == "\n" || $0 == "\r" }) {
+            let fields = row.split(separator: "&", omittingEmptySubsequences: false)
+            guard fields.contains(where: { $0 == "funz=firma" }),
+                  let arg1 = fields.first(where: { $0.hasPrefix("arg1=") }) else { continue }
+            let value = String(arg1.dropFirst(5))
+            guard let decoded = value.removingPercentEncoding,
+                  let c = URLComponents(string: decoded),
+                  c.scheme?.lowercased() == "https", c.host?.lowercased() == host.lowercased(),
+                  c.port == nil, c.user == nil, c.password == nil, c.query == nil, c.fragment == nil,
+                  c.path.hasPrefix("/halley/"), c.path.lowercased().hasSuffix(".tmp"),
+                  !c.path.contains(".."), !c.path.contains("\\"),
+                  !c.percentEncodedPath.contains("%") else { return nil }
+            return c.url
+        }
+        return nil
+    }
+
+    // Struttura del file elenco: una riga per riga, solo misure e nomi di chiave.
+    static func describeList(_ data: Data, host: String) -> String {
+        let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .windowsCP1252) ?? ""
+        let rows = text.replacingOccurrences(of: "\r\n", with: "\n")
+            .split(separator: "\n", omittingEmptySubsequences: false)
+        var lines = ["", "file elenco in arg1 (.tmp): \(data.count) byte, righe: \(rows.count)" +
+                     (text.isEmpty && !data.isEmpty ? ", non è testo" : "")]
+        for (index, row) in rows.prefix(200).enumerated() {
+            let line = String(row)
+            if let eq = line.firstIndex(of: "="), isSafeKey(String(line[..<eq])) {
+                let value = String(line[line.index(after: eq)...])
+                lines.append("  \(index + 1). \(line[..<eq]) = " + shape(value.removingPercentEncoding ?? value, host: host))
+            } else {
+                lines.append("  \(index + 1). " + shape(line, host: host))
+            }
+        }
+        if rows.count > 200 { lines.append("  … altre \(rows.count - 200) righe") }
+        return lines.joined(separator: "\n") + "\n"
+    }
+
     // Salva la descrizione nella cartella dei registri, leggibile solo dall'utente.
     // Conserva le ultime `keptFiles` descrizioni.
     @discardableResult
