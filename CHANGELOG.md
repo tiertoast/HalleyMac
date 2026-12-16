@@ -1,5 +1,14 @@
 # Cronologia delle versioni
 
+## [0.8.1 — Build 35] — dicembre 2026 · in prova, non ancora pubblicata
+
+- **Avviso di nuova versione:** all'avvio e una volta al giorno HalleyMac controlla le release su GitHub e, se ce n'è una più recente, lo dice nel menu. Non scarica né installa nulla; si disattiva in Impostazioni › Aggiornamenti.
+- **Ricevuta di Halley:** quando Halley risponde esattamente «ok» all'invio delle firme, il menu «Firme CAdES recenti» mostra «Ricevuto da Halley» invece di «risposta ricevuta».
+- **Documenti scartati:** se un file da firmare non è un PDF o una busta `.p7m` valida, nella cartella «Istruzioni-firma» dei log resta solo la sua forma (dimensione e tipo di intestazione), mai il contenuto.
+- **Nuovo bundle id** `io.github.tiertoast.halleymac` al posto del nome del prototipo: le impostazioni e l'ultimo certificato usato vengono ripresi automaticamente al primo avvio. Al primo uso macOS può chiedere di nuovo i permessi per Word e le notifiche.
+- Il registro degli eventi si chiama `halleymac.log` (prima `halley-0.5.0.log`, rinominato in automatico).
+- Pulizia: tolte le opzioni di compilazione del prototipo, 19 script delle build 0.7–26 e le informazioni di compilazione (percorsi della macchina di build) dai binari; la verifica del pacchetto ora le rifiuta.
+
 ## [0.8.1 Beta — Build 34] — dicembre 2026 · prima release con la firma digitale
 
 - **Halley non va più in timeout durante la firma:** il gestionale aspetta il plugin per circa 20 secondi e poi chiede «ripetere la richiesta?». Ora HalleyMac annuncia subito a Halley di aver preso in carico la firma, come già fa per Word, e la pagina attende finché il `.p7m` non arriva. Provato su Apple Silicon e Intel con firma singola dopo lunga attesa e firma di più file; cofirma da un secondo token su Apple Silicon.
