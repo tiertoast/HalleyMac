@@ -1,7 +1,9 @@
 # Changelog
 
-## [0.8.1 — Build 27] — December 2026 · Private Daily Driver (not released)
+## [0.8.1 — Build 33] — December 2026 · Private Daily Driver (not released)
 
+- **Signing several files from the gestionale:** HalleyMac reads the document list sent by Halley and checks every destination before signing. Certificate and PIN are confirmed once in a single window; documents are signed in sequence (stopping at the first error) and all `.p7m` files go back to Halley in one upload. Up to 10 documents at a time.
+- Rejected signing instructions: their structure, without PIN, addresses, names or numbers, is saved in `~/Library/Logs/HalleyMac/Istruzioni-firma/` for diagnosis.
 - Co-signing of already signed `.p7m` documents; the PIN entered in Halley is reused.
 - Reorganised signing window; clear message and «Riprova» (retry) when no token is connected, without downloading the document again; last used certificate preselected.
 - «Firme CAdES recenti» menu (document, date, outcome, Show in Finder, Open in Signum); copies in `Firme-CAdES`, cleaned up according to the retention setting.

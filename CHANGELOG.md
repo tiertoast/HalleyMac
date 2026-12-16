@@ -1,7 +1,9 @@
 # Cronologia delle versioni
 
-## [0.8.1 — Build 27] — dicembre 2026 · Daily Driver privato (non pubblicato)
+## [0.8.1 — Build 33] — dicembre 2026 · Daily Driver privato (non pubblicato)
 
+- **Firma di più file dal gestionale:** HalleyMac legge l'elenco dei documenti inviato da Halley e controlla ogni destinazione prima di firmare. Certificato e PIN si confermano una volta in una sola finestra; i documenti vengono firmati in sequenza (stop al primo errore) e tutti i `.p7m` tornano a Halley in un solo invio. Al massimo 10 documenti per volta.
+- Istruzioni di firma rifiutate: la loro struttura, senza PIN, indirizzi, nomi o numeri, viene salvata in `~/Library/Logs/HalleyMac/Istruzioni-firma/` per la diagnosi.
 - Cofirma di documenti `.p7m` già firmati e riuso del PIN inserito in Halley.
 - Finestra di firma riordinata; se il token non è collegato, messaggio chiaro e «Riprova» senza riscaricare il documento; preselezione dell'ultimo certificato usato.
 - Menu «Firme CAdES recenti» (documento, data, esito, Mostra nel Finder, Apri in Signum); copie in `Firme-CAdES` con pulizia secondo la durata delle Impostazioni.

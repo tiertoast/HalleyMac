@@ -4,8 +4,8 @@
 
 **Client macOS indipendente per documenti Word e firma CAdES negli ambienti web Halley.**
 
-**Versione corrente su `main`: HalleyMac 0.8.1 · Build 27 · universale Apple Silicon e Intel (Daily Driver privato).**
-Firma CAdES con Signum 0.7 Beta e **OpenSC**, una sola finestra per certificato/PIN e consenso «Firma e carica». Il ciclo Halley Cloud → firma → restituzione è stato verificato dallo sviluppatore sulla Build 26. Nessuna nuova release pubblicata.
+**Versione corrente su `main`: HalleyMac 0.8.1 · Build 33 · universale Apple Silicon e Intel (Daily Driver privato).**
+Firma CAdES con Signum 0.7 Beta e **OpenSC**, una sola finestra per certificato/PIN e consenso «Firma e carica». Il ciclo Halley Cloud → firma → restituzione è stato verificato dallo sviluppatore sulla Build 26; dalla Build 33 si possono firmare **più documenti insieme** dal gestionale, con una sola conferma. Nessuna nuova release pubblicata.
 
 - App principale macOS 12+; firma Signum **macOS 13+**. Bundle ID separato dalla 0.7: `it.local.halleymac.signum08`.
 - Worker PKCS#11 isolato, certificati idonei e vincolo DER, snapshot immutabile, verifica CMS e registro anti-reinvio. PIN esclusivamente locale; nessun retry automatico.
