@@ -49,7 +49,7 @@ enum HalleyInstructionShape {
     // se ha la stessa forma sicura dei documenti: https, host del portale,
     // sotto /halley/, nessuna query, nessun percorso relativo.
     static func listURL(in raw: String, host: String) -> URL? {
-        for row in raw.split(whereSeparator: { $0 == "\n" || $0 == "\r" }) {
+        for row in raw.split(whereSeparator: { $0.isNewline }) {
             let fields = row.split(separator: "&", omittingEmptySubsequences: false)
             guard fields.contains(where: { $0 == "funz=firma" }),
                   let arg1 = fields.first(where: { $0.hasPrefix("arg1=") }) else { continue }
@@ -83,6 +83,58 @@ enum HalleyInstructionShape {
             }
         }
         if rows.count > 200 { lines.append("  … altre \(rows.count - 200) righe") }
+        return lines.joined(separator: "\n") + "\n"
+    }
+
+    // Confronti sì/no fra arg5 (destinazione) e l'elenco, più arg7/arg8 se sono
+    // una sola cifra. Servono a capire dove Halley vuole i file firmati.
+    static func describeRelations(instructions: String, list: Data) -> String {
+        var fields: [String: String] = [:]
+        for row in instructions.split(whereSeparator: { $0.isNewline }) {
+            let parts = row.split(separator: "&", omittingEmptySubsequences: false)
+            guard parts.contains(where: { $0 == "funz=firma" }) else { continue }
+            for part in parts {
+                guard let eq = part.firstIndex(of: "=") else { continue }
+                let key = String(part[..<eq]), value = String(part[part.index(after: eq)...])
+                fields[key] = value.removingPercentEncoding ?? value
+            }
+            break
+        }
+        let text = String(data: list, encoding: .utf8) ?? String(data: list, encoding: .windowsCP1252) ?? ""
+        let paths = text.split(whereSeparator: { $0.isNewline })
+            .compactMap { URLComponents(string: String($0))?.path }
+        let names = paths.map { ($0 as NSString).lastPathComponent }
+        // "/halley//ht1/ente/X.pdf" -> "/ht1/ente/"
+        func serverDir(_ path: String) -> String {
+            var p = path
+            if p.hasPrefix("/halley/") { p = String(p.dropFirst("/halley".count)) }
+            while p.hasPrefix("//") { p.removeFirst() }
+            return String(p[...(p.lastIndex(of: "/") ?? p.startIndex)])
+        }
+        let arg5 = fields["arg5"] ?? ""
+        let arg5Name = (arg5 as NSString).lastPathComponent
+        let arg5Dir = arg5.lastIndex(of: "/").map { String(arg5[...$0]) } ?? ""
+        func yes(_ b: Bool) -> String { b ? "sì" : "no" }
+        func digit(_ key: String) -> String {
+            let v = fields[key] ?? ""
+            return v.range(of: "^[0-9]$", options: .regularExpression) != nil ? v : "<\(v.count) car.>"
+        }
+        // Quinto elemento della riga di comando: il file da firmare.
+        let tokens = commandTokens(fields["arg2"] ?? "")
+        let arg2Tmp = tokens.count > 4 ? (tokens[4].split(separator: "\\").last.map(String.init) ?? "") : ""
+        let arg1Name = URLComponents(string: fields["arg1"] ?? "").map { ($0.path as NSString).lastPathComponent } ?? ""
+        var lines = ["", "confronti:"]
+        lines.append("  arg7 = \(digit("arg7")), arg8 = \(digit("arg8"))")
+        lines.append("  arg5 termina con «.»: \(yes(arg5.hasSuffix(".")))")
+        lines.append("  arg5 inizia con /ht1/: \(yes(arg5.hasPrefix("/ht1/")))")
+        for (i, name) in names.enumerated() {
+            lines.append("  nome arg5 = nome documento \(i + 1): \(yes(arg5Name == name)) · = documento \(i + 1)+.p7m: \(yes(arg5Name == name + ".p7m"))")
+            lines.append("  cartella arg5 = cartella documento \(i + 1) sul server: \(yes(arg5Dir == serverDir(paths[i])))")
+        }
+        lines.append("  nome arg5 = nome dell'elenco .tmp: \(yes(!arg1Name.isEmpty && arg5Name == arg1Name))")
+        lines.append("  nome base arg5 = nome base elenco .tmp: \(yes(!arg1Name.isEmpty && (arg5Name as NSString).deletingPathExtension == (arg1Name as NSString).deletingPathExtension))")
+        lines.append("  file in arg2 = elenco di arg1: \(yes(!arg1Name.isEmpty && arg2Tmp.lowercased() == arg1Name.lowercased()))")
+        lines.append("  nomi dei documenti tutti diversi: \(yes(Set(names).count == names.count))")
         return lines.joined(separator: "\n") + "\n"
     }
 
@@ -173,14 +225,19 @@ enum HalleyInstructionShape {
         }.joined(separator: " ")
     }
 
-    private static func commandTokenCount(_ command: String) -> Int {
-        var count = 0, quoted = false, started = false
+    private static func commandTokenCount(_ command: String) -> Int { commandTokens(command).count }
+
+    private static func commandTokens(_ command: String) -> [String] {
+        var tokens: [String] = [], current = "", quoted = false, started = false
         for character in command {
             if character == "\"" { quoted.toggle(); started = true }
-            else if character == " " && !quoted { if started { count += 1 }; started = false }
-            else { started = true }
+            else if character == " " && !quoted {
+                if started { tokens.append(current) }
+                current = ""; started = false
+            } else { current.append(character); started = true }
         }
-        return count + (started ? 1 : 0)
+        if started { tokens.append(current) }
+        return tokens
     }
 
     private static func isSafeKey(_ key: String) -> Bool {

@@ -185,7 +185,8 @@ extension HalleyAppDelegate {
                     download(list, limit: 64 * 1024) { [weak self] result in
                         let extra: String
                         switch result {
-                        case .success(let data): extra = HalleyInstructionShape.describeList(data, host: host)
+                        case .success(let data): extra = HalleyInstructionShape.describeList(data, host: host) +
+                            HalleyInstructionShape.describeRelations(instructions: instructionText, list: data)
                         case .failure: extra = "\nfile elenco in arg1 (.tmp): download non riuscito\n"
                         }
                         if HalleyInstructionShape.save(shape + extra) != nil { self?.log("signature.local.shape_saved") }

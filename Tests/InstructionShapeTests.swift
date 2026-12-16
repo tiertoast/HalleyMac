@@ -75,4 +75,18 @@ final class InstructionShapeTests: XCTestCase {
         XCTAssertFalse(out.contains("SEGRETO") || out.contains("comuneprova") || out.contains("ht1"))
         XCTAssert(out.contains("righe: 3") && out.contains("file2 = ") && out.contains("file .pdf"))
     }
+
+    func testRelationsAreYesNoOnly() {
+        let ins = "nrec=1&funz=firma&arg1=https://\(host)/halley//ht1/amb/HP2SEGRETO.tmp" +
+            "&arg2=firma_digitale.exe 4 \"b.dll\" \"0\" \"C:\\h\\tmp\\HP2SEGRETO.tmp\" \"PINSEGRETO\" \"c:\\h\\tmp\" \"\" \"\" \"c:\\h\\tmp\\outfirma.txt\"" +
+            "&arg5=/ht1/amb/DOCSEGRETO1.pdf&arg7=1&arg8=0"
+        let list = "https://\(host)/halley//ht1/amb/DOCSEGRETO1.pdf\r\nhttps://\(host)/halley//ht1/amb/DOCSEGRETO2.pdf\r\n"
+        let out = HalleyInstructionShape.describeRelations(instructions: ins, list: Data(list.utf8))
+        XCTAssertFalse(out.contains("SEGRETO") || out.contains("amb") || out.contains("comuneprova"))
+        XCTAssert(out.contains("arg7 = 1, arg8 = 0"))
+        XCTAssert(out.contains("nome arg5 = nome documento 1: sì"))
+        XCTAssert(out.contains("nome arg5 = nome documento 2: no"))
+        XCTAssert(out.contains("cartella arg5 = cartella documento 2 sul server: sì"))
+        XCTAssert(out.contains("file in arg2 = elenco di arg1: sì"))
+    }
 }
