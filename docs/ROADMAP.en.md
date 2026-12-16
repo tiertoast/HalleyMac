@@ -1,6 +1,6 @@
 # Roadmap
 
-## Current status — 0.8.1 Build 33 (private)
+## Current status — 0.8.1 Beta · Build 33
 
 - [x] Signum/OpenSC CAdES, CMS verification and Halley Cloud return (0.8.0 Build 26).
 - [x] Co-signing of already signed `.p7m` files; the PIN entered in Halley is reused (0.8.1).
@@ -8,7 +8,7 @@
 - [x] «Firme CAdES recenti» menu and copies in `Firme-CAdES`, cleaned up according to Preferences.
 - [x] **Signing several files from the gestionale** (Build 33): one window and one confirmation, sequential signatures, a single upload to Halley. Developer-tested on two protocol PDFs on December 16, 2026.
 - [x] Universal Apple Silicon and Intel app; XCTest suites on both architectures.
-- [ ] **Intel test with the token** before merging into `main` ([PR #35](https://github.com/tiertoast/HalleyMac/pull/35)); launch, download and the “no token” message are already verified on Intel.
+- [ ] **Intel test with a real token**: 0.8.1 ships as a universal Beta without it; launch, download and the “no token” message are already verified on Intel.
 - [ ] Multi-file signing of protocol `.p7m` attachments: Halley currently fails server-side before calling the plugin; to retry in other procedures.
 - [ ] Other Macs/OpenSC and separate CNS cards.
 
@@ -24,7 +24,7 @@
 
 **Decided:** no system notifications for errors (former issue #2). Errors and uncertain outcomes stay in explicit in-app alerts, so an uncertain upload never looks finished.
 
-**[0.6.1 Beta · Build 21](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta)** is the latest published pre-release. It improves upload receipt checks, distinguishes menu states and introduces reversible archived notices. [0.6.0 Beta · Build 20](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta) remains available. In-flight network interruption, denied Keychain and separate tenant-host testing remain on the Beta roadmap.
+[0.6.1 Beta · Build 21](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta) is the last release before digital signatures.
 
 ## 0.5.0 — Native macOS UI and document safeguards ✅ Released 2026-10-10
 - [x] Original blue/purple comet app icon and monochrome menu bar template.

@@ -2,7 +2,7 @@
 
 **Italiano** · [English](ROADMAP.en.md)
 
-## Stato attuale — 0.8.1 Build 33 (privata)
+## Stato attuale — 0.8.1 Beta · Build 33
 
 - [x] Signum/OpenSC CAdES, verifica CMS e restituzione a Halley Cloud (0.8.0 Build 26).
 - [x] Cofirma di `.p7m` già firmati e riuso del PIN inserito in Halley (0.8.1).
@@ -10,7 +10,7 @@
 - [x] Menu «Firme CAdES recenti» e copie in `Firme-CAdES` con pulizia secondo le Impostazioni.
 - [x] **Firma di più file dal gestionale** (Build 33): una finestra e una conferma, firme in sequenza, un solo invio a Halley. Provata dallo sviluppatore su due PDF del protocollo il 16 dicembre 2026.
 - [x] App universale Apple Silicon e Intel; test XCTest su entrambe le architetture.
-- [ ] **Prova Intel con il token** prima di integrare in `main` ([PR #35](https://github.com/tiertoast/HalleyMac/pull/35)); su Intel avvio, download e messaggio «nessun token» sono già verificati.
+- [ ] **Prova su Intel con il token reale**: la 0.8.1 è pubblicata come Beta universale senza questo collaudo; su Intel avvio, download e messaggio «nessun token» sono già verificati.
 - [ ] Firma multipla con allegati `.p7m` del protocollo: oggi Halley va in errore lato server prima di chiamare il plugin; da riprovare in altre procedure (determine, ecc.).
 - [ ] Compatibilità su altri Mac/OpenSC e carte CNS separate.
 
@@ -26,7 +26,7 @@
 
 **Deciso:** niente notifiche di sistema per gli errori (ex issue #2). Errori ed esiti incerti restano negli avvisi espliciti dell'app, per non far sembrare concluso un invio incerto.
 
-La **[0.6.1 Beta · Build 21](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta)** è la versione pubblicata più recente. Rafforza la conferma degli invii, distingue gli stati dei documenti e rende reversibile l'archiviazione degli avvisi. La [0.6.0 Beta · Build 20](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta) resta disponibile come versione precedente. Le prove di perdita rete a metà POST, Portachiavi negato e due enti distinti restano aperte.
+La [0.6.1 Beta · Build 21](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta) è l'ultima release prima della firma digitale.
 
 ## 0.5.0 — Identità grafica, interfaccia e gestione documenti ✅
 Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzato e pulizia sicura delle copie locali. Conserva le richieste non confermate, verifica l'impronta SHA-256 dei documenti inviati e blocca le operazioni distruttive durante le attività non sicure. Build e installer sono stati verificati localmente.

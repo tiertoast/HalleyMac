@@ -6,11 +6,16 @@ cd "$(dirname "$0")/.."
 OUTPUT_DIR="${1:-artifacts}"
 mkdir -p "$OUTPUT_DIR"
 OUTPUT_DIR="$(cd "$OUTPUT_DIR" && pwd)"
-APP="$PWD/dist/HalleyMac.app"
-DMG="$OUTPUT_DIR/HalleyMac-0.6.1-beta-build21-arm64.dmg"
+# Versione, build e app si possono indicare con variabili d'ambiente
+# (predefinito: release storica 0.6.1 Build 21 da dist/).
+APP="${HALLEY_DMG_APP:-$PWD/dist/HalleyMac.app}"
+EXPECTED_VERSION="${HALLEY_DMG_VERSION:-0.6.1}"
+EXPECTED_BUILD="${HALLEY_DMG_BUILD:-21}"
+DMG_NAME="${HALLEY_DMG_NAME:-HalleyMac-0.6.1-beta-build21-arm64.dmg}"
+DMG="$OUTPUT_DIR/$DMG_NAME"
 if [ -e "$DMG" ] || [ -e "$OUTPUT_DIR/DMG_SHA256SUMS.txt" ]; then
-  echo "ERRORE: il DMG Build 21 o il file dei checksum esiste già nella cartella $OUTPUT_DIR."
-  echo "Scegli una cartella output nuova (ad esempio artifacts-061) per non sovrascrivere altri rilasci."
+  echo "ERRORE: il DMG o il file dei checksum esiste già nella cartella $OUTPUT_DIR."
+  echo "Scegli una cartella output nuova per non sovrascrivere altri rilasci."
   exit 1
 fi
 BG=""
@@ -19,14 +24,14 @@ test -x "$APP/Contents/MacOS/HalleyMac"
 # Evita di sovrascrivere per errore una release precedente o utilizzare un bundle obsoleto.
 APP_BUILD="$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Contents/Info.plist")"
 APP_VERSION="$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Contents/Info.plist")"
-if [ "$APP_BUILD" != "21" ] || [ "$APP_VERSION" != "0.6.1" ]; then
-  echo "ERRORE: per questo installer serve HalleyMac 0.6.1 Build 21, trovato ${APP_VERSION:-?} Build ${APP_BUILD:-?}."
+if [ "$APP_BUILD" != "$EXPECTED_BUILD" ] || [ "$APP_VERSION" != "$EXPECTED_VERSION" ]; then
+  echo "ERRORE: per questo installer serve HalleyMac $EXPECTED_VERSION Build $EXPECTED_BUILD, trovato ${APP_VERSION:-?} Build ${APP_BUILD:-?}."
   exit 1
 fi
 # Evita di pubblicare un DMG contenente un binario costruito con il target
 # della toolchain beta, anche quando Info.plist dichiara macOS 12.0.
 PLIST_MIN_MACOS="$(/usr/libexec/PlistBuddy -c "Print :LSMinimumSystemVersion" "$APP/Contents/Info.plist")"
-BIN_MIN_MACOS="$(/usr/bin/otool -l "$APP/Contents/MacOS/HalleyMac" | /usr/bin/awk '/cmd LC_BUILD_VERSION/ { found=1; next } found && $1=="minos" { print $2; exit }')"
+BIN_MIN_MACOS="$(/usr/bin/otool -arch all -l "$APP/Contents/MacOS/HalleyMac" | /usr/bin/awk '/cmd LC_BUILD_VERSION/ { found=1; next } found && $1=="minos" { print $2; exit }')"
 if [ "$PLIST_MIN_MACOS" != "12.0" ] || [ "$BIN_MIN_MACOS" != "$PLIST_MIN_MACOS" ]; then
   echo "ERRORE: DMG bloccato: Info.plist macOS ${PLIST_MIN_MACOS:-?}, binario macOS ${BIN_MIN_MACOS:-?} (atteso 12.0)."
   exit 1
