@@ -13,9 +13,8 @@
 - [x] **Firma di più file dal gestionale** (Build 33): una finestra e una conferma, firme in sequenza, un solo invio a Halley. Provata dallo sviluppatore su due PDF del protocollo il 16 dicembre 2026.
 - [x] App universale Apple Silicon e Intel; test XCTest su entrambe le architetture.
 - [x] **Niente più timeout di Halley durante la firma** (Build 34): messaggio di avvio come per Word; provato con firma dopo 3 minuti e cofirma da un secondo token.
-- [ ] Firma di più file da riprovare con la Build 34.
 - [ ] **Annullamento comunicato a Halley:** se si annulla in HalleyMac la pagina può restare in attesa. Serve conoscere il segnale del plugin di Windows (cattura Fiddler).
-- [ ] **Prova su Intel con il token reale**: la 0.8.1 è pubblicata come Beta universale senza questo collaudo; su Intel avvio, download e messaggio «nessun token» sono già verificati.
+- [x] **Prova su Intel con il token reale** (Build 34, 16 dicembre 2026): firma singola, attesa lunga e firma di più file.
 - [ ] Firma multipla con allegati `.p7m` del protocollo: oggi Halley va in errore lato server prima di chiamare il plugin; da riprovare in altre procedure (determine, ecc.).
 - [ ] Compatibilità su altri Mac/OpenSC e carte CNS separate.
 

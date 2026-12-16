@@ -30,10 +30,9 @@
 
 ## Collaudo e limiti di questa Beta
 - **Provato dallo sviluppatore su Mac mini Apple Silicon (macOS 27) con Halley Cloud:** modifica in Word, firma singola, cofirma e firma di due documenti insieme dal protocollo.
-- **Intel: la firma con un token reale non è ancora stata provata.** Su un Mac Intel sono verificati avvio, download del documento e riconoscimento del token mancante. Chi usa un Mac Intel lo fa in anteprima: in caso di problemi apri una issue.
+- **Provato anche su un Mac Intel** con token reale (Build 34): firma singola, attesa di quasi 3 minuti prima della conferma e firma di due documenti insieme. La cofirma su Intel non è stata ripetuta.
 - La firma di più file con allegati `.p7m` del protocollo oggi si ferma lato Halley, prima di arrivare a HalleyMac.
 - **Se annulli la firma in HalleyMac**, la pagina di Halley può restare in attesa: non c'è ancora un modo per comunicare l'annullamento al gestionale. Prima di annullare conviene chiudere la scheda del gestionale; ricaricarla fa uscire dalla sessione.
-- La firma di più file non è stata ancora riprovata con la Build 34 (funzionava con la Build 33).
 - App firmata ad hoc e **non notarizzata**: al primo avvio macOS può chiedere un'approvazione in Impostazioni di Sistema → Privacy e sicurezza.
 - Test offline (XCTest) superati su arm64 e x86_64; verifica del bundle universale superata.
 
@@ -68,10 +67,9 @@ Il bundle id è `it.local.halleymac.signum08`: le impostazioni della 0.6.1 non v
 
 ### Testing and limits of this Beta
 - **Developer-tested on an Apple Silicon Mac mini (macOS 27) with Halley Cloud:** Word editing, single signature, co-signing and signing two protocol documents at once.
-- **Intel: signing with a real token has not been tested yet.** Launch, document download and the missing-token message are verified on an Intel Mac. Intel use is a preview: please open an issue if something goes wrong.
+- **Also tested on an Intel Mac** with a real token (Build 34): single signature, a wait of almost 3 minutes before confirming and signing two documents at once. Co-signing was not repeated on Intel.
 - Multi-file signing of protocol `.p7m` attachments currently stops inside Halley, before reaching HalleyMac.
 - **If you cancel signing in HalleyMac**, the Halley page may keep waiting: there is no way yet to tell the gestionale about the cancellation. Close the gestionale tab before cancelling; reloading it logs you out.
-- Multi-file signing has not been retested with Build 34 (it worked with Build 33).
 - Ad-hoc signed and **not notarized**: macOS may ask for approval in System Settings → Privacy & Security on first launch.
 - Offline XCTest suites pass on arm64 and x86_64; universal bundle verification passes.
 
