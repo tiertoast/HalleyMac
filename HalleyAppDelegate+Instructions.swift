@@ -170,9 +170,15 @@ extension HalleyAppDelegate {
                     event: "signature.instructions_recognized")
                 #endif
             } catch let diagnostic as HalleyLocalSignatureError {
-                // Solo un codice costante: mai URL, PIN o parametri.
+                // Solo un codice costante: mai URL, PIN o parametri. La struttura
+                // (misure e conteggi, nessun valore) va in un file a parte per
+                // riconoscere formati nuovi, come la firma di più file.
+                let saved = HalleyInstructionShape.save(HalleyInstructionShape.describe(
+                    instructionText, host: record.invocation.host, code: diagnostic.code))
+                if saved != nil { log("signature.local.shape_saved") }
                 cancelUnregisteredSession(id,
-                    message: "Istruzioni firma non compatibili [\(diagnostic.code)]. Nessuna operazione eseguita.",
+                    message: "Istruzioni firma non compatibili [\(diagnostic.code)]. Nessuna operazione eseguita." +
+                        (saved != nil ? " La struttura delle istruzioni, senza PIN né indirizzi, è nei registri di HalleyMac (cartella «Istruzioni-firma»)." : ""),
                     event: "signature.local.invalid")
             } catch let signatureError as HalleySignatureError {
                 // I messaggi di errore sono fissi, senza URL, PIN o parametri.

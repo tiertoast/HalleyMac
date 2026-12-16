@@ -17,7 +17,7 @@ final class HalleyEventLogger {
         "cache.cleanup.completed", "cache.cleanup.failed", "cache.state_save_failed",
         "cades.cleanup.completed", "cades.cleanup.failed",
         "signature.local.accepted", "signature.local.state_saved", "signature.local.state_not_saved",
-        "signature.local.stopped", "signature.local.invalid",
+        "signature.local.stopped", "signature.local.invalid", "signature.local.shape_saved",
         "word.monitor_started", "word.monitor_seen_open", "word.monitor_closed_stable",
         "word.monitor_transient_retry",
         "word.monitor_no_open", "word.monitor_permission_or_error",

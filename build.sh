@@ -54,7 +54,7 @@ for ARCH in "${ARCHS[@]}"; do
 echo "Compilazione $ARCH..."
 xcrun swiftc -target "${ARCH}-apple-macosx${MIN_MACOS}" -O ${SIGNUM_SWIFT_FLAGS[@]+"${SIGNUM_SWIFT_FLAGS[@]}"} \
   -framework AppKit -framework Carbon -framework UserNotifications -framework Security \
-  HalleyCore.swift HalleySignatureCore.swift HalleySigningTransport.swift HalleyCAdESHTTPDiagnostics.swift HalleyCAdESReturnContext.swift HalleyCAdESReturnCoordinator.swift HalleyCAdESUploadState.swift HalleyCAdESUploadKeychain.swift HalleyCAdESStorage.swift HalleyLocalSignatureInput.swift HalleySignumLocalValidation.swift HalleySignumBridgeStatus.swift HalleySigningSessionState.swift Tools/SignumBridge/Core/BridgeSessionProtocol.swift HalleySignumLocalCoordinator.swift HalleyUploadOutcome.swift HalleySessionRegistry.swift HalleySessionStatusSummary.swift HalleyLimitedDownload.swift \
+  HalleyCore.swift HalleySignatureCore.swift HalleySigningTransport.swift HalleyCAdESHTTPDiagnostics.swift HalleyCAdESReturnContext.swift HalleyCAdESReturnCoordinator.swift HalleyCAdESUploadState.swift HalleyCAdESUploadKeychain.swift HalleyCAdESStorage.swift HalleyLocalSignatureInput.swift HalleyInstructionShape.swift HalleySignumLocalValidation.swift HalleySignumBridgeStatus.swift HalleySigningSessionState.swift Tools/SignumBridge/Core/BridgeSessionProtocol.swift HalleySignumLocalCoordinator.swift HalleyUploadOutcome.swift HalleySessionRegistry.swift HalleySessionStatusSummary.swift HalleyLimitedDownload.swift \
   HalleyMidnightReminderPolicy.swift \
   HalleyProtectedOperation.swift \
   HalleyOperationKeychain.swift HalleyDocumentStore.swift \
