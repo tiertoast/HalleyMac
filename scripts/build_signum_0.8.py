@@ -174,11 +174,11 @@ def main():
         if evidence['files'][str(provider)]['sha256'] != sha(provider): raise ValueError('Provider changed after inventory')
         provenance['provider_evidence'] = evidence
     (resources / 'CAdESBuildProvenance.json').write_text(json.dumps(provenance, indent=2) + '\n')
-    info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
-    info['HalleyCAdESReturnExperimental'] = True
-    info.pop('HalleyHardwareLocalOnly', None)
-    info['HalleyCloudRequestsEnabled'] = True
-    (app / 'Contents/Info.plist').write_bytes(plistlib.dumps(info))
+    # Niente percorsi della macchina di build (es. /Users/<nome>/...) nei binari:
+    # le informazioni di debug degli helper li contengono. strip -S toglie solo
+    # quelle, i simboli necessari al collegamento restano.
+    for binary in [app / 'Contents/MacOS/HalleyMac'] + sorted(helpers.iterdir()) + sorted((app / 'Contents/Frameworks').iterdir()):
+        run(['/usr/bin/xcrun', 'strip', '-S', binary])
     for binary in sorted((app / 'Contents/Frameworks').iterdir()) + sorted(helpers.iterdir()):
         run(['/usr/bin/codesign', '--force', '--sign', '-', binary])
     run(['/usr/bin/codesign', '--force', '--sign', '-', app])
