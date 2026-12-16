@@ -11,7 +11,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 SIGNUM_COMMIT = '09316e046a4dd101ce74410a6eeccee6911d4783'
-HALLEY_BASE = '57fe17a8d7fbaa7aa5a0bdb2d65a978706687770'
+HALLEY_BASE = 'd3b12ac856ed32735ffe062a8973b4cb9510ca02'
 # App universale: Apple Silicon e Intel. Il prefisso nativo e l'helper di verifica
 # devono contenere entrambe (merge_universal_prefix_0.8.py, build_pades_native_0.8.sh).
 ARCHS = ['arm64', 'x86_64']

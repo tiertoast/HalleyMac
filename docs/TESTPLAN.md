@@ -136,7 +136,7 @@ Per la tranche di integrazione saranno necessari test reali su due o tre documen
 
 ## Collaudo concluso — 0.5.2 Beta Build 19 (12 ottobre 2026)
 
-L'autore ha confermato i cinque test di accessibilità sulla [PR #17](https://github.com/tiertoast/HalleyMac/pull/17) e il collaudo definitivo della Build 19 (compilazione, avvio, installazione dal DMG e flusso Word/Halley). La [Release v0.5.2-beta](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) risulta pubblicata con checksum SHA-256. I controlli seguenti restano ripetibili nelle successive release; non rappresentano una certificazione di tutte le versioni macOS.
+L'autore ha confermato i cinque test di accessibilità sulla PR #17 e il collaudo definitivo della Build 19 (compilazione, avvio, installazione dal DMG e flusso Word/Halley). La [Release v0.5.2-beta](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) risulta pubblicata con checksum SHA-256. I controlli seguenti restano ripetibili nelle successive release; non rappresentano una certificazione di tutte le versioni macOS.
 
 1. Dal codice sorgente di `v0.5.2-beta` (o dalla revisione definitiva del rilascio) eseguire `bash ./build.sh`, i test offline e `codesign --verify --deep --strict --verbose=2 dist/HalleyMac.app`.
 2. Controllare `CFBundleShortVersionString=0.5.2`, `CFBundleVersion=19`, binario `arm64` e `LC_BUILD_VERSION minos 12.0`.

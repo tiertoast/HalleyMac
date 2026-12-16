@@ -2,6 +2,8 @@
 
 **Italiano** · [English](ROADMAP.en.md)
 
+> **Nota:** i numeri di issue e PR citati prima del 16 dicembre 2026 si riferiscono al repository originale, non pubblico; qui restano come riferimento storico. Gli hash dei commit sono quelli della storia attuale.
+
 ## Stato attuale — 0.8.1 Beta · Build 33
 
 - [x] Signum/OpenSC CAdES, verifica CMS e restituzione a Halley Cloud (0.8.0 Build 26).
@@ -49,16 +51,16 @@ Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzat
 - [x] Test di recupero dopo riavvio, cancellazioni parziali e file creati da versioni precedenti.
 - [x] Nessuna cancellazione automatica dei documenti precedenti alla gestione degli stati.
 
-## [0.5.1 — Notifiche e manutenzione](https://github.com/tiertoast/HalleyMac/issues/12) (Build 17, pubblicata l'11 ottobre 2026)
+## 0.5.1 — Notifiche e manutenzione (Build 17, pubblicata l'11 ottobre 2026)
 - [x] Notifica nativa di ricezione confermata: attiva di default, senza suoni, testo generico e autorizzazione gestita da macOS.
 - [x] Preferenza per disattivare/riattivare le notifiche.
 - [x] Volume DMG con icona standard macOS; icona dell'app e scena Finder conservate.
 - [x] Separazione dei componenti per notifiche e registro diagnostico; filtro degli eventi e codice d'errore AppleScript verificabile.
 - [x] Compilazione locale, test offline, notifiche ON/OFF, DMG e regressione Word/Halley superati; merge su `main` effettuato.
 - [x] Conservati gli avvisi di errore e l'invio manuale; nessuna notifica di successo in caso di esito incerto.
-- [x] Merge della [PR #10](https://github.com/tiertoast/HalleyMac/pull/10): PolyForm Noncommercial 1.0.0, copyright, finestra Informazioni con link alla licenza, file LICENSE/NOTICE nel bundle e documentazione bilingue.
+- [x] Merge della PR #10: PolyForm Noncommercial 1.0.0, copyright, finestra Informazioni con link alla licenza, file LICENSE/NOTICE nel bundle e documentazione bilingue.
 - [x] Test locale della build e DMG con licenza e «Informazioni» superato; scansione cronologia Git con Gitleaks senza segnalazioni.
-- [x] Repository pubblico, ruleset `Protect main` attivo, tag annotato `v0.5.1-beta` e [pre-release con DMG e checksum](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta). [Issue #12](https://github.com/tiertoast/HalleyMac/issues/12) completata.
+- [x] Repository pubblico, ruleset `Protect main` attivo, tag annotato `v0.5.1-beta` e [pre-release con DMG e checksum](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta). Issue #12 completata.
 
 ### Build 18 — Correzione compatibilità macOS ✅ (12 ottobre 2026)
 - [x] Target Swift esplicito `arm64-apple-macosx12.0` e verifica del requisito Mach-O prima di firmare e creare il DMG.
@@ -66,10 +68,10 @@ Rilasciata il **10 ottobre 2026**. Include interfaccia nativa, DMG personalizzat
 - [x] Installazione reale dal DMG e flusso Word/Halley verificati su Mac mini Apple Silicon con macOS 27.0.1.
 - [x] [Release Build 18](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.1-beta.1) pubblicata; [note di rilascio](RELEASE_0.5.1_BUILD18.md) disponibili in italiano e inglese. Il funzionamento su tutte le versioni macOS 12+ resta da verificare.
 
-## [0.5.2 — Accessibilità](https://github.com/tiertoast/HalleyMac/issues/11) — Build 19 pubblicata il 12 ottobre 2026 ✅
-- [x] [PR #17](https://github.com/tiertoast/HalleyMac/pull/17) integrata in `main`: nomi/suggerimenti VoiceOver, stato della barra dei menu, ordine focus nelle finestre Informazioni e Impostazioni.
+## 0.5.2 — Accessibilità — Build 19 pubblicata il 12 ottobre 2026 ✅
+- [x] PR #17 integrata in `main`: nomi/suggerimenti VoiceOver, stato della barra dei menu, ordine focus nelle finestre Informazioni e Impostazioni.
 - [x] L'autore ha confermato i cinque test manuali: interfaccia, Tab/Shift-Tab, VoiceOver, contrasto/temi e flusso Word/Halley.
-- [x] [PR #18](https://github.com/tiertoast/HalleyMac/pull/18) integrata: **0.5.2 Beta Build 19**, requisito binario macOS 12.0 verificato e packaging DMG dedicato.
+- [x] PR #18 integrata: **0.5.2 Beta Build 19**, requisito binario macOS 12.0 verificato e packaging DMG dedicato.
 - [x] Installazione dal DMG Build 19, compilazione e flusso Word/Halley collaudati dall'autore; checksum locale riferito come verificato.
 - [x] [Release v0.5.2-beta](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) pubblicata con installer, digest SHA-256 e [note bilingui](RELEASE_0.5.2.md). Compatibilità pratica con tutte le versioni macOS 12+ ancora da documentare.
 
@@ -91,11 +93,11 @@ La 0.6.0 introduce **fino a tre documenti Halley in lavorazione simultanea**, ci
 
 ## 0.6.x — Hardening, compatibilità e rifinitura
 
-Storico. Le prove di affidabilità ancora aperte sono riportate in «Stato attuale»; la compatibilità resta nella [issue #3](https://github.com/tiertoast/HalleyMac/issues/3).
+Storico. Le prove di affidabilità ancora aperte sono riportate in «Stato attuale»; la compatibilità resta nella [issue #1](https://github.com/tiertoast/HalleyMac/issues/1).
 
 ### [0.6.1 Beta · Build 21](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta) — pubblicata il 13 ottobre 2026 ✅
 
-**Pubblicata e verificata su GitHub:** integrate [PR #29](https://github.com/tiertoast/HalleyMac/pull/29) (funzionalità) e [PR #30](https://github.com/tiertoast/HalleyMac/pull/30) (Build 21 e packaging). Tag annotato `v0.6.1-beta` sul commit `cc5aa4e14406d7efdb6128c2a078e7677e2a8d25`; disponibili [DMG, checksum e note](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta). L'autore ha confermato sei suite offline, compilazione macOS, invio standard, disconnessione **prima** di chiudere Word, contatori distinti, grafica Chiaro/Scuro, archiviazione reversibile e aggiornamento delle copie dopo pulizia. [Piano test e limiti Beta](TESTPLAN_0.6.1.md).
+**Pubblicata e verificata su GitHub:** integrate PR #29 (funzionalità) e PR #30 (Build 21 e packaging). Tag annotato `v0.6.1-beta` sul commit `1e1f5304e59d33fb7ddbea7678d0958eb0da47ca`; disponibili [DMG, checksum e note](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta). L'autore ha confermato sei suite offline, compilazione macOS, invio standard, disconnessione **prima** di chiudere Word, contatori distinti, grafica Chiaro/Scuro, archiviazione reversibile e aggiornamento delle copie dopo pulizia. [Piano test e limiti Beta](TESTPLAN_0.6.1.md).
 - [x] **Disconnessione prima della chiusura Word:** copia RTF conservata, stato invio incerto e nessun retry (confermato dall'autore); test offline timeout/connessione e HTTP/ACK superati.
 - [ ] **Perdita di rete durante una POST già in corso:** prova separata ancora aperta; conservare copia e stato `attempted`, mai ripetere la POST senza verifica.
 - [ ] **Portachiavi negato, bloccato o non disponibile:** niente POST non protette; RTF sempre recuperabile, controlli su record Keychain obsoleti.
@@ -113,7 +115,7 @@ Storico. Le prove di affidabilità ancora aperte sono riportate in «Stato attua
 - [x] ~~Notifiche native per gli errori~~: valutate e scartate (vedi «Stato attuale»). Diagnostica senza URL, nrec o nomi degli atti mantenuta.
 - [ ] Valutare firma Developer ID e notarizzazione Apple, mantenendo supportata la compilazione locale.
 
-## [0.7.x — Studio di fattibilità della firma digitale](https://github.com/tiertoast/HalleyMac/issues/5) ✅ superato dalla 0.8
+## 0.7.x — Studio di fattibilità della firma digitale ✅ superato dalla 0.8
 - [x] Flusso Windows studiato su documenti di prova autorizzati.
 - [x] Middleware: OpenSC con Signum, worker PKCS#11 isolato.
 - [x] Formato CAdES attached e restituzione a Halley con lo stesso multipart del plugin Windows.

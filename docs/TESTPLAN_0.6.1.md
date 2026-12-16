@@ -1,6 +1,6 @@
 # Piano di verifica HalleyMac 0.6.1 — Affidabilità degli invii
 
-**Stato:** **[0.6.1 Beta · Build 21 pubblicata](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta)** il 13 ottobre 2026. Integrate [PR #29](https://github.com/tiertoast/HalleyMac/pull/29) e [PR #30](https://github.com/tiertoast/HalleyMac/pull/30). Tag annotato sul commit di rilascio e **DMG + checksum presenti**; la 0.6.0 rimane disponibile come versione precedente.
+**Stato:** **[0.6.1 Beta · Build 21 pubblicata](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta)** il 13 ottobre 2026. Integrate PR #29 e PR #30. Tag annotato sul commit di rilascio e **DMG + checksum presenti**; la 0.6.0 rimane disponibile come versione precedente.
 
 ## Checklist storica della pubblicazione 0.6.1 Beta · Build 21
 

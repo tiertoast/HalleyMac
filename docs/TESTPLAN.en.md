@@ -114,7 +114,7 @@ Controller integration will require authorized on-device tests with two or three
 
 ## Completed acceptance — 0.5.2 Beta Build 19 (2026-10-12)
 
-The author confirmed all five accessibility tests on [PR #17](https://github.com/tiertoast/HalleyMac/pull/17) and final Build 19 testing (compilation, launch, DMG installation and Word/Halley workflow). The [v0.5.2-beta Release](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) has been published with SHA-256 checksums. Keep the following steps for regression testing; they do not certify all macOS versions.
+The author confirmed all five accessibility tests on PR #17 and final Build 19 testing (compilation, launch, DMG installation and Word/Halley workflow). The [v0.5.2-beta Release](https://github.com/tiertoast/HalleyMac/releases/tag/v0.5.2-beta) has been published with SHA-256 checksums. Keep the following steps for regression testing; they do not certify all macOS versions.
 
 1. Build from `v0.5.2-beta` (or the exact released source revision) using `bash ./build.sh`, offline tests and `codesign --verify --deep --strict --verbose=2 dist/HalleyMac.app`.
 2. Check `CFBundleShortVersionString=0.5.2`, `CFBundleVersion=19`, architecture `arm64` and `LC_BUILD_VERSION minos 12.0`.

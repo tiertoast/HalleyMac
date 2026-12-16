@@ -6,7 +6,7 @@ Nessuna firma di documenti, POST Halley, lettura di PIN o enumerazione di token/
 ## Provenienza
 
 - Repository completo: `~/Developer/HalleyMac`, branch locale `experimental/cades-signum-0.7`.
-- Base remota ed export: `f99e2f1d79cecd77ebfcd4d4e205fe84b51fb179`.
+- Base remota ed export: `196af7f53e7551b39ddf46ef82b944591d3392f2`.
 - I 20 file nuovi/diversi dell'export sono stati ricostruiti sopra la base, senza applicare le patch storiche. Le copie in `HalleyMac-Indagine` restano intatte.
 - `CADES_RECONSTRUCTION_2026-10-16.json` conserva gli hash della base e dell'export per ciascun file importato.
 - Signum recuperato da `https://github.com/tiertoast/Signum`, commit `be84a1e44f3b0bbe41bee9a2f46dbed36342ab70`, in `~/Developer/Signum`. Non si presume che coincida con la revisione usata sul Mac mini.
