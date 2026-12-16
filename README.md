@@ -1,8 +1,25 @@
-# HalleyMac
+<div align="center">
+  <p><img src="docs/assets/halleymac-readme-icon.svg" alt="HalleyMac — la cometa" width="182" height="182"></p>
+  <h1>HalleyMac</h1>
+  <p><strong>Halley sul Mac. Semplicemente nativo.</strong></p>
+  <p>Client macOS non ufficiale per Halley: documenti in Word e firma digitale, dalla barra dei menu.<br>
+  Word · CAdES · cofirma · firma di più file</p>
+  <p>
+    <a href="LICENSE"><img alt="Licenza: PolyForm Noncommercial 1.0.0" src="https://img.shields.io/badge/license-PolyForm%20NC%201.0.0-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
+    <a href="docs/BUILD_26.md"><img alt="Swift e AppKit" src="https://img.shields.io/badge/built%20with-Swift%20%2B%20AppKit-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
+    <a href="docs/BUILD_26.md"><img alt="macOS 12+, firma macOS 13+" src="https://img.shields.io/badge/platform-macOS%2012%2B-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
+    <a href="docs/ROADMAP.md"><img alt="Apple Silicon e Intel" src="https://img.shields.io/badge/architecture-Apple%20Silicon%20%7C%20Intel-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
+  </p>
+  <p>
+    <a href="CHANGELOG.md"><img alt="Versione corrente 0.8.1 Build 33" src="https://img.shields.io/badge/main-0.8.1%20%7C%20Build%2033-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
+    <a href="https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta"><img alt="Ultima release 0.6.1 Beta Build 21" src="https://img.shields.io/badge/release-0.6.1%20Beta%20%7C%20Build%2021-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
+    <a href="docs/SIGNUM_MIGRATION_0.8.md"><img alt="Firma CAdES con PKCS#11" src="https://img.shields.io/badge/signing-CAdES%20%C2%B7%20PKCS%2311-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
+  </p>
+  <p><strong><a href="https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta">Scarica HalleyMac 0.6.1 Beta — Build 21</a></strong><br>
+  <a href="docs/ROADMAP.md">Roadmap</a> · <a href="CHANGELOG.md">Novità</a> · <a href="docs/BUILD_26.md">Compilazione</a> · <a href="README.en.md">English</a></p>
+</div>
 
-**Italiano** · [English](README.en.md)
-
-**Client macOS indipendente per documenti Word e firma CAdES negli ambienti web Halley.**
+---
 
 **Versione corrente su `main`: HalleyMac 0.8.1 · Build 33 · universale Apple Silicon e Intel (Daily Driver privato).**
 Firma CAdES con Signum 0.7 Beta e **OpenSC**, una sola finestra per certificato/PIN e consenso «Firma e carica». Il ciclo Halley Cloud → firma → restituzione è stato verificato dallo sviluppatore sulla Build 26; dalla Build 33 si possono firmare **più documenti insieme** dal gestionale, con una sola conferma. Nessuna nuova release pubblicata.

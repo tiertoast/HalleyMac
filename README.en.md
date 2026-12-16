@@ -1,14 +1,31 @@
-# HalleyMac
+<div align="center">
+  <p><img src="docs/assets/halleymac-readme-icon.svg" alt="HalleyMac — the comet" width="182" height="182"></p>
+  <h1>HalleyMac</h1>
+  <p><strong>Halley on the Mac. Simply native.</strong></p>
+  <p>An unofficial macOS client for Halley: Word documents and digital signatures, from the menu bar.<br>
+  Word · CAdES · co-signing · multi-file signing</p>
+  <p>
+    <a href="LICENSE"><img alt="License: PolyForm Noncommercial 1.0.0" src="https://img.shields.io/badge/license-PolyForm%20NC%201.0.0-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
+    <a href="docs/BUILD_26.md"><img alt="Built with Swift and AppKit" src="https://img.shields.io/badge/built%20with-Swift%20%2B%20AppKit-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
+    <a href="docs/BUILD_26.md"><img alt="macOS 12+, signing macOS 13+" src="https://img.shields.io/badge/platform-macOS%2012%2B-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
+    <a href="docs/ROADMAP.en.md"><img alt="Apple Silicon and Intel" src="https://img.shields.io/badge/architecture-Apple%20Silicon%20%7C%20Intel-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
+  </p>
+  <p>
+    <a href="CHANGELOG.en.md"><img alt="Current source 0.8.1 Build 33" src="https://img.shields.io/badge/main-0.8.1%20%7C%20Build%2033-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
+    <a href="https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta"><img alt="Latest release 0.6.1 Beta Build 21" src="https://img.shields.io/badge/release-0.6.1%20Beta%20%7C%20Build%2021-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
+    <a href="docs/SIGNUM_MIGRATION_0.8.md"><img alt="CAdES signing with PKCS#11" src="https://img.shields.io/badge/signing-CAdES%20%C2%B7%20PKCS%2311-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
+  </p>
+  <p><strong><a href="https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta">Download HalleyMac 0.6.1 Beta — Build 21</a></strong><br>
+  <a href="docs/ROADMAP.en.md">Roadmap</a> · <a href="CHANGELOG.en.md">Changelog</a> · <a href="docs/BUILD_26.md">Building</a> · <a href="README.md">Italiano</a></p>
+</div>
+
+---
 
 **Current source on `main`: HalleyMac 0.8.1 · Build 33 · universal Apple Silicon and Intel (private Daily Driver).**
 CAdES signing uses pinned Signum 0.7 Beta and OpenSC with one HalleyMac window for certificate selection, secure PIN entry and consent to sign/upload. The developer reports successful Build26 signing and return to Halley Cloud; since Build 33 **several documents can be signed together** from the gestionale with one confirmation. No new public release is published.
 
 The app targets macOS 12; Signum signing requires macOS 13+. The bundle ID remains separate from 0.7. See [Build26 source build, dependencies, tests and rollback](docs/BUILD_26.md) (Italian). Historical release links below refer to 0.6.1, not Build26.
 
-
-[Italiano](README.md) · **English**
-
-**Independent macOS companion for editing RTF documents in Halley web environments.**
 
 **Latest release: 0.6.1 Beta · Build 21** — [Download DMG](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.1-beta/HalleyMac-0.6.1-beta-build21-arm64.dmg) · [SHA-256 checksum](https://github.com/tiertoast/HalleyMac/releases/download/v0.6.1-beta/DMG_SHA256SUMS.txt) · [Release notes](docs/RELEASE_0.6.1.md)
 
