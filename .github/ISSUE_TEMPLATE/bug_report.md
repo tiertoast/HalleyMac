@@ -9,9 +9,11 @@ Describe the unexpected behavior without including real documents or confidentia
 
 ## Environment / Ambiente
 - HalleyMac version and build / Versione e build:
+- Mac: Apple Silicon / Intel
 - macOS version / Versione macOS:
 - Microsoft Word version / Versione Word:
 - Browser and version / Browser e versione:
+- Signing only / Solo firma: OpenSC version, token type / versione OpenSC, tipo di token:
 
 ## Steps to reproduce / Passaggi
 1.

@@ -1,16 +1,30 @@
 # Roadmap
 
-## Current status — 0.8.0 Build 26 (private)
+## Current status — 0.8.1 Beta · Build 33
 
-- [x] Signum/OpenSC CAdES, CMS verification and Halley Cloud return.
-- [x] One certificate/PIN/“Sign and upload” window, real-world cycle developer-confirmed.
-- [x] Source consolidated on `main`, no 0.8.0 GitHub Release.
-- [ ] Test other Macs/OpenSC, separate CNS cards, token/network failures.
-- [ ] Visual polish deferred; Halley Web PIN reuse not implemented.
+- [x] Signum/OpenSC CAdES, CMS verification and Halley Cloud return (0.8.0 Build 26).
+- [x] Co-signing of already signed `.p7m` files; the PIN entered in Halley is reused (0.8.1).
+- [x] Reorganised signing window: «Riprova» (retry) when no token is connected, last certificate preselected.
+- [x] «Firme CAdES recenti» menu and copies in `Firme-CAdES`, cleaned up according to Preferences.
+- [x] **Signing several files from the gestionale** (Build 33): one window and one confirmation, sequential signatures, a single upload to Halley. Developer-tested on two protocol PDFs on December 16, 2026.
+- [x] Universal Apple Silicon and Intel app; XCTest suites on both architectures.
+- [ ] **Intel test with a real token**: 0.8.1 ships as a universal Beta without it; launch, download and the “no token” message are already verified on Intel.
+- [ ] Multi-file signing of protocol `.p7m` attachments: Halley currently fails server-side before calling the plugin; to retry in other procedures.
+- [ ] Other Macs/OpenSC and separate CNS cards.
 
 [Build 26](BUILD_26.md) · [Signum/OpenSC contract](SIGNUM_MIGRATION_0.8.md) (Italian). The 0.6.x milestones below are historical.
 
-**[0.6.1 Beta · Build 21](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta)** is the latest published pre-release. It improves upload receipt checks, distinguishes menu states and introduces reversible archived notices. [0.6.0 Beta · Build 20](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.0-beta) remains available. In-flight network interruption, denied Keychain and separate tenant-host testing remain on the Beta roadmap.
+### Reliability still to test (from former issue #4)
+- [ ] Network loss during an in-flight POST (RTF and CAdES): copy and `attempted` state kept, no retry.
+- [ ] Denied, locked or unavailable Keychain: no unprotected POST, document always recoverable.
+- [ ] Forced quit of HalleyMac in critical phases (before and after `attempted`): no duplicate upload.
+- [ ] Two distinct Halley tenants at once, given authorized access to a second one.
+- [ ] Expired Halley session or midnight reset: recovery without repeated POSTs.
+- [ ] Token failures while signing (removal, blocked PIN).
+
+**Decided:** no system notifications for errors (former issue #2). Errors and uncertain outcomes stay in explicit in-app alerts, so an uncertain upload never looks finished.
+
+[0.6.1 Beta · Build 21](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta) is the last release before digital signatures.
 
 ## 0.5.0 — Native macOS UI and document safeguards ✅ Released 2026-10-10
 - [x] Original blue/purple comet app icon and monochrome menu bar template.
@@ -66,7 +80,7 @@ Version 0.6.0 supports up to **three concurrent Halley document operations**, ea
 
 ## 0.6.x — Reliability, compatibility and UI polish
 
-Open tracking: [issue #4](https://github.com/tiertoast/HalleyMac/issues/4) (reliability), [#3](https://github.com/tiertoast/HalleyMac/issues/3) (compatibility) and [#2](https://github.com/tiertoast/HalleyMac/issues/2) (optional error notifications).
+Historical. Open reliability tests are listed under “Current status”; compatibility stays in [issue #3](https://github.com/tiertoast/HalleyMac/issues/3).
 
 ### [0.6.1 Beta · Build 21](https://github.com/tiertoast/HalleyMac/releases/tag/v0.6.1-beta) — released October 13, 2026 ✅
 
@@ -85,14 +99,14 @@ Open tracking: [issue #4](https://github.com/tiertoast/HalleyMac/issues/4) (reli
 - [ ] **Expired operation and midnight web-session reset:** the author reports that Halley web resets sessions at **00:00** and requires re-login. Never assume that an old nrec is still valid or retry an uncertain POST; investigate with dummy documents.
 - [ ] **macOS/Word/browser matrix**, VoiceOver, keyboard, Light/Dark, increased contrast and reduced transparency.
 - [ ] **Optional Liquid Glass after design review only:** the decorative glass surface around Preferences buttons was removed at the author's request. Future selective use on macOS 26+ must preserve a native AppKit fallback on macOS 12–25.
-- [ ] Consider native failure notifications only where useful, maintaining privacy-preserving event logs without tenant hostnames, nrec or act titles.
+- [x] ~~Native failure notifications~~: evaluated and dropped (see “Current status”). Privacy-preserving logs without tenant hostnames, nrec or act titles kept.
 - [ ] Evaluate Developer ID signing and Apple notarization while maintaining local source builds.
 
-## [0.7.x — Digital signature feasibility](https://github.com/tiertoast/HalleyMac/issues/5) (research, separate module)
-- [ ] Observe original Windows signature workflow with authorized dummy documents.
-- [ ] Confirm smart-card/Bit4id middleware compatibility on the target macOS versions.
-- [ ] Determine PDF/CAdES/PAdES contracts and secure round-trip to Halley.
-- [ ] Never store PINs or private keys; isolate signing from document editing.
+## [0.7.x — Digital signature feasibility](https://github.com/tiertoast/HalleyMac/issues/5) ✅ superseded by 0.8
+- [x] Windows workflow studied on authorized test documents.
+- [x] Middleware: OpenSC with Signum, isolated PKCS#11 worker.
+- [x] Attached CAdES and return to Halley with the same multipart as the Windows plugin.
+- [x] PIN never stored or logged; signing kept separate from document editing.
 
 ## 1.0 — Internal stable release
 - [ ] Regression tests and recovery procedures complete.

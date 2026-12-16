@@ -38,7 +38,9 @@ struct HalleyCAdESReturnContext {
     // non appartengono al protocollo di ritorno. Il parser batch Windows piu'
     // restrittivo non deve bloccare una firma Signum gia' riuscita.
     // Estrarre soltanto i campi critici, una volta sola e prima dell'eventuale fdele.
-    private static func essentialFields(_ raw: String, host: String)
+    // listItem: firma di più file. arg1 è allora l'elenco .tmp e il documento
+    // è la voce dell'elenco, già validata da HalleyLocalSignatureBatchInput.
+    private static func essentialFields(_ raw: String, host: String, listItem: URL? = nil)
         throws -> (recordID: String, pdfURL: URL, arg5: String, arg8: String) {
         guard HalleyHostPolicy.accepts(host), !raw.isEmpty, raw.utf8.count <= 32 * 1024 else {
             throw Failure.invalidSigningInstructions
@@ -103,12 +105,24 @@ struct HalleyCAdESReturnContext {
               component.user == nil, component.password == nil,
               component.query == nil, component.fragment == nil,
               component.path.hasPrefix("/halley/"),
-              HalleySignatureSourceKind.of(component.path) != nil,
+              listItem == nil ? HalleySignatureSourceKind.of(component.path) != nil
+                              : component.path.lowercased().hasSuffix(".tmp"),
               !component.path.contains(".."), !component.path.contains("\\"),
               !["%2e", "%2f", "%5c", "%25"].contains(where: {
                   component.percentEncodedPath.lowercased().contains($0)
               }),
-              let pdfURL = component.url else { throw Failure.invalidSigningInstructions }
+              let argumentURL = component.url else { throw Failure.invalidSigningInstructions }
+        let pdfURL: URL
+        if let listItem {
+            guard let item = URLComponents(url: listItem, resolvingAgainstBaseURL: false),
+                  item.scheme?.lowercased() == "https", item.host?.lowercased() == host.lowercased(),
+                  item.port == nil, item.query == nil, item.fragment == nil,
+                  item.path.hasPrefix("/halley/"), !item.path.contains(".."),
+                  HalleySignatureSourceKind.of(item.path) != nil else { throw Failure.invalidSigningInstructions }
+            pdfURL = listItem
+        } else {
+            pdfURL = argumentURL
+        }
         guard let arg5, !arg5.isEmpty, let arg8, !arg8.isEmpty else {
             throw Failure.missingDestination
         }
@@ -196,6 +210,54 @@ struct HalleyCAdESReturnContext {
         }
     }
 
+    // Firma di più file: quale controllo di resolve rifiuta un documento.
+    // Solo codici e sì/no, mai valori, nomi, host o percorsi.
+    static func batchRejectionCode(instructions: String, invocation: String,
+                                   signedFilename: String, listItem: URL) -> String {
+        func bit(_ value: Bool) -> String { value ? "1" : "0" }
+        guard let origin = try? HalleyInvocation.parse(invocation) else { return "INVOCAZIONE" }
+        let fields: (recordID: String, pdfURL: URL, arg5: String, arg8: String)
+        do { fields = try essentialFields(instructions, host: origin.host, listItem: listItem) }
+        catch Failure.missingDestination { return "MANCA_ARG5_O_ARG8" }
+        catch {
+            let plain = (try? essentialFields(instructions, host: origin.host)) != nil
+            return "CAMPI LISTITEM_OK=\(bit(HalleySignatureSourceKind.of(listItem.path) != nil)) SINGOLO_OK=\(bit(plain))"
+        }
+        let arg5 = fields.arg5
+        let source = fields.pdfURL.path.split(separator: "/")
+        let env = source.count >= 3 ? String(source[2]) : ""
+        let slash = arg5.lastIndex(of: "/")
+        let arg5Dir = slash.map { String(arg5[...$0]) } ?? ""
+        let docDir = serverFolder(of: fields.pdfURL)
+        var parts = [
+            "NOME_OK=\(bit(HalleySigningMultipartWriter.validFilename(signedFilename)))",
+            "PDF_SEGMENTI=\(source.count) PDF_HALLEY_HT1=\(bit(source.count >= 2 && source[0] == "halley" && source[1] == "ht1"))",
+            "ARG5_FIDATO=\(bit(trustedServerPath(arg5, environment: env)))",
+            "ARG5_VALIDO=\(bit(HalleySigningMultipartWriter.validDestination(arg5)))",
+            "ARG5_PUNTO=\(bit(arg5.hasSuffix("."))) ARG5_BARRA=\(bit(arg5.hasSuffix("/"))) ARG8_ZERO=\(bit(fields.arg8.contains("0")))",
+            "DEST_FIDATA=\(bit(trustedServerPath(arg5Dir + signedFilename, environment: env)))",
+            "CARTELLA_UGUALE=\(bit(arg5Dir == docDir)) SENZA_MAIUSC=\(bit(arg5Dir.lowercased() == docDir.lowercased()))",
+            "CARTELLE_SEGMENTI=\(arg5Dir.split(separator: "/").count)/\(docDir.split(separator: "/").count)"
+        ]
+        do {
+            _ = try resolve(instructions: instructions, invocation: invocation,
+                            signedFilename: signedFilename, listItem: listItem)
+            parts.append("ESITO=OK")
+        } catch let failure as Failure {
+            parts.append("ESITO=\(failure)")
+        } catch { parts.append("ESITO=ALTRO") }
+        return parts.joined(separator: " ")
+    }
+
+    /// "/halley//ht1/ente/X.pdf" -> "/ht1/ente/"
+    static func serverFolder(of url: URL) -> String {
+        var path = url.path
+        if path.hasPrefix("/halley/") { path = String(path.dropFirst("/halley".count)) }
+        while path.hasPrefix("//") { path.removeFirst() }
+        guard let slash = path.lastIndex(of: "/") else { return "" }
+        return String(path[...slash])
+    }
+
     // Il plugin Windows usa arg5 come percorso remoto fornito dal gestionale.
     // Non presupporre il prefisso /ht1/: il percorso della destinazione può
     // avere una radice diversa dal percorso HTTPS del PDF.
@@ -211,9 +273,10 @@ struct HalleyCAdESReturnContext {
         return components.dropLast().filter({ String($0) == environment }).count == 1
     }
 
-    static func resolve(instructions: String, invocation: String, signedFilename: String) throws -> Self {
+    static func resolve(instructions: String, invocation: String, signedFilename: String,
+                        listItem: URL? = nil) throws -> Self {
         let origin = try HalleyInvocation.parse(invocation)
-        let fields = try essentialFields(instructions, host: origin.host)
+        let fields = try essentialFields(instructions, host: origin.host, listItem: listItem)
         let arg5 = fields.arg5
         let arg8 = fields.arg8
         guard HalleySigningMultipartWriter.validFilename(signedFilename),
@@ -225,7 +288,16 @@ struct HalleyCAdESReturnContext {
         }
 
         let destination: String
-        if arg5.hasSuffix(".") {
+        if listItem != nil {
+            // Più file: arg5 nomina un solo file (osservato sia "<nome>.pdf" sia
+            // "<nome>." il 2026-12-16), ma la sua cartella coincide con quella di
+            // ogni documento sul server. Ogni .p7m torna in quella cartella col
+            // proprio nome, come nel ramo ordinario Windows; altrimenti nessun invio.
+            guard !arg5.hasSuffix("/"), String(arg5[...slash]) == serverFolder(of: fields.pdfURL) else {
+                throw Failure.unsafeDestination
+            }
+            destination = String(arg5[...slash]) + signedFilename
+        } else if arg5.hasSuffix(".") {
             // Forma osservata su Halley Cloud per PDF e .p7m (2026-12-15):
             // arg5 = "/ht1/<ente>/FTPCnnnnnn." e il client aggiunge l'estensione
             // del file firmato. Il nome firmato deve iniziare proprio con quel

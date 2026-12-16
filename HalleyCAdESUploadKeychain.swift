@@ -126,6 +126,37 @@ final class HalleyCAdESUploadKeychain {
         try markAttempted(current.sessionID)
     }
 
+    // Più file in un solo invio (come il plugin Windows: file-1…file-n).
+    // Stesso claim permanente host/nrec della firma singola: un nrec si invia
+    // una volta sola, qualunque sia il numero di file. Poi ogni record attempted.
+    func claimBatchAttempt(_ expected: [HalleyCAdESUploadRecord]) throws {
+        guard let first = expected.first, Set(expected.map(\.sessionID)).count == expected.count else {
+            throw problem(errSecParam)
+        }
+        for item in expected {
+            guard let current = try load(item.sessionID), current.canStartNewUpload,
+                  current.host == first.host, current.recordID == first.recordID,
+                  current.host == item.host, current.recordID == item.recordID,
+                  current.signedSHA256 == item.signedSHA256,
+                  current.signedBytes == item.signedBytes else { throw problem(errSecParam) }
+        }
+        let identity = Data((first.host + "\n" + first.recordID).utf8)
+        let account = "attempt-" + SHA256.hash(data: identity).map { String(format: "%02x", $0) }.joined()
+        var claim: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service, kSecAttrAccount as String: account,
+            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
+            kSecValueData as String: Data(first.sessionID.uuidString.utf8)]
+        let status = SecItemAdd(claim as CFDictionary, nil)
+        guard status == errSecSuccess else { throw problem(status) }
+        claim.removeValue(forKey: kSecValueData as String)
+        claim.removeValue(forKey: kSecAttrAccessible as String)
+        claim[kSecReturnData as String] = true
+        var result: CFTypeRef?
+        guard SecItemCopyMatching(claim as CFDictionary, &result) == errSecSuccess,
+              result as? Data == Data(first.sessionID.uuidString.utf8) else { throw problem(errSecDecode) }
+        for item in expected { try markAttempted(item.sessionID) }
+    }
+
     func saveOutcome(_ id: UUID, outcome: HalleySigningUploadOutcome) throws {
         guard var record = try load(id) else { throw problem(errSecItemNotFound) }
         switch outcome {

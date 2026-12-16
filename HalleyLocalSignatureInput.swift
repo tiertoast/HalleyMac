@@ -94,6 +94,18 @@ struct HalleyLocalSignatureInput: CustomStringConvertible, CustomDebugStringConv
     var pdfURL: URL { sourceURL } // compatibilita' con il percorso PDF esistente
 
     static func parse(_ raw: String, host: String) throws -> Self {
+        let fields = try scan(raw, host: host)
+        let url = try safeSourceURL(fields.source, host: host)
+        guard let kind = HalleySignatureSourceKind.of(url.lastPathComponent) else {
+            throw HalleyLocalSignatureError.unsafePDF
+        }
+        return Self(recordID: fields.record, sourceURL: url, kind: kind,
+                    halleyPIN: fields.command.flatMap { pinFromWindowsCommand($0, sourceName: url.lastPathComponent) })
+    }
+
+    // Campi critici del comando funz=firma: nrec, arg1 (decodificato) e arg2 grezzo.
+    // Comune alla firma singola e a quella di più file.
+    static func scan(_ raw: String, host: String) throws -> (record: String, source: String, command: String?) {
         guard acceptsTenant(host) else { throw HalleyLocalSignatureError.invalidHost }
         guard !raw.isEmpty, raw.utf8.count <= 32 * 1024 else {
             throw HalleyLocalSignatureError.oversized
@@ -144,12 +156,7 @@ struct HalleyLocalSignatureInput: CustomStringConvertible, CustomDebugStringConv
         }
         guard seenFirma else { throw HalleyLocalSignatureError.invalidCommand }
         guard let source, !source.isEmpty else { throw HalleyLocalSignatureError.missingPDF }
-        let url = try safeSourceURL(source, host: host)
-        guard let kind = HalleySignatureSourceKind.of(url.lastPathComponent) else {
-            throw HalleyLocalSignatureError.unsafePDF
-        }
-        return Self(recordID: record, sourceURL: url, kind: kind,
-                    halleyPIN: command.flatMap { pinFromWindowsCommand($0, sourceName: url.lastPathComponent) })
+        return (record, source, command)
     }
 
     private static func acceptsTenant(_ host: String) -> Bool {
@@ -186,7 +193,7 @@ struct HalleyLocalSignatureInput: CustomStringConvertible, CustomDebugStringConv
     }
 
     // PDF da firmare oppure .p7m gia' firmato da cofirmare: nessun altro tipo.
-    private static func safeSourceURL(_ raw: String, host: String) throws -> URL {
+    static func safeSourceURL(_ raw: String, host: String) throws -> URL {
         guard let c = URLComponents(string: raw),
               c.scheme?.lowercased() == "https",
               c.host?.lowercased() == host.lowercased(),
