@@ -25,12 +25,21 @@ final class HalleyEventLogger {
         "word.monitor_unchanged_autosend", "word.monitor_modified_autosend"
     ]
 
+    static let fileName = "halleymac.log"
+    static let legacyFileName = "halley-0.5.0.log"
+
     init() {
         let folder = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Logs/HalleyMac", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        // Nome mantenuto per continuità con il registro della 0.5.0.
-        fileURL = folder.appendingPathComponent("halley-0.5.0.log")
+        fileURL = folder.appendingPathComponent(Self.fileName)
+        // Build 35: il registro si chiamava ancora come nella 0.5.0. Lo si rinomina
+        // una volta, così chi aggiorna non perde la cronologia degli eventi.
+        let legacy = folder.appendingPathComponent(Self.legacyFileName)
+        if !FileManager.default.fileExists(atPath: fileURL.path),
+           FileManager.default.fileExists(atPath: legacy.path) {
+            try? FileManager.default.moveItem(at: legacy, to: fileURL)
+        }
     }
 
     func createFileIfNeeded() {

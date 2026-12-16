@@ -11,7 +11,6 @@ extension HalleyCAdESUploadKeychain: HalleyCAdESReturnStore {}
 
 // Nessun punto di ingresso di rete nelle build normali/local-only.
 // Un'istanza per invio; URLSession trattiene il delegate fino a invalidazione.
-#if HALLEYMAC_CADES_RETURN_EXPERIMENTAL
 final class HalleyCAdESReturnCoordinator: NSObject, URLSessionDataDelegate, URLSessionTaskDelegate {
     private var response: HTTPURLResponse?
     private var received = Data()
@@ -212,4 +211,3 @@ final class HalleyCAdESReturnCoordinator: NSObject, URLSessionDataDelegate, URLS
         DispatchQueue.main.async { callback?(finalOutcome) }
     }
 }
-#endif

@@ -70,7 +70,7 @@ final class HalleyNotificationService: NSObject, UNUserNotificationCenterDelegat
             content.body = "Halley potrebbe chiudere le sessioni a mezzanotte. Salva e chiudi i documenti Word ancora in lavorazione per completare gli invii."
             // Solo informativa: niente suono e, soprattutto, nessuna POST.
             let request = UNNotificationRequest(
-                identifier: "it.local.halleymac.midnight.\(UUID().uuidString)",
+                identifier: "io.github.tiertoast.halleymac.midnight.\(UUID().uuidString)",
                 content: content, trigger: nil
             )
             self.center.add(request) { _ in }
@@ -105,7 +105,7 @@ final class HalleyNotificationService: NSObject, UNUserNotificationCenterDelegat
                              : "Il server Halley ha confermato la ricezione del documento."
         // Nessuna opzione .sound e nessun contenuto sensibile.
         let request = UNNotificationRequest(
-            identifier: "it.local.halleymac.upload.\(UUID().uuidString)",
+            identifier: "io.github.tiertoast.halleymac.upload.\(UUID().uuidString)",
             content: content,
             trigger: nil
         )
@@ -118,7 +118,7 @@ final class HalleyNotificationService: NSObject, UNUserNotificationCenterDelegat
                                 withCompletionHandler completionHandler:
                                 @escaping (UNNotificationPresentationOptions) -> Void) {
         let isMidnightReminder = notification.request.identifier.hasPrefix(
-            "it.local.halleymac.midnight."
+            "io.github.tiertoast.halleymac.midnight."
         )
         let enabled = isMidnightReminder
             ? HalleySettings.midnightReminderEnabled

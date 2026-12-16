@@ -38,21 +38,13 @@ if [ "$PLIST_MIN_MACOS" != "$MIN_MACOS" ]; then
   echo "ERRORE: LSMinimumSystemVersion ($PLIST_MIN_MACOS) diverso dal target ($MIN_MACOS)."
   exit 1
 fi
-# Esplicito opt-in SOLO a compile-time: build normale resta diagnostica e Word.
-SIGNUM_SWIFT_FLAGS=()
-if [[ "${HALLEYMAC_SIGNUM_LOCAL_TEST:-0}" == "1" ]]; then
-  SIGNUM_SWIFT_FLAGS=(-D HALLEYMAC_SIGNUM_LOCAL_TEST)
-fi
-if [[ "${HALLEYMAC_CADES_RETURN_EXPERIMENTAL:-0}" == "1" ]]; then
-  SIGNUM_SWIFT_FLAGS=(-D HALLEYMAC_SIGNUM_LOCAL_TEST -D HALLEYMAC_CADES_RETURN_EXPERIMENTAL)
-fi
 # App universale: un binario per Apple Silicon e uno per Intel, uniti con lipo.
 ARCHS=(arm64 x86_64)
 SLICE_DIR="$(mktemp -d)"
 trap 'rm -rf "$SLICE_DIR" ${ICON_TOOL_DIR:+"$ICON_TOOL_DIR"}' EXIT
 for ARCH in "${ARCHS[@]}"; do
 echo "Compilazione $ARCH..."
-xcrun swiftc -target "${ARCH}-apple-macosx${MIN_MACOS}" -O ${SIGNUM_SWIFT_FLAGS[@]+"${SIGNUM_SWIFT_FLAGS[@]}"} \
+xcrun swiftc -target "${ARCH}-apple-macosx${MIN_MACOS}" -O \
   -framework AppKit -framework Carbon -framework UserNotifications -framework Security \
   HalleyCore.swift HalleySignatureCore.swift HalleySigningTransport.swift HalleyCAdESHTTPDiagnostics.swift HalleyCAdESReturnContext.swift HalleyCAdESReturnCoordinator.swift HalleyCAdESUploadState.swift HalleyCAdESUploadKeychain.swift HalleyCAdESStorage.swift HalleyLocalSignatureInput.swift HalleyLocalSignatureBatch.swift HalleyInstructionShape.swift HalleySignumLocalValidation.swift HalleySignumBridgeStatus.swift HalleySigningSessionState.swift Tools/SignumBridge/Core/BridgeSessionProtocol.swift HalleySignumLocalCoordinator.swift HalleyUploadOutcome.swift HalleySessionRegistry.swift HalleySessionStatusSummary.swift HalleyLimitedDownload.swift \
   HalleyMidnightReminderPolicy.swift \
@@ -86,8 +78,4 @@ else
   codesign --force --deep --sign - "$APP"
 fi
 echo "App creata: $APP"
-if [[ "${HALLEYMAC_CADES_RETURN_EXPERIMENTAL:-0}" == "1" ]]; then
-  echo "Per il bundle completo Build26 usare scripts/build_signum_0.8.py; nessuna installazione automatica."
-else
-  echo "Compilazione completata. Per installare in /Applications: bash ./install.sh"
-fi
+echo "Per il pacchetto completo con la firma (Signum, OpenSC, helper) usare scripts/build_signum_0.8.py."

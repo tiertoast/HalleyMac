@@ -7,6 +7,8 @@ import Security
 // Solo identificativo Halley, host, hash e stato sono persistiti qui.
 final class HalleyCAdESUploadKeychain {
     static let shared = HalleyCAdESUploadKeychain()
+    // Nome storico del servizio, da non cambiare: conserva i blocchi anti-reinvio
+    // e gli invii da recuperare creati dalle versioni precedenti.
     private let service = "it.local.halleymac.cades-upload.v1"
 
     private func query(_ id: UUID) -> [String: Any] {

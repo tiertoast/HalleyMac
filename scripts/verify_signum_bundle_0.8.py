@@ -42,7 +42,7 @@ def audit(app):
     source = plistlib.loads((ROOT / 'Info.plist').read_bytes())
     assert info['CFBundleShortVersionString'] == source['CFBundleShortVersionString']
     assert info['CFBundleVersion'] == source['CFBundleVersion']
-    assert info['CFBundleIdentifier'] == 'it.local.halleymac.signum08'
+    assert info['CFBundleIdentifier'] == 'io.github.tiertoast.halleymac'
     assert info['CFBundleURLTypes'][0]['CFBundleURLSchemes'] == ['halley']
     return results
 

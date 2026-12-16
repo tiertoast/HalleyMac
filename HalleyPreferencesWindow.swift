@@ -41,6 +41,35 @@ final class HalleyAdaptiveBackgroundView: NSView {
     }
 }
 
+// Build 35: il bundle id è passato da «it.local.halleymac.signum08» a
+// «io.github.tiertoast.halleymac». Le preferenze del vecchio dominio vengono
+// copiate una volta sola; i valori già presenti nel nuovo dominio restano.
+enum HalleyPreferencesMigration {
+    static let legacyDomain = "it.local.halleymac.signum08"
+    static let doneKey = "HalleyMac.preferencesMigratedFromSignum08"
+
+    @discardableResult
+    static func run(legacy: [String: Any]?, into defaults: UserDefaults) -> Int {
+        guard !defaults.bool(forKey: doneKey) else { return 0 }
+        var copied = 0
+        for (key, value) in legacy ?? [:] where copiedKey(key) && defaults.object(forKey: key) == nil {
+            defaults.set(value, forKey: key)
+            copied += 1
+        }
+        defaults.set(true, forKey: doneKey)
+        return copied
+    }
+
+    // Solo le chiavi dell'app: impostazioni e ultimo certificato scelto.
+    static func copiedKey(_ key: String) -> Bool {
+        key.hasPrefix("HalleyMac.") || key == HalleySignumLocalCoordinator.lastCertificateKey
+    }
+
+    static func runForInstalledApp() {
+        run(legacy: UserDefaults.standard.persistentDomain(forName: legacyDomain), into: .standard)
+    }
+}
+
 // Preferenze locali: non vengono registrati URL, account o dati dei documenti.
 enum HalleySettings {
     private static let retentionKey = "HalleyMac.documentRetentionDays"

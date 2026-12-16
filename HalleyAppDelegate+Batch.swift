@@ -5,7 +5,6 @@ import Foundation
 // Ordine: elenco → controllo di TUTTE le destinazioni → finestra unica →
 // firme in sequenza → registrazione protetta di ogni .p7m → UN solo invio
 // multipart (file-1…file-n), come il plugin Windows. Nessun reinvio automatico.
-#if HALLEYMAC_SIGNUM_LOCAL_TEST && HALLEYMAC_CADES_RETURN_EXPERIMENTAL
 extension HalleyAppDelegate {
     func beginBatchSignature(sessionID id: UUID, instructions: String, host: String, invocation: String) {
         let input: HalleyLocalSignatureBatchInput
@@ -131,4 +130,3 @@ extension HalleyAppDelegate {
         }
     }
 }
-#endif

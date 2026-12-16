@@ -35,12 +35,7 @@ let package = Package(
             name: "HalleyMacCore",
             path: ".",
             exclude: excluded(in: ""),
-            sources: appSources,
-            swiftSettings: [
-                // Come la build quotidiana: tutte le parti sperimentali compilate e testate.
-                .define("HALLEYMAC_SIGNUM_LOCAL_TEST"),
-                .define("HALLEYMAC_CADES_RETURN_EXPERIMENTAL"),
-            ]),
+            sources: appSources),
         .testTarget(
             name: "HalleyMacTests",
             dependencies: ["HalleyMacCore"],

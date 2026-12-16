@@ -51,7 +51,6 @@ extension HalleyAppDelegate {
         alert(message)
     }
 
-    #if HALLEYMAC_CADES_RETURN_EXPERIMENTAL
     @objc func showCAdESHTTPDiagnostics() {
         let folder = HalleyCAdESHTTPDiagnostics.directory
         do {
@@ -93,7 +92,6 @@ extension HalleyAppDelegate {
             signumLocalCoordinator.uploadFailed(uncertain: false)
         }
     }
-    #endif
 
     func handleInstructionData(_ data: Data, sessionID id: UUID, signatureInvocation: String) {
         guard let record = registry.session(id: id), record.phase == .preparing else { return }
@@ -102,26 +100,18 @@ extension HalleyAppDelegate {
             cancelUnregisteredSession(id, message: "File di istruzioni non leggibile.", event: "instructions.encoding_error")
             return
         }
-        // 0.7.x: CAdES locale; restituzione solo con flag sperimentale e consenso.
-        // Il bridge Word 0.6.1 conserva integralmente il percorso precedente.
+        // Firma CAdES locale con Signum e restituzione a Halley dopo «Firma e carica».
+        // Tutto il resto segue il flusso Word.
         if instructionText.contains("funz=firma") {
-            #if HALLEYMAC_SIGNUM_LOCAL_TEST && HALLEYMAC_CADES_RETURN_EXPERIMENTAL
             // Più file: arg1 è un elenco .tmp sul portale (vedi HalleyLocalSignatureBatch).
             if HalleyInstructionShape.listURL(in: instructionText, host: record.invocation.host) != nil {
                 beginBatchSignature(sessionID: id, instructions: instructionText,
                                     host: record.invocation.host, invocation: signatureInvocation)
                 return
             }
-            #endif
             do {
-                #if HALLEYMAC_SIGNUM_LOCAL_TEST
                 let localSignature = try HalleyLocalSignatureInput.parse(
                     instructionText, host: record.invocation.host)
-                #else
-                let batch = try HalleySignatureInstructionBatch.parse(
-                    instructionText, host: record.invocation.host)
-                #endif
-                #if HALLEYMAC_SIGNUM_LOCAL_TEST
                 // PDF -> x.pdf.p7m; .p7m gia' firmato -> stesso nome (cofirma).
                 guard let signedName = HalleyCAdESSignedFilename.fromSourceURL(localSignature.sourceURL) else {
                     throw HalleyLocalSignatureError.unsafePDF
@@ -157,12 +147,8 @@ extension HalleyAppDelegate {
                                     signed, host: record.invocation.host,
                                     recordID: localSignature.recordID)
                                 self.log("signature.local.state_saved")
-                                #if HALLEYMAC_CADES_RETURN_EXPERIMENTAL
                                 self.offerCAdESReturn(signed, instructions: instructionText,
                                                       invocation: signatureInvocation)
-                                #else
-                                self.alert("Firma CAdES completata. Copia locale conservata e stato protetto nel Portachiavi. Nessun file è stato inviato a Halley.")
-                                #endif
                             } catch {
                                 self.log("signature.local.state_not_saved")
                                 self.signumLocalCoordinator.uploadFailed(uncertain: false)
@@ -172,12 +158,6 @@ extension HalleyAppDelegate {
                             _ = error // Already presented in the signing window. Never log PIN or context.
                         }
                     })
-                #else
-                _ = batch
-                cancelUnregisteredSession(id,
-                    message: "Richiesta di firma integrata Halley riconosciuta. Questa versione di sviluppo esegue soltanto la diagnosi del protocollo: nessuna firma e nessun invio sono stati effettuati.",
-                    event: "signature.instructions_recognized")
-                #endif
             } catch let diagnostic as HalleyLocalSignatureError {
                 // Solo un codice costante: mai URL, PIN o parametri. La struttura
                 // (misure e conteggi, nessun valore) va in un file a parte per

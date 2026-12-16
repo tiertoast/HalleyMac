@@ -1,7 +1,6 @@
 import AppKit
 import Foundation
 
-#if HALLEYMAC_SIGNUM_LOCAL_TEST
 // Menu «Firme CAdES recenti»: documento, data, esito dell'invio, Finder e Signum.
 // Nessun identificativo Halley, host o digest compare nel menu.
 extension HalleyAppDelegate {
@@ -92,4 +91,3 @@ extension HalleyAppDelegate {
         NSWorkspace.shared.open(root)
     }
 }
-#endif
