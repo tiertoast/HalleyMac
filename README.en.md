@@ -11,10 +11,10 @@
     <a href="#requirements"><img alt="Apple Silicon and Intel" src="https://img.shields.io/badge/architecture-Apple%20Silicon%20%7C%20Intel-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
   </p>
   <p>
-    <a href="https://github.com/tiertoast/HalleyMac/releases/tag/v0.8.1-beta"><img alt="Release 0.8.1 Beta Build 34" src="https://img.shields.io/badge/release-0.8.1%20Beta%20%7C%20Build%2034-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
+    <a href="https://github.com/tiertoast/HalleyMac/releases/tag/v0.8.2-beta"><img alt="Release 0.8.2 Beta Build 35" src="https://img.shields.io/badge/release-0.8.2%20Beta%20%7C%20Build%2035-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
     <a href="docs/SIGNUM_MIGRATION_0.8.md"><img alt="CAdES signing with PKCS#11" src="https://img.shields.io/badge/signing-CAdES%20%C2%B7%20PKCS%2311-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
   </p>
-  <p><strong><a href="https://github.com/tiertoast/HalleyMac/releases/tag/v0.8.1-beta">Download HalleyMac 0.8.1 Beta — Build 34</a></strong><br>
+  <p><strong><a href="https://github.com/tiertoast/HalleyMac/releases/tag/v0.8.2-beta">Download HalleyMac 0.8.2 Beta — Build 35</a></strong><br>
   <a href="docs/ROADMAP.en.md">Roadmap</a> · <a href="CHANGELOG.en.md">Changelog</a> · <a href="docs/BUILD_26.md">Building</a> · <a href="README.md">Italiano</a></p>
 </div>
 
@@ -31,9 +31,9 @@
 
 > Independent project: HalleyMac is neither affiliated with nor supported by Halley Informatica. “Halley” is named only to identify the software HalleyMac works with.
 
-## Current version: 0.8.1 Beta · Build 34
+## Current version: 0.8.2 Beta · Build 35
 
-Universal app for Apple Silicon and Intel. New since 0.6.1: CAdES signing with a token, co-signing of already signed documents, signing several files at once and a recent-signatures menu. [Full changelog](CHANGELOG.en.md).
+Universal app for Apple Silicon and Intel. New since 0.8.1: one signature at a time without leaving Halley waiting, a «Ricevuto da Halley» receipt in the signatures menu, a new-version notice (can be turned off) and more private diagnostics. [Full changelog](CHANGELOG.en.md).
 
 > **Testing:** Word editing and signing tested by the developer with Halley Cloud on an Apple Silicon Mac mini and on an Intel Mac, with a real token: single signature, long wait before confirming and multi-file signing. Ad-hoc signed, not notarized.
 
@@ -57,6 +57,7 @@ Universal app for Apple Silicon and Intel. New since 0.6.1: CAdES signing with a
 - Requests accepted only from the authority's own domain (`name.halleyas.com`) and only over HTTPS.
 - Local copies cleaned up after 1, 7 or 30 days (or never), only for documents Halley confirmed.
 - Diagnostic log without addresses, document names or PINs.
+- A menu notice when a new version is out on GitHub, checked at most once a day; it can be turned off in Preferences.
 
 ## Requirements
 
@@ -67,7 +68,7 @@ Universal app for Apple Silicon and Intel. New since 0.6.1: CAdES signing with a
 
 ## Installation
 
-1. Download the DMG and `DMG_SHA256SUMS.txt` from the [0.8.1 Beta release](https://github.com/tiertoast/HalleyMac/releases/tag/v0.8.1-beta) and check them with `shasum -a 256 -c DMG_SHA256SUMS.txt`.
+1. Download the DMG and `DMG_SHA256SUMS.txt` from the [0.8.2 Beta release](https://github.com/tiertoast/HalleyMac/releases/tag/v0.8.2-beta) and check them with `shasum -a 256 -c DMG_SHA256SUMS.txt`.
 2. Close any Halley documents open in Word and quit the previous HalleyMac.
 3. Drag **HalleyMac** to **Applications** and launch it. macOS may ask for approval in **System Settings → Privacy & Security** on first launch, as the app is not notarized: do not turn Gatekeeper off.
 4. Allow HalleyMac to control Word when macOS asks.
@@ -93,7 +94,7 @@ HalleyMac is **source-available** under **[PolyForm Noncommercial 1.0.0](LICENSE
 
 - Problems and proposals: [GitHub Issues](https://github.com/tiertoast/HalleyMac/issues/new/choose), after checking the [roadmap](docs/ROADMAP.en.md). Vulnerabilities: [private report](SECURITY.en.md).
 - [Changelog](CHANGELOG.en.md) · [Roadmap](docs/ROADMAP.en.md) · [Test plan](docs/TESTPLAN.en.md) · [Contributing](CONTRIBUTING.en.md) · [Support](SUPPORT.md) · [Code of conduct](CODE_OF_CONDUCT.md)
-- Release notes: [0.8.1](docs/RELEASE_0.8.1.md) · previous: [0.6.1](docs/RELEASE_0.6.1.md) · [0.6.0](docs/RELEASE_0.6.0.md) · [0.5.2](docs/RELEASE_0.5.2.md) · [0.5.1](docs/RELEASE_0.5.1_BUILD18.md)
+- Release notes: [0.8.2](docs/RELEASE_0.8.2.md) · previous: [0.8.1](docs/RELEASE_0.8.1.md) · [0.6.1](docs/RELEASE_0.6.1.md) · [0.6.0](docs/RELEASE_0.6.0.md) · [0.5.2](docs/RELEASE_0.5.2.md) · [0.5.1](docs/RELEASE_0.5.1_BUILD18.md)
 
 **Privacy:** never post credentials, live `halley://` URLs, real documents, HAR/SAZ captures, certificates or proprietary components in issues or the repository.
 

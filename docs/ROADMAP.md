@@ -4,7 +4,7 @@
 
 > **Nota:** i numeri di issue e PR citati prima del 16 dicembre 2026 si riferiscono al repository originale, non pubblico; qui restano come riferimento storico. Gli hash dei commit sono quelli della storia attuale.
 
-## Stato attuale — 0.8.1 Beta · Build 34
+## Stato attuale — 0.8.2 Beta · Build 35
 
 - [x] Signum/OpenSC CAdES, verifica CMS e restituzione a Halley Cloud (0.8.0 Build 26).
 - [x] Cofirma di `.p7m` già firmati e riuso del PIN inserito in Halley (0.8.1).
@@ -13,6 +13,7 @@
 - [x] **Firma di più file dal gestionale** (Build 33): una finestra e una conferma, firme in sequenza, un solo invio a Halley. Provata dallo sviluppatore su due PDF del protocollo il 16 dicembre 2026.
 - [x] App universale Apple Silicon e Intel; test XCTest su entrambe le architetture.
 - [x] **Niente più timeout di Halley durante la firma** (Build 34): messaggio di avvio come per Word; provato con firma dopo 3 minuti e cofirma da un secondo token.
+- [x] **Una firma alla volta, ricevuta di Halley e avviso di nuova versione** (Build 35): provati su Intel con token reale il 16 dicembre 2026.
 - [ ] **Annullamento comunicato a Halley:** se si annulla in HalleyMac, o se HalleyMac rifiuta una seconda firma mentre un'altra è aperta, la pagina di Halley può restare in attesa. Serve conoscere il segnale del plugin di Windows in entrambi i casi (cattura Fiddler).
 - [x] **Prova su Intel con il token reale** (Build 34, 16 dicembre 2026): firma singola, attesa lunga e firma di più file.
 - [ ] Firma multipla con allegati `.p7m` del protocollo: oggi Halley va in errore lato server prima di chiamare il plugin; da riprovare in altre procedure (determine, ecc.).
