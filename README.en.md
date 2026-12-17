@@ -84,7 +84,7 @@ An `OK` from Halley confirms receipt; for important acts still check the result 
 
 ## Development
 
-`build.sh` alone builds an app without the signing engine: the full build needs Signum at the pinned commit and the native dependencies, via `scripts/build_signum_0.8.py`. Instructions, tests (`scripts/test_all.sh`, arm64 and x86_64) and rollback are in [docs/BUILD_26.md](docs/BUILD_26.md) (Italian). Builds and tests are local only.
+`build.sh` alone builds an app without the signing engine: the full build needs Signum at the pinned commit and the native dependencies, via `scripts/build_signum_0.8.py`. Instructions, tests (`scripts/test_all.sh`, arm64 and x86_64) and rollback are in [docs/BUILD_26.md](docs/BUILD_26.md) (Italian). Builds are local only; offline tests also run on GitHub for every pull request (arm64 only).
 
 ## License
 

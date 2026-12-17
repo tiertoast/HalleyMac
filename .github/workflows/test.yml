@@ -1,0 +1,32 @@
+# Test offline sulle Pull Request verso main: un solo job, solo arm64.
+# Niente firma, build dell'app, DMG o segreti: la build completa resta locale.
+name: Test
+
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.github/ISSUE_TEMPLATE/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test offline (arm64)
+        run: bash scripts/test_all.sh
+        env:
+          HALLEYMAC_TEST_ARM64_ONLY: '1'

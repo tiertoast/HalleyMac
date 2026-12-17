@@ -2,7 +2,7 @@
 
 [Italiano](BUILD_WITH_GITHUB_ACTIONS.md) · **English**
 
-> **Historical document:** GitHub Actions workflows have been removed; builds and tests are local only. Release, visibility and download references below are historical. For current instructions see [Build 26](BUILD_26.md) (Italian).
+> **Historical document:** the workflows described here have been removed. Builds are local only; pull requests run just the `Test` workflow (offline arm64 tests). Release, visibility and download references below are historical. For current instructions see [Build 26](BUILD_26.md) (Italian).
 
 ## Published release
 

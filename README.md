@@ -84,7 +84,7 @@ Una risposta `OK` di Halley conferma la ricezione; per gli atti importanti contr
 
 ## Sviluppo
 
-`build.sh` da solo produce un'app senza motore di firma: la build completa richiede Signum al commit fissato e le dipendenze native, con `scripts/build_signum_0.8.py`. Istruzioni, test (`scripts/test_all.sh`, arm64 e x86_64) e ripristino in [docs/BUILD_26.md](docs/BUILD_26.md). Build e test sono solo locali.
+`build.sh` da solo produce un'app senza motore di firma: la build completa richiede Signum al commit fissato e le dipendenze native, con `scripts/build_signum_0.8.py`. Istruzioni, test (`scripts/test_all.sh`, arm64 e x86_64) e ripristino in [docs/BUILD_26.md](docs/BUILD_26.md). La build è solo locale; i test offline girano anche su GitHub a ogni Pull Request (solo arm64).
 
 ## Licenza
 

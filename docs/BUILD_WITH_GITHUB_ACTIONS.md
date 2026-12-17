@@ -2,7 +2,7 @@
 
 **Italiano** · [English](BUILD_WITH_GITHUB_ACTIONS.en.md)
 
-> **Documento storico:** i workflow GitHub Actions sono stati rimossi; oggi build e test si fanno solo in locale. Le indicazioni di release, visibilità e download seguenti sono storiche. Per la versione corrente: [Build 26](BUILD_26.md).
+> **Documento storico:** i workflow descritti qui sono stati rimossi. Oggi la build è solo locale; sulle Pull Request gira soltanto il workflow `Test` (test offline arm64). Le indicazioni di release, visibilità e download seguenti sono storiche. Per la versione corrente: [Build 26](BUILD_26.md).
 
 ## Versione pubblicata
 
