@@ -1,5 +1,9 @@
 # Cronologia delle versioni
 
+## [0.8.2 — Build 36] — dicembre 2026 · in prova, non ancora pubblicata
+
+- **Firma più rapida:** la ricerca del token e dei certificati parte insieme al download del documento invece di aspettarlo. Il componente di firma legge il documento solo quando HalleyMac lo ha salvato, con gli stessi controlli di prima. Se il download non riesce, si ferma e la cartella preparata viene tolta.
+
 ## [0.8.2 Beta — Build 35] — 17 dicembre 2026 · [Pubblicata](https://github.com/tiertoast/HalleyMac/releases/tag/v0.8.2-beta)
 
 - **Avviso di nuova versione:** al massimo una volta al giorno HalleyMac controlla le release su GitHub e, se ce n'è una più recente, lo dice nel menu, che apre solo la pagina della release. Non invia dati di HalleyMac o di Halley (GitHub vede l'indirizzo IP, come per ogni sito) e non scarica né installa nulla; si disattiva in Impostazioni › Aggiornamenti.

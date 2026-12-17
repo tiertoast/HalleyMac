@@ -20,9 +20,9 @@ final class SigningWindowTests: XCTestCase {
             let helper = root.appendingPathComponent(scenario)
             let code = ["failed": 1, "cancelled": 2, "uncertain": 3][scenario] ?? 0
             let offer = scenario == "malformed" ? "{}" : "{\"version\":1,\"certificates\":[\"Mario Rossi — token sintetico\"]}"
-            var script = "#!/bin/bash\nprintf '%s\\n' '\(offer)'\nIFS= read -r selection || exit 2\nprintf '\\060abcdefghijklmnop' > \"$3\"\nexit \(code)\n"
+            var script = "#!/bin/bash\nIFS= read -r ready || exit 2\n[ -s \"$2\" ] || exit 1\nprintf '%s\\n' '\(offer)'\nIFS= read -r selection || exit 2\nprintf '\\060abcdefghijklmnop' > \"$3\"\nexit \(code)\n"
             if scenario == "premature-success" { script = "#!/bin/bash\nexit 0\n" }
-            if scenario == "oversized" { script = "#!/bin/bash\n/usr/bin/awk 'BEGIN {for(i=0;i<70000;i++) printf \"x\"}'\nIFS= read -r selection || exit 2\n" }
+            if scenario == "oversized" { script = "#!/bin/bash\nIFS= read -r ready || exit 2\n[ -s \"$2\" ] || exit 1\n/usr/bin/awk 'BEGIN {for(i=0;i<70000;i++) printf \"x\"}'\nIFS= read -r selection || exit 2\n" }
             try script.write(to: helper, atomically: true, encoding: .utf8)
             try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: helper.path)
             let coordinator = HalleySignumLocalCoordinator(helperURL: helper, storageRoot: root, defaults: UserDefaults(suiteName: "HalleyMacTests." + UUID().uuidString)!,
@@ -90,7 +90,7 @@ final class SigningWindowTests: XCTestCase {
             let received = root.appendingPathComponent(scenario + ".selection")
             let code = scenario == "halley-pin-rejected" ? 1 : 0
             let offer = "{\"version\":1,\"certificates\":[\"Mario Rossi — token A\",\"Mario Rossi — token B\"]}"
-            let script = "#!/bin/bash\nprintf '%s\\n' '\(offer)'\nIFS= read -r selection || exit 2\nprintf '%s' \"$selection\" > '\(received.path)'\nprintf '\\060abcdefghijklmnop' > \"$3\"\nexit \(code)\n"
+            let script = "#!/bin/bash\nIFS= read -r ready || exit 2\n[ -s \"$2\" ] || exit 1\nprintf '%s\\n' '\(offer)'\nIFS= read -r selection || exit 2\nprintf '%s' \"$selection\" > '\(received.path)'\nprintf '\\060abcdefghijklmnop' > \"$3\"\nexit \(code)\n"
             try script.write(to: helper, atomically: true, encoding: .utf8)
             try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: helper.path)
             let coordinator = HalleySignumLocalCoordinator(helperURL: helper, storageRoot: root, defaults: UserDefaults(suiteName: "HalleyMacTests." + UUID().uuidString)!, notifySuccess: {})
@@ -136,7 +136,7 @@ final class SigningWindowTests: XCTestCase {
             let helper = root.appendingPathComponent("no-device")
             let runs = root.appendingPathComponent("no-device.runs")
             let offer = "{\"version\":1,\"certificates\":[\"Mario Rossi — token sintetico\"]}"
-            let script = "#!/bin/bash\necho x >> '\(runs.path)'\n[ $(wc -l < '\(runs.path)') -eq 1 ] && exit 4\nprintf '%s\\n' '\(offer)'\nIFS= read -r selection || exit 2\nprintf '\\060abcdefghijklmnop' > \"$3\"\nexit 0\n"
+            let script = "#!/bin/bash\necho x >> '\(runs.path)'\n[ $(wc -l < '\(runs.path)') -eq 1 ] && exit 4\nIFS= read -r ready || exit 2\n[ -s \"$2\" ] || exit 1\nprintf '%s\\n' '\(offer)'\nIFS= read -r selection || exit 2\nprintf '\\060abcdefghijklmnop' > \"$3\"\nexit 0\n"
             try script.write(to: helper, atomically: true, encoding: .utf8)
             try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: helper.path)
             let defaults = UserDefaults(suiteName: "HalleyMacTests." + UUID().uuidString)!
@@ -170,5 +170,60 @@ final class SigningWindowTests: XCTestCase {
         }
         print("PASS: 10 native-window scenarios; one window/consent/notification, protected PIN, exits 0/1/2/3, pre-PIN cancel, malformed IPC, download failure, upload uncertainty; no network/token")
         print("PASS: PIN di Halley: casella nascosta e mai mostrata, avviso con due certificati, conferma unica, PIN rifiutato senza nuovo tentativo, «Usa un altro PIN»")
+    }
+
+    /// Ricerca in parallelo: il componente parte mentre il documento si scarica e
+    /// lo legge solo dopo la riga «pronto». Se il download fallisce, si ferma e la
+    /// cartella preparata viene tolta.
+    func testCertificateSearchStartsDuringDownload() throws {
+        NSApplication.shared.setActivationPolicy(.accessory)
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("HalleyEarly-" + UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: root) }
+        for scenario in ["ok", "download-error", "invalid-document"] {
+            let helper = root.appendingPathComponent(scenario)
+            let started = root.appendingPathComponent(scenario + ".started")
+            let storage = root.appendingPathComponent("store-" + scenario, isDirectory: true)
+            try FileManager.default.createDirectory(at: storage, withIntermediateDirectories: false)
+            let offer = "{\"version\":1,\"certificates\":[\"Mario Rossi — token sintetico\"]}"
+            let script = "#!/bin/bash\ntouch '\(started.path)'\nIFS= read -r ready || exit 2\n[ -s \"$2\" ] || exit 1\nprintf '%s\\n' '\(offer)'\nIFS= read -r selection || exit 2\nprintf '\\060abcdefghijklmnop' > \"$3\"\nexit 0\n"
+            try script.write(to: helper, atomically: true, encoding: .utf8)
+            try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: helper.path)
+            let coordinator = HalleySignumLocalCoordinator(helperURL: helper, storageRoot: storage,
+                defaults: UserDefaults(suiteName: "HalleyMacTests." + UUID().uuidString)!, notifySuccess: {})
+            var pending: ((Result<Data, Error>) -> Void)?
+            var outcome: Result<URL, Error>?
+            coordinator.begin(pdfURL: URL(string: "https://example.invalid/halley/Documento.pdf")!, halleyPIN: "PIN-sintetico",
+                destination: "example.invalid — /ambiente/Documento.pdf.p7m",
+                download: { _, callback in pending = callback },
+                completion: { result in
+                    outcome = result
+                    if case .success = result { coordinator.uploadSucceeded() }
+                })
+            let window = NSApp.windows.first { $0.isVisible && $0.title == "HalleyMac — Firma documento" }!
+            let all = views(window.contentView!)
+            let button = all.compactMap { $0 as? NSButton }.first { $0.title == "Firma e carica" }!
+            let cancel = all.compactMap { $0 as? NSButton }.first { $0.title == "Annulla" }!
+            spin { FileManager.default.fileExists(atPath: started.path) }
+            XCTAssert(pending != nil && !button.isEnabled, "Il componente parte prima che il download finisca")
+            switch scenario {
+            case "ok":
+                pending?(.success(Data("%PDF-offline".utf8)))
+                spin { button.isEnabled }
+                button.performClick(nil)
+                spin { outcome != nil }
+                if case .success = outcome {} else { XCTFail("La firma doveva riuscire") }
+                XCTAssert(!coordinator.isBusy)
+            default:
+                pending?(scenario == "download-error" ? .failure(CocoaError(.fileReadUnknown)) : .success(Data("non è un PDF".utf8)))
+                spin { outcome != nil }
+                if case .success = outcome { XCTFail("Il documento non doveva essere firmato") }
+                let left = (try? FileManager.default.contentsOfDirectory(atPath: storage.path)) ?? ["?"]
+                XCTAssert(left.isEmpty, "Cartella preparata rimasta: \(left)")
+                XCTAssert(cancel.title == "Chiudi")
+                cancel.performClick(nil)
+                XCTAssert(!coordinator.isBusy)
+            }
+        }
     }
 }

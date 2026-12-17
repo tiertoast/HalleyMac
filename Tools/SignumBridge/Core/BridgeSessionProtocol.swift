@@ -15,6 +15,25 @@ public struct BridgeSessionOffer: Codable {
         (existingSignatures.map { (1...32).contains($0) } ?? true)
     }
 }
+/// HalleyMac → helper: il documento è salvato e si può leggere. Fino a questa
+/// riga il helper cerca soltanto i certificati, in parallelo al download.
+public enum BridgeSessionReady {
+    public static let line = Data(#"{"version":1,"ready":true}"#.utf8) + [10]
+    private struct Message: Codable { let version: Int; let ready: Bool }
+    public static func read(from handle: FileHandle) throws {
+        var data = Data()
+        while data.count < 64 {
+            guard let byte = try handle.read(upToCount: 1), !byte.isEmpty else { throw CocoaError(.fileReadCorruptFile) }
+            if byte[0] == 10 {
+                let message = try JSONDecoder().decode(Message.self, from: data)
+                guard message.version == 1, message.ready else { throw CocoaError(.fileReadCorruptFile) }
+                return
+            }
+            data.append(byte)
+        }
+        throw CocoaError(.fileReadCorruptFile)
+    }
+}
 public struct BridgeSessionSelection: Codable {
     public let version: Int
     public let index: Int

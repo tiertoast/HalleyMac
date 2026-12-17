@@ -111,6 +111,8 @@ final class BatchSigningTests: XCTestCase {
             let script = """
             #!/bin/bash
             n=$(cat '\(counter.path)' 2>/dev/null || echo 0); n=$((n+1)); echo $n > '\(counter.path)'
+            IFS= read -r ready || exit 2
+            [ -s "$2" ] || exit 1
             if [ $n -eq 1 ]; then printf '%s\\n' '\(first)'; else printf '%s\\n' '\(later)'; fi
             IFS= read -r selection || exit 2
             printf '%s\\n' "$selection" >> '\(log.path)'

@@ -265,4 +265,37 @@ final class BridgeTests: XCTestCase {
         XCTAssertEqual(BridgeEngine.exitStatus(for: BridgeFailure.noCertificates, operation: op), .noCertificates)
         XCTAssertEqual(BridgeEngine.exitStatus(for: SignumError.outputUncertain("synthetic"), operation: op), .uncertain)
     }
+
+    /// Sessione: prima del documento si controllano solo modalità e percorsi; il
+    /// controllo completo resta identico e si ripete dopo la riga «pronto».
+    func testSessionArgumentsBeforeTheDocumentExists() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("halley-bridge-early-" + UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let source = root.appendingPathComponent("Documento.pdf"), output = root.appendingPathComponent("Documento.pdf.p7m")
+        let args = ["--sign-cades", source.path, output.path]
+        XCTAssertNoThrow(try BridgeRequest(arguments: args, requireSource: false))
+        XCTAssertThrowsError(try BridgeRequest(arguments: args), "Documento non ancora scritto")
+        for bad in [["--sign-cades", source.path, root.appendingPathComponent("Altro.pdf.p7m").path],
+                    ["--sign-cades", "relativo.pdf", "relativo.pdf.p7m"],
+                    ["--sign-pades", source.path, output.path]] {
+            XCTAssertThrowsError(try BridgeRequest(arguments: bad, requireSource: false), bad.joined(separator: " "))
+        }
+        try Data("%PDF-1.7 sintetico".utf8).write(to: source)
+        XCTAssertNoThrow(try BridgeRequest(arguments: args))
+    }
+
+    func testReadyLine() throws {
+        func read(_ text: Data) -> Bool {
+            let pipe = Pipe()
+            pipe.fileHandleForWriting.write(text); try? pipe.fileHandleForWriting.close()
+            return (try? BridgeSessionReady.read(from: pipe.fileHandleForReading)) != nil
+        }
+        XCTAssertTrue(read(BridgeSessionReady.line))
+        XCTAssertFalse(read(Data()), "Fine dell'ingresso senza «pronto»")
+        XCTAssertFalse(read(Data(#"{"version":1,"ready":false}"#.utf8) + [10]))
+        XCTAssertFalse(read(Data(#"{"version":2,"ready":true}"#.utf8) + [10]))
+        XCTAssertFalse(read(Data(#"{"version":1,"index":0,"pin":"1234"}"#.utf8) + [10]), "Una selezione non vale come «pronto»")
+        XCTAssertFalse(read(Data(repeating: 0x20, count: 100) + [10]))
+    }
 }

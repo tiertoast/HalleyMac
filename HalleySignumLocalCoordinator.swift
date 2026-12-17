@@ -32,6 +32,12 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
     // Token non collegato: stessi percorsi per «Riprova», nessun nuovo download.
     private var lastLaunch: (helper: URL, input: URL, output: URL, kind: HalleySignatureSourceKind)?
     private var retryPending = false
+    // Ricerca dei certificati in parallelo al download: il componente parte subito
+    // e legge il documento solo dopo la riga «pronto», mandata quando è salvato.
+    private var sourceReady = false
+    private var readySent = false
+    // Cartella creata prima del download: se il documento non arriva, si toglie.
+    private var reservedFolder: URL?
     private var approve = NSButton()
     private var cancel = NSButton()
     private var state = HalleySigningSessionState()
@@ -104,6 +110,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
         guard window == nil, !reserved else { window?.makeKeyAndOrderFront(nil); return }
         state = HalleySigningSessionState(); generation = UUID(); let current = generation
         offered = nil; lastLaunch = nil; retryPending = false
+        sourceReady = false; reservedFolder = nil
         signedCompletion = completion
         sourceKind = kind
         providedPIN = halleyPIN; usedProvidedPIN = false
@@ -111,6 +118,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
         guard #available(macOS 13, *) else { fail(Failure.unsupportedOS); return }
         let helper = helperOverride ?? Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/HalleySignumBridge")
         guard FileManager.default.isExecutableFile(atPath: helper.path) else { fail(Failure.missingHelper); return }
+        guard let paths = startEarly(helper: helper, sourceURL: pdfURL, kind: kind) else { return }
         download(pdfURL) { [weak self] result in
             DispatchQueue.main.async {
                 guard let self, self.generation == current, self.state.phase == .loading,
@@ -121,9 +129,10 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
                         let saved = HalleyInstructionShape.save(HalleySignumLocalValidation.describeRejected(source, kind: kind))
                         throw saved != nil ? Failure.invalidPDFShapeSaved : Failure.invalidPDF
                     }
-                    let paths = try Self.savePrivateSource(source, sourceURL: pdfURL, kind: kind,
-                                                           storageRoot: self.storageRoot)
-                    try self.launch(helper: helper, input: paths.input, output: paths.output, kind: kind)
+                    try Self.writePrivateSource(source, to: paths.input)
+                    self.reservedFolder = nil
+                    self.sourceReady = true
+                    self.sendReadyIfPossible()
                 } catch let error as Failure { self.fail(error) }
                   catch { self.fail(Failure.cannotSave) }
             }
@@ -141,6 +150,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
         guard !documents.isEmpty else { completion(.failure(Failure.invalidPDF)); return }
         state = HalleySigningSessionState(); generation = UUID(); let current = generation
         offered = nil; lastLaunch = nil; retryPending = false
+        sourceReady = false; reservedFolder = nil
         let kinds = documents.compactMap { HalleySignatureSourceKind.of($0.lastPathComponent) }
         guard kinds.count == documents.count else { completion(.failure(Failure.invalidPDF)); return }
         sourceKind = kinds.allSatisfy({ $0 == .pdf }) ? .pdf : .signedEnvelope
@@ -157,18 +167,24 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
         guard #available(macOS 13, *) else { fail(Failure.unsupportedOS); return }
         let helper = helperOverride ?? Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/HalleySignumBridge")
         guard FileManager.default.isExecutableFile(atPath: helper.path) else { fail(Failure.missingHelper); return }
+        // Il componente parte sul primo documento e cerca i certificati mentre
+        // si scaricano tutti; la conferma arriva solo quando sono tutti salvati.
+        guard let firstPaths = startEarly(helper: helper, sourceURL: documents[0], kind: kinds[0]) else { return }
         var remaining = Array(zip(documents, kinds))
         func next() {
             guard self.generation == current, self.state.phase == .loading,
                   !self.state.cancellationRequested else { return }
             guard !remaining.isEmpty else {
-                guard let first = self.batch?.paths.first else { self.fail(Failure.invalidPDF); return }
-                do { try self.launch(helper: helper, input: first.input, output: first.output, kind: first.kind) }
-                catch { self.fail(Failure.missingHelper) }
+                guard self.batch?.paths.first != nil else { self.fail(Failure.invalidPDF); return }
+                self.sourceReady = true
+                self.sendReadyIfPossible()
                 return
             }
             let (url, kind) = remaining.removeFirst()
-            setStatus("Preparazione del documento \(documents.count - remaining.count) di \(documents.count)…", .progress)
+            let isFirst = remaining.count == documents.count - 1
+            if !retryPending {
+                setStatus("Preparazione del documento \(documents.count - remaining.count) di \(documents.count)…", .progress)
+            }
             download(url) { [weak self] result in
                 DispatchQueue.main.async {
                     guard let self, self.generation == current, self.state.phase == .loading,
@@ -179,8 +195,15 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
                             let saved = HalleyInstructionShape.save(HalleySignumLocalValidation.describeRejected(source, kind: kind))
                             throw saved != nil ? Failure.invalidPDFShapeSaved : Failure.invalidPDF
                         }
-                        let paths = try Self.savePrivateSource(source, sourceURL: url, kind: kind,
+                        let paths: (input: URL, output: URL)
+                        if isFirst {
+                            try Self.writePrivateSource(source, to: firstPaths.input)
+                            self.reservedFolder = nil
+                            paths = (firstPaths.input, firstPaths.output)
+                        } else {
+                            paths = try Self.savePrivateSource(source, sourceURL: url, kind: kind,
                                                                storageRoot: self.storageRoot)
+                        }
                         self.batch?.paths.append((paths.input, paths.output, kind))
                         next()
                     } catch let error as Failure { self.fail(error) }
@@ -193,6 +216,39 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
 
     static func batchSummary(_ names: [String]) -> String {
         "\(names.count) documenti: " + names.joined(separator: ", ")
+    }
+
+    /// Prepara la cartella del documento e avvia subito il componente, che intanto
+    /// cerca i certificati. Nil se qualcosa non va (la finestra mostra già l'errore).
+    private func startEarly(helper: URL, sourceURL: URL, kind: HalleySignatureSourceKind) -> (input: URL, output: URL)? {
+        do {
+            let paths = try Self.reservePrivateSource(sourceURL: sourceURL, kind: kind, storageRoot: storageRoot)
+            reservedFolder = paths.folder
+            try launch(helper: helper, input: paths.input, output: paths.output, kind: kind)
+            return (paths.input, paths.output)
+        } catch let error as Failure {
+            fail(error); return nil
+        } catch {
+            fail(Failure.cannotSave); return nil
+        }
+    }
+
+    /// Documento salvato e componente in attesa: una sola riga «pronto».
+    private func sendReadyIfPossible() {
+        guard sourceReady, !readySent, child != nil, let handle = inputPipe?.fileHandleForWriting else { return }
+        readySent = true
+        do { try handle.write(contentsOf: BridgeSessionReady.line) }
+        catch { child?.terminate() }
+    }
+
+    /// Cartella preparata ma documento mai scritto: si toglie, se è ancora vuota.
+    private func discardReservedFolder() {
+        guard let folder = reservedFolder else { return }
+        reservedFolder = nil
+        let fm = FileManager.default
+        let items = (try? fm.subpathsOfDirectory(atPath: folder.path)) ?? ["?"]
+        guard items.allSatisfy({ $0 == HalleyCAdESSignedFilename.originalFolder }) else { return }
+        try? fm.removeItem(at: folder)
     }
 
     private func endBatch() {
@@ -500,6 +556,10 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
     }
 
     private func fail(_ error: Error) {
+        // Solo prima della firma (download o documento non valido): il componente
+        // aspetta ancora la riga «pronto» e si ferma senza aver letto nulla.
+        if let child { try? inputPipe?.fileHandleForWriting.close(); child.terminate() }
+        discardReservedFolder()
         retryPending = false; approve.title = "Firma e carica"
         state.stop(); pin.stringValue = ""; pin.isEnabled = false; popup.isEnabled = false
         providedPIN = nil; otherPIN.isEnabled = false; batch?.pin = nil
@@ -527,6 +587,20 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
 
     private static func savePrivateSource(_ data: Data, sourceURL: URL, kind: HalleySignatureSourceKind,
                                           storageRoot: URL? = nil) throws -> (input: URL, output: URL) {
+        let paths = try reservePrivateSource(sourceURL: sourceURL, kind: kind, storageRoot: storageRoot)
+        try writePrivateSource(data, to: paths.input)
+        return (paths.input, paths.output)
+    }
+
+    private static func writePrivateSource(_ data: Data, to input: URL) throws {
+        guard FileManager.default.createFile(atPath: input.path, contents: data,
+                                             attributes: [.posixPermissions: 0o600]) else {
+            throw Failure.cannotSave
+        }
+    }
+
+    private static func reservePrivateSource(sourceURL: URL, kind: HalleySignatureSourceKind,
+                                             storageRoot: URL? = nil) throws -> (folder: URL, input: URL, output: URL) {
         guard HalleySignatureSourceKind.of(sourceURL.lastPathComponent) == kind,
               let signedName = HalleyCAdESSignedFilename.fromSourceURL(sourceURL) else {
             throw Failure.invalidPDF
@@ -546,11 +620,7 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
         }
         let input = inputFolder.appendingPathComponent(sourceURL.lastPathComponent)
         let output = folder.appendingPathComponent(signedName)
-        guard FileManager.default.createFile(atPath: input.path, contents: data,
-                                             attributes: [.posixPermissions: 0o600]) else {
-            throw Failure.cannotSave
-        }
-        return (input, output)
+        return (folder, input, output)
     }
 
     private func launch(helper: URL, input: URL, output: URL, kind: HalleySignatureSourceKind) throws {
@@ -596,6 +666,8 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
                 outgoing.fileHandleForReading.readabilityHandler = nil
                 try? outgoing.fileHandleForReading.close(); try? incoming.fileHandleForWriting.close()
                 self.child = nil; self.inputPipe = nil; self.outputPipe = nil
+                // Fermato da fail() prima della firma: l'esito è già stato dato.
+                guard self.state.phase != .stopped else { return }
                 let status = HalleySignumBridgeStatus.classify(code: finished.terminationStatus,
                     normalExit: finished.terminationReason == .exit)
                 switch status {
@@ -628,12 +700,13 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
                 } catch { self.fail(Failure.invalidOutput) }
             }
         }
-        child = process
+        child = process; readySent = false
         do { try process.run() }
         catch {
             child = nil; outgoing.fileHandleForReading.readabilityHandler = nil
             try? incoming.fileHandleForWriting.close(); try? outgoing.fileHandleForReading.close()
             throw Failure.missingHelper
         }
+        sendReadyIfPossible()
     }
 }
