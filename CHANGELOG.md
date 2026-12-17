@@ -1,6 +1,6 @@
 # Cronologia delle versioni
 
-## [0.8.1 — Build 35] — dicembre 2026 · in prova, non ancora pubblicata
+## [0.8.2 Beta — Build 35] — 17 dicembre 2026 · [Pubblicata](https://github.com/tiertoast/HalleyMac/releases/tag/v0.8.2-beta)
 
 - **Avviso di nuova versione:** al massimo una volta al giorno HalleyMac controlla le release su GitHub e, se ce n'è una più recente, lo dice nel menu, che apre solo la pagina della release. Non invia dati di HalleyMac o di Halley (GitHub vede l'indirizzo IP, come per ogni sito) e non scarica né installa nulla; si disattiva in Impostazioni › Aggiornamenti.
 - **Ricevuta di Halley:** quando Halley risponde esattamente «ok» all'invio delle firme, il menu «Firme CAdES recenti» mostra «Ricevuto da Halley» invece di «risposta ricevuta». Una risposta che dichiara un errore ora resta «Invio incerto» e la copia firmata non viene più cancellata dalla pulizia.

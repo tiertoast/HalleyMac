@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.8.1 — Build 35] — December 2026 · in testing, not yet released
+## [0.8.2 Beta — Build 35] — 17 December 2026 · [Released](https://github.com/tiertoast/HalleyMac/releases/tag/v0.8.2-beta)
 
 - **New-version notice:** at most once a day HalleyMac checks the GitHub releases and shows a newer one in the menu, which only opens the release page. It sends no HalleyMac or Halley data (GitHub sees the IP address, like any site) and never downloads or installs anything; turn it off in Preferences › Aggiornamenti.
 - **Halley receipt:** when Halley answers exactly «ok» to the signature upload, the «Firme CAdES recenti» menu shows «Ricevuto da Halley» instead of «risposta ricevuta». A response that declares an error now stays «Invio incerto» and the signed copy is no longer removed by cleanup.

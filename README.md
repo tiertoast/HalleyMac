@@ -11,10 +11,10 @@
     <a href="#requisiti"><img alt="Apple Silicon e Intel" src="https://img.shields.io/badge/architecture-Apple%20Silicon%20%7C%20Intel-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
   </p>
   <p>
-    <a href="https://github.com/tiertoast/HalleyMac/releases/tag/v0.8.1-beta"><img alt="Release 0.8.1 Beta Build 34" src="https://img.shields.io/badge/release-0.8.1%20Beta%20%7C%20Build%2034-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
+    <a href="https://github.com/tiertoast/HalleyMac/releases/tag/v0.8.2-beta"><img alt="Release 0.8.2 Beta Build 35" src="https://img.shields.io/badge/release-0.8.2%20Beta%20%7C%20Build%2035-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
     <a href="docs/SIGNUM_MIGRATION_0.8.md"><img alt="Firma CAdES con PKCS#11" src="https://img.shields.io/badge/signing-CAdES%20%C2%B7%20PKCS%2311-4A2FA0?style=flat-square&amp;labelColor=1B1F4A"></a>
   </p>
-  <p><strong><a href="https://github.com/tiertoast/HalleyMac/releases/tag/v0.8.1-beta">Scarica HalleyMac 0.8.1 Beta — Build 34</a></strong><br>
+  <p><strong><a href="https://github.com/tiertoast/HalleyMac/releases/tag/v0.8.2-beta">Scarica HalleyMac 0.8.2 Beta — Build 35</a></strong><br>
   <a href="docs/ROADMAP.md">Roadmap</a> · <a href="CHANGELOG.md">Novità</a> · <a href="docs/BUILD_26.md">Compilazione</a> · <a href="README.en.md">English</a></p>
 </div>
 
@@ -31,9 +31,9 @@
 
 > Progetto indipendente: HalleyMac non è affiliato né supportato da Halley Informatica. «Halley» è citato solo per indicare il software con cui HalleyMac lavora.
 
-## Versione attuale: 0.8.1 Beta · Build 34
+## Versione attuale: 0.8.2 Beta · Build 35
 
-App universale per Apple Silicon e Intel. Novità rispetto alla 0.6.1: firma digitale CAdES con token, cofirma di documenti già firmati, firma di più file insieme e menu delle firme recenti. [Tutte le novità](CHANGELOG.md).
+App universale per Apple Silicon e Intel. Novità rispetto alla 0.8.1: una firma alla volta senza lasciare Halley in attesa, ricevuta «Ricevuto da Halley» nel menu delle firme, avviso di nuova versione (disattivabile) e diagnostica più riservata. [Tutte le novità](CHANGELOG.md).
 
 > **Collaudo:** modifica in Word e firma provate dallo sviluppatore con Halley Cloud su un Mac mini Apple Silicon e su un Mac Intel, con token reale: firma singola, attesa lunga prima della conferma e firma di più file. App firmata ad hoc e non notarizzata.
 
@@ -57,6 +57,7 @@ App universale per Apple Silicon e Intel. Novità rispetto alla 0.6.1: firma dig
 - Richieste accettate solo dal dominio dell'ente (`nomeente.halleyas.com`) e solo via HTTPS.
 - Pulizia delle copie locali dopo 1, 7 o 30 giorni (o mai), solo per i documenti di cui Halley ha confermato la ricezione.
 - Registro diagnostico senza indirizzi, nomi di documenti o PIN.
+- Avviso nel menu quando esce una nuova versione su GitHub, al massimo una volta al giorno; si disattiva nelle Impostazioni.
 
 ## Requisiti
 
@@ -67,7 +68,7 @@ App universale per Apple Silicon e Intel. Novità rispetto alla 0.6.1: firma dig
 
 ## Installazione
 
-1. Scarica dalla [release 0.8.1 Beta](https://github.com/tiertoast/HalleyMac/releases/tag/v0.8.1-beta) il DMG e `DMG_SHA256SUMS.txt`, poi verifica con `shasum -a 256 -c DMG_SHA256SUMS.txt`.
+1. Scarica dalla [release 0.8.2 Beta](https://github.com/tiertoast/HalleyMac/releases/tag/v0.8.2-beta) il DMG e `DMG_SHA256SUMS.txt`, poi verifica con `shasum -a 256 -c DMG_SHA256SUMS.txt`.
 2. Chiudi eventuali documenti Halley aperti in Word ed esci dalla versione precedente di HalleyMac.
 3. Trascina **HalleyMac** in **Applicazioni** e avvialo. Al primo avvio macOS può chiedere un'approvazione in **Impostazioni di Sistema → Privacy e sicurezza**, perché l'app non è notarizzata: non disattivare Gatekeeper.
 4. Consenti a HalleyMac di controllare Word quando macOS lo chiede.
@@ -93,7 +94,7 @@ HalleyMac è **source-available** sotto **[PolyForm Noncommercial 1.0.0](LICENSE
 
 - Problemi e proposte: [GitHub Issues](https://github.com/tiertoast/HalleyMac/issues/new/choose), dopo aver guardato la [roadmap](docs/ROADMAP.md). Vulnerabilità: [segnalazione riservata](SECURITY.md).
 - [Novità](CHANGELOG.md) · [Roadmap](docs/ROADMAP.md) · [Piano di verifica](docs/TESTPLAN.md) · [Contributi](CONTRIBUTING.md) · [Supporto](SUPPORT.md) · [Regole della comunità](CODE_OF_CONDUCT.md)
-- Note di rilascio: [0.8.1](docs/RELEASE_0.8.1.md) · precedenti: [0.6.1](docs/RELEASE_0.6.1.md) · [0.6.0](docs/RELEASE_0.6.0.md) · [0.5.2](docs/RELEASE_0.5.2.md) · [0.5.1](docs/RELEASE_0.5.1_BUILD18.md)
+- Note di rilascio: [0.8.2](docs/RELEASE_0.8.2.md) · precedenti: [0.8.1](docs/RELEASE_0.8.1.md) · [0.6.1](docs/RELEASE_0.6.1.md) · [0.6.0](docs/RELEASE_0.6.0.md) · [0.5.2](docs/RELEASE_0.5.2.md) · [0.5.1](docs/RELEASE_0.5.1_BUILD18.md)
 
 **Riservatezza:** non pubblicare in issue o nel repository credenziali, URL `halley://` attivi, documenti reali, catture HAR/SAZ, certificati o componenti proprietari.
 
