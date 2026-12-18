@@ -16,7 +16,7 @@ final class SigningWindowTests: XCTestCase {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
         defer { try? FileManager.default.removeItem(at: root) }
         var successNotifications = 0
-        for scenario in ["success", "failed", "cancelled", "uncertain", "upload-uncertain", "cancel-before-pin", "malformed", "download-error", "premature-success", "oversized"] {
+        for scenario in ["success", "failed", "cancelled", "uncertain", "upload-uncertain", "already-sent", "cancel-before-pin", "malformed", "download-error", "premature-success", "oversized"] {
             let helper = root.appendingPathComponent(scenario)
             let code = ["failed": 1, "cancelled": 2, "uncertain": 3][scenario] ?? 0
             let offer = scenario == "malformed" ? "{}" : "{\"version\":1,\"certificates\":[\"Mario Rossi — token sintetico\"]}"
@@ -38,6 +38,7 @@ final class SigningWindowTests: XCTestCase {
                     case .success:
                         XCTAssert(coordinator.hasExplicitConsent)
                         if scenario == "upload-uncertain" { coordinator.uploadFailed(uncertain: true) }
+                        else if scenario == "already-sent" { coordinator.uploadRecordAlreadySent() }
                         else { coordinator.uploadSucceeded(); coordinator.uploadSucceeded() }
                     case .failure: break
                     }
@@ -77,6 +78,9 @@ final class SigningWindowTests: XCTestCase {
                 XCTAssert(coordinator.isBusy && cancel.title == "Chiudi")
                 if scenario == "upload-uncertain" {
                     XCTAssert(all.compactMap { $0 as? NSTextField }.contains { $0.stringValue.contains("caricamento incerto") })
+                }
+                if scenario == "already-sent" {
+                    XCTAssert(all.compactMap { $0 as? NSTextField }.contains { $0.stringValue.contains("record già usato") })
                 }
                 cancel.performClick(nil); XCTAssert(!coordinator.isBusy)
             }

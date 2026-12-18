@@ -8,6 +8,9 @@ enum HalleyCAdESUploadPhase: String, Codable {
 
 enum HalleyCAdESUploadStateError: Error {
     case invalidMetadata, forbiddenTransition
+    /// Il Portachiavi ha già un invio per questo host/nrec: Halley ha riusato
+    /// il numero di una richiesta precedente. Nessun invio, copie locali conservate.
+    case recordAlreadySent
 }
 
 struct HalleyCAdESUploadRecord: Codable, CustomStringConvertible, CustomDebugStringConvertible {

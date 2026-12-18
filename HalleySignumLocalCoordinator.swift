@@ -573,6 +573,12 @@ final class HalleySignumLocalCoordinator: NSObject, NSWindowDelegate {
             ? "Esito del caricamento incerto. Verifica il documento in Halley prima di ripetere. Copie locali conservate; nessun reinvio automatico."
             : "Caricamento non avviato: integrità, destinazione o stato protetto non disponibili, oppure invio già tentato. Copie locali conservate.", .error)
     }
+    /// Halley ha indicato un nrec già usato per un invio precedente: il blocco
+    /// evita di caricare la firma sul record sbagliato.
+    func uploadRecordAlreadySent() {
+        fail(Failure.invalidOutput)
+        setStatus("Caricamento non avviato: Halley ha indicato un record già usato per un invio precedente. Chiudi e ripeti la richiesta di firma da Halley. Copie locali conservate.", .error)
+    }
     // HTTP 200 con errore applicativo esplicito: nessuna notifica di successo,
     // nessun reinvio automatico (lo stato protetto resta già tentato).
     func uploadRejected() {

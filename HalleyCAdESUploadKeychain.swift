@@ -117,6 +117,7 @@ final class HalleyCAdESUploadKeychain {
             kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
             kSecValueData as String: Data(current.sessionID.uuidString.utf8)]
         let status = SecItemAdd(claim as CFDictionary, nil)
+        if status == errSecDuplicateItem { throw HalleyCAdESUploadStateError.recordAlreadySent }
         guard status == errSecSuccess else { throw problem(status) }
         claim.removeValue(forKey: kSecValueData as String)
         claim.removeValue(forKey: kSecAttrAccessible as String)
@@ -149,6 +150,7 @@ final class HalleyCAdESUploadKeychain {
             kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
             kSecValueData as String: Data(first.sessionID.uuidString.utf8)]
         let status = SecItemAdd(claim as CFDictionary, nil)
+        if status == errSecDuplicateItem { throw HalleyCAdESUploadStateError.recordAlreadySent }
         guard status == errSecSuccess else { throw problem(status) }
         claim.removeValue(forKey: kSecValueData as String)
         claim.removeValue(forKey: kSecAttrAccessible as String)

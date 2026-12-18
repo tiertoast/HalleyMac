@@ -3,6 +3,7 @@
 ## [0.8.2 — Build 36] — dicembre 2026 · in prova, non ancora pubblicata
 
 - **Firma più rapida:** la ricerca del token e dei certificati parte insieme al download del documento invece di aspettarlo. Il componente di firma legge il documento solo quando HalleyMac lo ha salvato, con gli stessi controlli di prima. Se il download non riesce, si ferma e la cartella preparata viene tolta.
+- **Record già inviato:** se Halley indica per una firma un numero di record già usato in un invio precedente, il caricamento resta bloccato come prima, ma la finestra lo dice chiaramente e chiede di ripetere la richiesta da Halley. Il registro riporta `signature.return.record_already_sent` invece del generico `signature.return.blocked`.
 
 ## [0.8.2 Beta — Build 35] — 17 dicembre 2026 · [Pubblicata](https://github.com/tiertoast/HalleyMac/releases/tag/v0.8.2-beta)
 
