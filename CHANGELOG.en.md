@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.8.2 — Build 36] — December 2026 · in testing, not yet released
+
+- **Faster signing:** the token and certificate search now starts together with the document download instead of waiting for it. The signing component reads the document only once HalleyMac has saved it, with the same checks as before. If the download fails, it stops and the prepared folder is removed.
+- **Record already sent:** if Halley gives a signature a record number already used for an earlier upload, the upload stays blocked as before, but the window now says so clearly and asks to repeat the request from Halley. The log records `signature.return.record_already_sent` instead of the generic `signature.return.blocked`.
+
 ## [0.8.2 Beta — Build 35] — 17 December 2026 · [Released](https://github.com/tiertoast/HalleyMac/releases/tag/v0.8.2-beta)
 
 - **New-version notice:** at most once a day HalleyMac checks the GitHub releases and shows a newer one in the menu, which only opens the release page. It sends no HalleyMac or Halley data (GitHub sees the IP address, like any site) and never downloads or installs anything; turn it off in Preferences › Aggiornamenti.

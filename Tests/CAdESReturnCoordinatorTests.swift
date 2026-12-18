@@ -6,16 +6,19 @@ import XCTest
 private final class MemoryStore: HalleyCAdESReturnStore {
     var record: HalleyCAdESUploadRecord
     var failClaim = false
+    var duplicateClaim = false
     var omitAttempted = false
     var failSave = false
     init(_ record: HalleyCAdESUploadRecord) { self.record = record }
     func load(_ id: UUID) throws -> HalleyCAdESUploadRecord? { record }
     func claimAttempt(_ expected: HalleyCAdESUploadRecord) throws {
         if failClaim { throw HalleyCAdESUploadStateError.invalidMetadata }
+        if duplicateClaim { throw HalleyCAdESUploadStateError.recordAlreadySent }
         if !omitAttempted { try record.markAttempted() }
     }
     func claimBatchAttempt(_ expected: [HalleyCAdESUploadRecord]) throws {
         if failClaim { throw HalleyCAdESUploadStateError.invalidMetadata }
+        if duplicateClaim { throw HalleyCAdESUploadStateError.recordAlreadySent }
         if !omitAttempted { try record.markAttempted() }
     }
     func saveOutcome(_ id: UUID, outcome: HalleySigningUploadOutcome) throws {
@@ -293,6 +296,12 @@ final class CAdESReturnCoordinatorTests: XCTestCase {
             XCTAssert(OfflineProtocol.count == before)
         }
         try bytes.write(to: file)
+        // Halley riusa un nrec già inviato: errore dedicato, nessuna POST.
+        let duplicate = MemoryStore(record); duplicate.duplicateClaim = true
+        let beforeDuplicate = OfflineProtocol.count
+        do { _ = try run(duplicate); fatalError("POST su un record già inviato") }
+        catch HalleyCAdESUploadStateError.recordAlreadySent { }
+        XCTAssert(OfflineProtocol.count == beforeDuplicate)
         let before = OfflineProtocol.count
         do {
             try HalleyCAdESReturnCoordinator.send(file: file, context: context, explicitConsent: false,

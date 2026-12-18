@@ -40,7 +40,10 @@ public struct BridgeRequest: Sendable {
     public let source: URL, output: URL
     public let mode: BridgeMode
 
-    public init(arguments: [String]) throws {
+    /// `requireSource: false` controlla solo modalità e percorsi: serve alla sessione,
+    /// che cerca i certificati mentre HalleyMac scarica ancora il documento. Il
+    /// controllo completo (file regolare, dimensione, uscita nuova) si ripete dopo.
+    public init(arguments: [String], requireSource: Bool = true) throws {
         guard arguments.count == 3 else { throw BridgeFailure.invocation }
         switch arguments[0] {
         case "--sign-cades": mode = .cades
@@ -66,6 +69,7 @@ public struct BridgeRequest: Sendable {
                     else { throw BridgeFailure.output }
             limit = Self.maximumP7MBytes - Self.coSignatureOverheadBytes
         }
+        guard requireSource else { return }
         var info = stat()
         guard lstat(source.path, &info) == 0, info.st_mode & S_IFMT == S_IFREG,
               info.st_size > 0, info.st_size <= limit else { throw BridgeFailure.input }

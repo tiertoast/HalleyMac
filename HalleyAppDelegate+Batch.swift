@@ -135,6 +135,9 @@ extension HalleyAppDelegate {
                     case .uncertain: self?.signumLocalCoordinator.uploadFailed(uncertain: true)
                     }
                 }
+        } catch HalleyCAdESUploadStateError.recordAlreadySent {
+            log("signature.return.record_already_sent")
+            signumLocalCoordinator.uploadRecordAlreadySent()
         } catch {
             log("signature.return.blocked")
             signumLocalCoordinator.uploadFailed(uncertain: false)

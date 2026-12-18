@@ -64,15 +64,21 @@ private func sign(request: BridgeRequest, operation: SigningOperation) async thr
 
 // App-owned UI mode: only public certificate labels leave this process. The PIN
 // arrives once over an anonymous pipe, never argv/env/files. No AppKit activation.
-private func signSession(request: BridgeRequest, operation: SigningOperation) throws {
+// I certificati si cercano subito, mentre HalleyMac scarica il documento; il
+// documento si legge e si controlla solo dopo la riga «pronto» di HalleyMac.
+private func signSession(arguments: [String], operation: SigningOperation) throws {
     let worker = URL(fileURLWithPath: CommandLine.arguments[0]).standardizedFileURL
         .deletingLastPathComponent().appendingPathComponent("SignumPKCS11Worker")
     guard FileManager.default.isExecutableFile(atPath: worker.path) else { throw SupervisedProcess.Failure.launch }
     let client = IsolatedPKCS11Client(executable: worker)
+    let routes = try BridgeEngine.discover(using: client, isCancelled: { operation.isCancellationRequested })
+    do { try BridgeSessionReady.read(from: .standardInput) }
+    catch { throw operation.isCancellationRequested ? BridgeFailure.cancelled : BridgeFailure.invocation }
+    guard !operation.isCancellationRequested else { throw BridgeFailure.cancelled }
+    let request = try BridgeRequest(arguments: arguments)
     let destination = try BridgeDestination(request)
     let snapshot = try request.capture(isCancelled: { operation.isCancellationRequested })
     defer { snapshot.close() }
-    let routes = try BridgeEngine.discover(using: client, isCancelled: { operation.isCancellationRequested })
     let existing = request.mode == .coSign ? try BridgeRequest.existingSignatures(in: snapshot.approvedBytes) : nil
     let offer = BridgeSessionOffer(certificates: routes.map { "\($0.title) — \($0.deviceDescription)" },
                                    existingSignatures: existing)
@@ -109,8 +115,9 @@ var arguments = Array(CommandLine.arguments.dropFirst())
 let sessionMode = arguments.first == "--session-cades" || arguments.first == "--session-cades-cosign"
 if arguments.first == "--session-cades" { arguments[0] = "--sign-cades" }
 if arguments.first == "--session-cades-cosign" { arguments[0] = "--sign-cades-cosign" }
+// In sessione il documento può non esistere ancora: qui solo modalità e percorsi.
 let request: BridgeRequest
- do { request = try BridgeRequest(arguments: arguments) }
+ do { request = try BridgeRequest(arguments: arguments, requireSource: !sessionMode) }
  catch { exit(BridgeExit.failed.rawValue) }
 let operation = SigningOperation()
 signal(SIGINT, SIG_IGN); signal(SIGTERM, SIG_IGN)
@@ -120,7 +127,7 @@ let interrupts = [SIGINT, SIGTERM].map { signalNumber -> DispatchSourceSignal in
     source.resume(); return source
 }
 if sessionMode {
-    do { try signSession(request: request, operation: operation); exit(BridgeExit.success.rawValue) }
+    do { try signSession(arguments: arguments, operation: operation); exit(BridgeExit.success.rawValue) }
     catch { exit(BridgeEngine.exitStatus(for: error, operation: operation).rawValue) }
 }
 // Preserve standalone --sign-cades compatibility without a second Dock app.

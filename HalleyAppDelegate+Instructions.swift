@@ -87,6 +87,9 @@ extension HalleyAppDelegate {
         } catch is HalleyCAdESReturnContext.Failure {
             log("signature.return.context_rejected")
             signumLocalCoordinator.uploadFailed(uncertain: false)
+        } catch HalleyCAdESUploadStateError.recordAlreadySent {
+            log("signature.return.record_already_sent")
+            signumLocalCoordinator.uploadRecordAlreadySent()
         } catch {
             log("signature.return.blocked")
             signumLocalCoordinator.uploadFailed(uncertain: false)
